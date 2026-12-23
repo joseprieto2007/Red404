@@ -25,8 +25,7 @@
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
         <nav class="shell flex flex-wrap items-center gap-x-4 gap-y-2 py-2" aria-label="Navegación principal">
-            <a href="{{ route('home') }}" aria-label="Red404, inicio"><x-logo class="w-14" /></a>
-            <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Foro</a>
+            <a href="{{ route('home') }}" aria-label="Red404, inicio" @if(request()->routeIs('home')) aria-current="page" @endif><x-logo class="w-14" /></a>
             <span class="grow"></span>
             @auth
                 <a href="{{ route('posts.saved') }}">Guardados</a>
@@ -37,7 +36,12 @@
                 @can('moderate', \App\Models\User::class)
                     <a href="{{ route('admin.reports') }}">Moderación</a>
                 @endcan
-                <a href="{{ route('account.edit') }}">Mi cuenta</a>
+                <div class="header-account">
+                    <x-author :user="auth()->user()" />
+                    <a class="icon-label" href="{{ route('account.edit') }}" aria-label="Mi cuenta" title="Mi cuenta" @if(request()->routeIs('account.edit')) aria-current="page" @endif>
+                        <x-ui-icon name="settings" />
+                    </a>
+                </div>
                 <form action="{{ route('logout') }}" method="post">@csrf<button type="submit">Salir</button></form>
             @else
                 <a href="{{ route('login') }}">Entrar</a>

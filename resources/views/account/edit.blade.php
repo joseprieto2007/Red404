@@ -2,12 +2,13 @@
     <h1>Mi cuenta</h1>
     <div class="account-layout">
         <nav class="account-nav" aria-label="Configuración de la cuenta">
+            <p class="sidebar-label">Configuración</p>
             <ul>
-                <li><a href="#perfil">Perfil público</a></li>
-                <li><a href="#correo">Correo electrónico</a></li>
-                <li><a href="#contrasena">Contraseña</a></li>
-                <li><a href="#sesiones">Sesiones</a></li>
-                <li><a href="#eliminar-cuenta">Eliminar mi cuenta</a></li>
+                <li><a class="icon-label" href="#perfil"><x-ui-icon name="user" /> Perfil público</a></li>
+                <li><a class="icon-label" href="#correo"><x-ui-icon name="mail" /> Correo electrónico</a></li>
+                <li><a class="icon-label" href="#contrasena"><x-ui-icon name="lock" /> Contraseña</a></li>
+                <li><a class="icon-label" href="#sesiones"><x-ui-icon name="devices" /> Sesiones</a></li>
+                <li class="account-nav-danger"><a class="icon-label" href="#eliminar-cuenta"><x-ui-icon name="trash" /> Eliminar mi cuenta</a></li>
             </ul>
         </nav>
         <div class="reading min-w-0">
