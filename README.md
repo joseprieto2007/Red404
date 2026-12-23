@@ -5,8 +5,9 @@ Red404 is a Spanish-language programming forum built with Laravel, Blade, and Vi
 ## V1 implementation checklist
 
 - [x] Database foundation and classification seeds
-- [ ] Accounts, permissions, and public profiles
-- [ ] Forum layout, themes, publication listings, and search
+- [x] Account authentication, settings, roles, and public identity
+- [x] Shared layout and persisted themes
+- [ ] Profile contributions, publication listings, and search
 - [ ] Rich-text publishing, media, answers, comments, and accepted solutions
 - [ ] Likes, bookmarks, reports, and notifications
 - [ ] Administration, moderation, and integrated verification
@@ -38,3 +39,17 @@ retain their historical identifiers. Public content survives account deletion
 with a null author. Soft-deleted or hidden content has no public route; all
 public queries also enforce the visibility of the target's parents. Rolling back
 forum migrations removes forum data and the added account fields.
+
+## Local setup
+
+Install dependencies with Composer and npm, copy `.env.example` to `.env`,
+generate an application key with `php artisan key:generate --no-interaction`,
+and configure the `DB_*` values for a dedicated MySQL database. Run
+`php artisan migrate --seed --no-interaction` and `npm run build`.
+Use `php artisan serve --no-interaction` for local access and configure a
+mail transport for verification and recovery; the local log mailer writes
+links to the Laravel log.
+
+Register and verify the first administrator through the normal account flow.
+Then run `php artisan forum:promote-admin <username> --no-interaction` with
+trusted console access. The seeders do not create accounts or passwords.

@@ -1,0 +1,105 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
+
+test('registration assigns the default role and sends verification', function () {
+    Notification::fake();
+
+    $response = $this->post(route('register'), [
+        'username' => 'Ada_DEV',
+        'name' => 'Ada',
+        'email' => 'ADA@example.com',
+        'password' => 'my registration password!',
+        'password_confirmation' => 'my registration password!',
+        'role' => User::ROLE_ADMINISTRATOR,
+    ]);
+
+    $response->assertRedirectToRoute('verification.notice');
+    $user = User::where('username', 'ada_dev')->sole();
+    $this->assertAuthenticatedAs($user);
+    expect($user->email)->toBe('ada@example.com')
+        ->and($user->role)->toBe(User::ROLE_USER)
+        ->and($user->hasVerifiedEmail())->toBeFalse();
+    Notification::assertSentTo($user, VerifyEmail::class);
+});
+
+test('registration rejects a case variant of an existing username in Spanish', function () {
+    User::factory()->create(['username' => 'adal']);
+
+    $this->post(route('register'), [
+        'username' => 'ADAL',
+        'name' => 'Ada',
+        'email' => 'other@example.com',
+        'password' => 'my registration password!',
+        'password_confirmation' => 'my registration password!',
+    ])->assertSessionHasErrors(['username' => 'Este valor de nombre de usuario ya se utiliza.']);
+
+    $this->assertGuest();
+    $this->assertDatabaseMissing('users', ['email' => 'other@example.com']);
+});
+
+test('the signed email link activates the matching account', function () {
+    $user = User::factory()->unverified()->create();
+    $link = URL::temporarySignedRoute('verification.verify', now()->addMinute(), [
+        'id' => $user->id,
+        'hash' => sha1($user->email),
+    ]);
+
+    $this->actingAs($user)->get($link)->assertRedirectToRoute('home');
+
+    expect($user->fresh()->isActive())->toBeTrue();
+});
+
+test('a password reset link is sent to an enabled account', function () {
+    $user = User::factory()->create();
+    Notification::fake();
+
+    $this->from(route('password.request'))->post(route('password.email'), ['email' => $user->email])
+        ->assertRedirectToRoute('password.request')
+        ->assertSessionHas('status');
+
+    Notification::assertSentTo($user, ResetPassword::class);
+});
+
+test('a disabled account is signed out when it next uses the web session', function () {
+    $user = User::factory()->create(['disabled_at' => now()]);
+
+    $this->actingAs($user)->get(route('account.edit'))->assertRedirectToRoute('login');
+
+    $this->assertGuest();
+});
+
+test('a public profile links to its fixed username without exposing the email', function () {
+    $user = User::factory()->create(['username' => 'grace', 'name' => 'Grace <Hopper>']);
+
+    $this->get(route('users.show', $user->username))
+        ->assertOk()
+        ->assertSee('Grace <Hopper>')
+        ->assertSee('/users/grace')
+        ->assertDontSee($user->email)
+        ->assertDontSee('Grace <Hopper>', escape: false);
+});
+
+test('the final active administrator cannot delete their account', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+
+    $this->actingAs($administrator)->delete(route('account.destroy'), ['password' => 'password'])
+        ->assertSessionHasErrors(['account' => 'Debe quedar al menos un administrador activo.']);
+
+    $this->assertModelExists($administrator);
+});
+
+test('changing an email resets verification and sends another verification link', function () {
+    $user = User::factory()->create();
+    Notification::fake();
+
+    $this->actingAs($user)->patch(route('account.email'), ['email' => 'new@example.com', 'password' => 'password'])
+        ->assertRedirectToRoute('verification.notice');
+
+    $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => 'new@example.com', 'email_verified_at' => null]);
+    Notification::assertSentTo($user, VerifyEmail::class);
+});
