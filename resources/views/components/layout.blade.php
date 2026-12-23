@@ -43,27 +43,29 @@
                 <a href="{{ route('login') }}">Entrar</a>
                 <a href="{{ route('register') }}">Registrarme</a>
             @endauth
-            <div class="theme-control">
-                <label class="sr-only" for="theme">Tema</label>
-                <span class="theme-icons" aria-hidden="true">
-                    <svg data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <button type="button" class="theme-control" data-theme-control>
+                <span class="sr-only">Cambiar tema. Tema actual:</span>
+                <span class="theme-mode" data-theme-mode="light">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
                         <circle cx="12" cy="12" r="4" />
                         <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19" />
                     </svg>
-                    <svg data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+                    Claro
+                </span>
+                <span class="theme-mode" data-theme-mode="dark">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
                         <path d="M20.8 15.3A9 9 0 0 1 8.7 3.2a9 9 0 1 0 12.1 12.1Z" />
                     </svg>
-                    <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                    Oscuro
+                </span>
+                <span class="theme-mode" data-theme-mode="system">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
                         <rect x="3" y="4" width="18" height="13" rx="2" />
                         <path d="M12 17v4m-4 0h8" />
                     </svg>
+                    Automático
                 </span>
-                <select id="theme" data-theme-control>
-                    <option value="light">Claro</option>
-                    <option value="dark">Oscuro</option>
-                    <option value="system">Automático</option>
-                </select>
-            </div>
+            </button>
         </nav>
     </header>
     <main id="contenido" class="shell py-6">
