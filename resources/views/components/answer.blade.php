@@ -13,6 +13,7 @@
         <x-like-button :route="route('answers.like', [$post, $answer])" :liked="$answer->liked ?? false" :count="$answer->likes_count" :owner-id="$answer->author_id" />
         <a href="{{ route('answers.show', [$post, $answer]) }}#comentarios">{{ $answer->comments_count }} comentarios</a>
         <button type="button" data-copy-link="{{ route('answers.show', [$post, $answer]) }}">Copiar enlace</button>
+        <x-report :target="$answer->id" kind="answer" />
         @can('solve', $post)
             <form action="{{ route('posts.solution', $post) }}" method="post">
                 @csrf @method($accepted ? 'DELETE' : 'PUT')

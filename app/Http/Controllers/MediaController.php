@@ -38,7 +38,21 @@ class MediaController extends Controller
             default => $request->user() !== null && $media->user_id === $request->user()->id,
         };
 
-        abort_unless($visible && Storage::disk('local')->exists($media->path), 404);
+        abort_unless($visible, 404);
+
+        return $this->stream($media);
+    }
+
+    public function staff(MediaUpload $media): StreamedResponse
+    {
+        abort_if($media->post_id === null && $media->answer_id === null, 404);
+
+        return $this->stream($media);
+    }
+
+    private function stream(MediaUpload $media): StreamedResponse
+    {
+        abort_unless(Storage::disk('local')->exists($media->path), 404);
 
         return Storage::disk('local')->response($media->path, headers: [
             'Cache-Control' => 'private, no-store',

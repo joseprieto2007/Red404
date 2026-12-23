@@ -6,6 +6,11 @@ use App\Models\User;
 
 class UserPolicy
 {
+    public function moderate(User $actor): bool
+    {
+        return $actor->canModerate();
+    }
+
     public function administer(User $actor): bool
     {
         return $actor->isActive() && $actor->isAdministrator();

@@ -208,17 +208,17 @@ class RichDocument
     }
 
     /** @param array<string, mixed> $document */
-    public function render(array $document): HtmlString
+    public function render(array $document, bool $staff = false): HtmlString
     {
-        return new HtmlString($this->renderNode($document));
+        return new HtmlString($this->renderNode($document, $staff));
     }
 
     /** @param array<string, mixed> $node */
-    private function renderNode(array $node): string
+    private function renderNode(array $node, bool $staff): string
     {
         $type = $node['type'];
         $attrs = $node['attrs'] ?? [];
-        $inner = implode('', array_map($this->renderNode(...), $node['content'] ?? []));
+        $inner = implode('', array_map(fn (array $child): string => $this->renderNode($child, $staff), $node['content'] ?? []));
 
         return match ($type) {
             'doc' => $inner,
@@ -227,7 +227,7 @@ class RichDocument
             'hardBreak' => '<br>',
             'horizontalRule' => '<hr>',
             'orderedList' => '<ol start="'.(int) ($attrs['start'] ?? 1).'" type="'.e($attrs['type'] ?? '1').'">'.$inner.'</ol>',
-            'image' => '<img loading="lazy" src="'.e($attrs['src']).'" alt="'.e($attrs['alt'] ?? '').'">',
+            'image' => '<img loading="lazy" src="'.e(($staff ? '/admin' : '').$attrs['src']).'" alt="'.e($attrs['alt'] ?? '').'">',
             'codeBlock' => $this->renderCode($inner, $attrs['language'] ?? 'plaintext'),
             default => isset(self::TAGS[$type]) ? '<'.self::TAGS[$type].'>'.$inner.'</'.self::TAGS[$type].'>' : '',
         };

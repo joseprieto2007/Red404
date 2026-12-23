@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\ClassifyPost;
 use App\Actions\Thread;
 use App\Http\Requests\SavePostRequest;
 use App\Models\Answer;
@@ -15,11 +16,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PostController extends Controller
 {
+    public function __construct(private ClassifyPost $classification) {}
+
     public const FILTERS = [
         'recent' => 'Recientes',
         'liked' => 'Más valoradas',
@@ -174,19 +176,12 @@ class PostController extends Controller
                 Gate::authorize('update', $record);
             }
 
-            $category = Category::whereKey($input['category_id'])->lockForUpdate()->first();
-            if (! $category || (! $category->is_active && $category->id !== $record->category_id)) {
-                throw ValidationException::withMessages(['category_id' => 'Selecciona una categoría activa.']);
-            }
+            $category = (int) $input['category_id'];
+            $this->classification->check($record, $category, $input['tags']);
             $previousTags = $record->exists ? $record->tags()->pluck('tags.id')->all() : [];
-            $tags = Tag::whereKey($input['tags'])->orderBy('id')->lockForUpdate()->get();
-            if ($tags->count() !== count($input['tags'])
-                || $tags->contains(fn (Tag $tag): bool => ! $tag->is_active && ! in_array($tag->id, $previousTags, true))) {
-                throw ValidationException::withMessages(['tags' => 'Selecciona etiquetas disponibles.']);
-            }
 
             $record->fill([
-                'category_id' => $category->id,
+                'category_id' => $category,
                 'title' => $input['title'],
                 'document' => $body['document'],
                 'body_text' => $body['text'],

@@ -11,6 +11,7 @@
                     @if($comment->edited_at)<span>Editado</span>@endif
                 </div>
                 <p class="rich-text whitespace-pre-wrap">{{ $commentText->render($comment->body) }}</p>
+                <x-report :target="$comment->id" kind="comment" />
                 @can('update', [$comment, $post])
                     <div class="flex flex-wrap gap-2">
                         <a class="button" href="{{ route('comments.edit', [$post, $comment]) }}">Editar comentario</a>

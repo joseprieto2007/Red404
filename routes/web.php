@@ -1,14 +1,20 @@
 <?php
 
+use App\Actions\ModerateContent;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StaffUserController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PostController::class, 'index'])->name('home');
@@ -55,6 +61,8 @@ Route::middleware(['auth', 'verified', 'active'])->group(function (): void {
     Route::resource('posts', PostController::class)->except(['index', 'show'])->middleware('throttle:30,1');
     Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:30,1')->name('media.store');
     Route::post('/editor/preview', [MediaController::class, 'preview'])->middleware('throttle:40,1')->name('editor.preview');
+    Route::post('/reports/{kind}/{target}', [ReportController::class, 'store'])
+        ->whereIn('kind', ModerateContent::TYPES)->whereNumber('target')->middleware('throttle:12,1')->name('reports.store');
 
     Route::prefix('/posts/{post}')->where(['post' => '[0-9]+'])->middleware('throttle:40,1')->group(function (): void {
         Route::post('/answers', [AnswerController::class, 'store'])->name('answers.store');
@@ -72,5 +80,34 @@ Route::middleware(['auth', 'verified', 'active'])->group(function (): void {
         Route::match(['PUT', 'DELETE'], '/like', [InteractionController::class, 'like'])->name('posts.like');
         Route::match(['PUT', 'DELETE'], '/answers/{answer}/like', [InteractionController::class, 'like'])->whereNumber('answer')->name('answers.like');
         Route::match(['PUT', 'DELETE'], '/bookmark', [InteractionController::class, 'bookmark'])->name('posts.bookmark');
+    });
+});
+
+Route::prefix('admin')->name('admin.')->middleware([
+    'auth', 'verified', 'active', 'can:moderate,'.User::class, 'password.confirm:,900',
+])->group(function (): void {
+    Route::get('/', [ModerationController::class, 'reports'])->name('reports');
+    Route::patch('/reports/{report}', [ReportController::class, 'review'])->whereNumber('report')->name('reports.review');
+    Route::get('/posts', [ModerationController::class, 'posts'])->name('posts');
+    Route::get('/history', [ModerationController::class, 'history'])->name('history');
+    Route::get('/media/{media}', [MediaController::class, 'staff'])->whereUuid('media')->name('media.show');
+    Route::get('/content/{kind}/{target}', [ModerationController::class, 'target'])
+        ->whereIn('kind', ModerateContent::TYPES)->whereNumber('target')->name('target');
+    Route::patch('/content/{kind}/{target}', [ModerationController::class, 'change'])
+        ->whereIn('kind', ModerateContent::TYPES)->whereNumber('target')->name('target.change');
+    Route::patch('/posts/{post}/classification', [ModerationController::class, 'classification'])
+        ->whereNumber('post')->name('posts.classification');
+    Route::get('/users', [StaffUserController::class, 'index'])->name('users');
+    Route::get('/users/{user}', [StaffUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
+    Route::patch('/users/{user}', [StaffUserController::class, 'update'])->whereNumber('user')->middleware('throttle:12,1')->name('users.update');
+
+    Route::middleware('can:administer,'.User::class)->group(function (): void {
+        Route::view('/roles', 'admin.roles')->name('roles');
+        Route::prefix('catalog/{catalog}')->where(['catalog' => 'categories|tags'])->group(function (): void {
+            Route::get('/', [CatalogController::class, 'index'])->name('catalog.index');
+            Route::post('/', [CatalogController::class, 'store'])->name('catalog.store');
+            Route::patch('/{item}', [CatalogController::class, 'update'])->whereNumber('item')->name('catalog.update');
+            Route::delete('/{item}', [CatalogController::class, 'destroy'])->whereNumber('item')->name('catalog.destroy');
+        });
     });
 });

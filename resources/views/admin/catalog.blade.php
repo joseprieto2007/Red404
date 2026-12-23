@@ -1,0 +1,41 @@
+@php($title = $catalog === 'categories' ? 'Categorías' : 'Etiquetas')
+<x-admin-layout :title="$title">
+    <x-admin-search :url="route('admin.catalog.index', $catalog)" :label="'Buscar '.mb_strtolower($title)" />
+    <details class="section-rule reading">
+        <summary>{{ $catalog === 'categories' ? 'Crear categoría' : 'Crear etiqueta' }}</summary>
+        <x-catalog-form :action="route('admin.catalog.store', $catalog)" />
+    </details>
+    <div class="table-region" tabindex="0" role="region" aria-label="{{ $title }}">
+        <table>
+            <thead><tr><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+            <tbody>
+                @forelse($entries as $entry)
+                    <tr>
+                        <td>{{ $entry->name }}</td>
+                        <td>{{ $entry->is_active ? 'Disponible' : 'Desactivada' }}</td>
+                        <td>
+                            <details>
+                                <summary>Editar {{ $entry->name }}</summary>
+                                <x-catalog-form :action="route('admin.catalog.update', [$catalog, $entry->id])" :entry="$entry" />
+                            </details>
+                            <details>
+                                <summary>Eliminar {{ $entry->name }}</summary>
+                                <form method="post" action="{{ route('admin.catalog.destroy', [$catalog, $entry->id]) }}" class="form-stack" data-confirm="¿Eliminar este elemento del catálogo?">
+                                    @csrf @method('DELETE')
+                                    <div>
+                                        <label for="delete-reason-{{ $entry->id }}">Motivo de la eliminación</label>
+                                        <input name="reason" id="delete-reason-{{ $entry->id }}" maxlength="1500" required>
+                                    </div>
+                                    <button class="danger" type="submit">Eliminar</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="3" class="muted">No hay elementos para esta búsqueda.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    {{ $entries->links() }}
+</x-admin-layout>

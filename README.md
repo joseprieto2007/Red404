@@ -11,8 +11,9 @@ Red404 is a Spanish-language programming forum built with Laravel, Blade, and Vi
 - [x] Rich-text publishing and image storage for questions and contributions
 - [x] Answers, comments, and accepted solutions
 - [x] Likes, bookmarks, and private notifications
-- [ ] Reports and review workflow
-- [ ] Administration, moderation, and integrated verification
+- [x] Reports and review workflow
+- [x] Administration and moderation
+- [ ] Integrated verification
 
 ## Data model
 
@@ -55,6 +56,15 @@ links to the Laravel log.
 Register and verify the first administrator through the normal account flow.
 Then run `php artisan forum:promote-admin <username> --no-interaction` with
 trusted console access. The seeders do not create accounts or passwords.
+
+The moderation panel is available at `/admin` and requires a recent password
+confirmation. Moderators can review reports, manage thread visibility and
+participation, correct classification, and suspend regular users. Administrators
+can additionally assign the three built-in roles, disable and restore accounts,
+and maintain the catalog. The oldest or last active administrator is not a
+special account; the system guarantees that a change cannot remove the last
+verified, enabled, unsuspended administrator once one exists. Reports targeting
+content written by a staff member are routed to other reviewers.
 
 Set PHP's `upload_max_filesize` to at least `5M` and `post_max_size` to at
 least `8M`, and allow the same request size at the reverse proxy. Editor
