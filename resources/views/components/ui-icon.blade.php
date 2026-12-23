@@ -26,7 +26,7 @@
         @case('settings') <path d="M4 6h16M4 12h16M4 18h16" /><circle cx="8" cy="6" r="2" fill="var(--subtle)" /><circle cx="15" cy="12" r="2" fill="var(--subtle)" /><circle cx="10" cy="18" r="2" fill="var(--subtle)" /> @break
         @case('trash') <path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7" /> @break
         @case('calendar') <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4m8-4v4M3 10h18" /> @break
-        @case('chevron') <path d="m6 9 6 6 6-6" /> @break
+        @case('bell') <path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-2 7h16c0-1-2-2-2-7m-8 10a2 2 0 0 0 4 0" /> @break
         @case('bookmark') <path d="M6 4h12v16l-6-4-6 4z" /> @break
         @case('shield') <path d="m12 3 7 3v5c0 5-4 8-7 10-3-2-7-5-7-10V6l7-3Z" /> @break
         @case('logout') <path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5m4-14 6 6-6 6m6-6H9" /> @break

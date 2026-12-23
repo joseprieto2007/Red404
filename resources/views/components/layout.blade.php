@@ -24,13 +24,17 @@
 <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
-        <nav class="shell flex flex-wrap items-center gap-x-4 gap-y-2 py-2" aria-label="Navegación principal">
+        <nav class="shell flex flex-wrap items-center gap-x-4 gap-y-2 py-3" aria-label="Navegación principal">
             <a href="{{ route('home') }}" aria-label="Red404, inicio" @if(request()->routeIs('home')) aria-current="page" @endif><x-logo class="w-14" /></a>
             <span class="grow"></span>
             @auth
-                <a href="{{ route('notifications.index') }}">
-                    Notificaciones
-                    @if($unreadNotifications > 0) ({{ $unreadNotifications }}) @endif
+                <a class="header-trigger header-notifications" href="{{ route('notifications.index') }}"
+                    aria-label="Notificaciones{{ $unreadNotifications > 0 ? ': '.$unreadNotifications.' sin leer' : '' }}"
+                    title="Notificaciones">
+                    <x-ui-icon name="bell" />
+                    @if($unreadNotifications > 0)
+                        <span class="header-notification-count" aria-hidden="true">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>
+                    @endif
                 </a>
             @else
                 <a href="{{ route('login') }}">Entrar</a>

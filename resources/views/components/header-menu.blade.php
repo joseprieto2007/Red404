@@ -3,8 +3,7 @@
     @if($user)
         <summary class="header-trigger header-profile-trigger" aria-label="Menú de perfil: {{ $user->name }}">
             <x-avatar :user="$user" />
-            <span>{{ $user->name }}</span>
-            <x-ui-icon name="chevron" />
+            <span class="header-profile-name">{{ $user->name }}</span>
         </summary>
     @else
         <summary class="header-trigger header-theme-trigger" aria-label="Cambiar tema" title="Cambiar tema">
@@ -17,11 +16,8 @@
     <div class="header-panel">
         @if($user)
             <div class="header-identity">
-                <x-avatar :user="$user" />
-                <div>
-                    <strong>{{ '@'.$user->username }}</strong>
-                    <span class="muted">{{ $user->name }}</span>
-                </div>
+                <strong>{{ $user->name }}</strong>
+                <span class="muted">{{ '@'.$user->username }}</span>
             </div>
             <ul class="header-menu-links">
                 <li><a class="icon-label" href="{{ route('users.show', $user->username) }}"><x-ui-icon name="user" /> Ver perfil</a></li>
@@ -34,12 +30,7 @@
         @endif
 
         <div class="header-theme">
-            <label class="icon-label" for="header-theme">
-                @foreach(['light', 'dark', 'system'] as $mode)
-                    <x-ui-icon :name="$mode" :data-theme-mode="$mode" />
-                @endforeach
-                Tema
-            </label>
+            <label for="header-theme">Tema</label>
             <select id="header-theme" data-theme-control>
                 <option value="light">Claro</option>
                 <option value="dark">Oscuro</option>
