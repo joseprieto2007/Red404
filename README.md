@@ -13,7 +13,7 @@ Red404 is a Spanish-language programming forum built with Laravel, Blade, and Vi
 - [x] Likes, bookmarks, and private notifications
 - [x] Reports and review workflow
 - [x] Administration and moderation
-- [ ] Integrated verification
+- [x] Integrated verification
 
 ## Data model
 
