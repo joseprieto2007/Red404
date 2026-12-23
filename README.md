@@ -76,6 +76,11 @@ moderation or administration powers. The system guarantees that a change cannot 
 verified, enabled, unsuspended administrator once one exists. Reports targeting
 content written by a staff member are routed to other reviewers.
 
+When publishing or editing, authors can type a category and add comma-separated
+tags. The forum reuses an exact category or an unambiguous close spelling and
+reuses tags by normalized key. New entries are created only if the publication
+is saved; retired entries remain unavailable for new assignments.
+
 Set PHP's `upload_max_filesize` to at least `5M` and `post_max_size` to at
 least `8M`, and allow the same request size at the reverse proxy. Editor
 images are streamed from the local private disk, so `storage:link` is not

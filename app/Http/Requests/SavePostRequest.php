@@ -26,9 +26,11 @@ class SavePostRequest extends FormRequest
             'type' => $this->route('post') ? ['prohibited'] : ['required', Rule::in(array_keys(Post::TYPE_LABELS))],
             'title' => ['required', 'string', 'min:15', 'max:150'],
             'document' => ['required', 'string', 'max:1200000'],
-            'category_id' => ['required', 'integer'],
-            'tags' => ['required', 'array', 'list', 'min:1', 'max:5'],
+            'category_id' => ['required_without:category_name', 'nullable', 'integer', 'prohibits:category_name'],
+            'category_name' => ['required_without:category_id', 'nullable', 'string', 'max:100'],
+            'tags' => ['required_without:tag_names', 'array', 'list', 'max:5'],
             'tags.*' => ['required', 'integer', 'distinct'],
+            'tag_names' => ['nullable', 'string', 'max:420'],
         ];
     }
 }

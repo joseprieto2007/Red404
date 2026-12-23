@@ -1,4 +1,5 @@
 @php($title = $post->exists ? 'Editar publicación' : 'Nueva publicación')
+@php($checkedTags = (array) old('tags', session()->hasOldInput('title') ? [] : $selectedTags))
 <x-layout :title="$title">
     <div class="composer">
         <header class="composer-header">
@@ -34,13 +35,15 @@
                     @endif
                 </div>
                 <div>
-                    <label for="category_id">Categoría</label>
-                    <select id="category_id" name="category_id" required>
-                        <option value="">Selecciona una categoría</option>
+                    <label for="category_name">Categoría</label>
+                    <input id="category_name" name="category_name" list="post-categories" maxlength="100"
+                        value="{{ old('category_name', $post->category?->name) }}"
+                        placeholder="Busca o escribe una nueva" autocomplete="off" required>
+                    <datalist id="post-categories">
                         @foreach($categories as $category)
-                            <option value="{{ $category->id }}" @selected(old('category_id', $post->category_id) == $category->id)>{{ $category->name }}</option>
+                            <option value="{{ $category->name }}"></option>
                         @endforeach
-                    </select>
+                    </datalist>
                 </div>
             </div>
             <div class="composer-workspace">
@@ -51,11 +54,15 @@
                 </section>
                 <aside class="composer-tags" aria-labelledby="composer-tags">
                     <h2 id="composer-tags">Etiquetas</h2>
+                    <label for="tag_names">Añadir etiquetas</label>
+                    <input type="text" id="tag_names" name="tag_names" maxlength="420" value="{{ old('tag_names') }}"
+                        placeholder="Ej.: Laravel, API" aria-describedby="tag-names-help">
+                    <p class="muted" id="tag-names-help">Separa los nombres con comas. Si ya existen, se reutilizan.</p>
                     <fieldset>
-                        <legend class="muted">Selecciona de 1 a 5.</legend>
+                        <legend class="muted">O elige del catálogo. Máximo 5 en total.</legend>
                         <div class="tag-options">
                             @foreach($tags as $tag)
-                                <label><input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, (array) old('tags', $selectedTags)))> {{ $tag->name }}</label>
+                                <label><input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $checkedTags))> {{ $tag->name }}</label>
                             @endforeach
                         </div>
                     </fieldset>

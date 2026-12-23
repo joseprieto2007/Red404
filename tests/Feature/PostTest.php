@@ -55,6 +55,64 @@ test('rejects a formatting-only post and leaves no publication behind', function
     $this->assertDatabaseCount('posts', 0);
 });
 
+test('an author can add a category and tags while reusing an existing tag', function () {
+    $author = User::factory()->create();
+    $tag = Tag::factory()->create(['name' => 'C++', 'key' => 'c++']);
+    $draft = Post::factory()->make(['category_id' => null, 'author_id' => $author->id]);
+
+    $this->actingAs($author)->post(route('posts.store'), [
+        'title' => $draft->title,
+        'type' => Post::QUESTION,
+        'category_name' => 'Sistemas embebidos',
+        'tags' => [$tag->id],
+        'tag_names' => 'c++,  Microcontroladores, C#',
+        'document' => json_encode($draft->document),
+    ])->assertRedirectToRoute('posts.show', $post = Post::sole());
+
+    expect($post->category->name)->toBe('Sistemas embebidos')
+        ->and($post->tags()->pluck('name')->sort(SORT_STRING)->values()->all())->toBe(['C#', 'C++', 'Microcontroladores']);
+    $this->assertDatabaseCount('categories', 1);
+    $this->assertDatabaseCount('tags', 3);
+});
+
+test('authors reuse a closely matching category when editing a post', function (string $categoryName) {
+    $category = Category::factory()->create(['name' => 'Programación web', 'slug' => 'programacion-web']);
+    $post = Post::factory()->for($category)->create();
+    $tag = Tag::factory()->create();
+
+    $this->actingAs($post->author)->patch(route('posts.update', $post), [
+        'title' => $post->title,
+        'category_name' => $categoryName,
+        'tags' => [$tag->id],
+        'document' => json_encode($post->document),
+    ])->assertRedirectToRoute('posts.show', $post)
+        ->assertSessionHas('status', 'Se guardó la publicación. Categoría seleccionada: Programación web.');
+
+    expect($post->fresh()->category_id)->toBe($category->id);
+    $this->assertDatabaseCount('categories', 1);
+})->with(['PROGRAMACION WEB', 'Programacion we']);
+
+test('adding more than five distinct tags does not leave new catalog entries behind', function () {
+    $author = User::factory()->create();
+    $tag = Tag::factory()->create(['name' => 'PHP', 'key' => 'php']);
+    $draft = Post::factory()->make(['category_id' => null, 'author_id' => $author->id]);
+
+    $this->actingAs($author)->postJson(route('posts.store'), [
+        'title' => $draft->title,
+        'type' => Post::QUESTION,
+        'category_name' => 'Computación gráfica',
+        'tags' => [$tag->id],
+        'tag_names' => 'Vectores, GLSL, Ray tracing, Vulkan, OpenGL',
+        'document' => json_encode($draft->document),
+    ])->assertUnprocessable()->assertJsonValidationErrors([
+        'tags' => 'Selecciona o añade entre una y cinco etiquetas distintas.',
+    ]);
+
+    $this->assertDatabaseCount('categories', 0);
+    $this->assertDatabaseCount('posts', 0);
+    $this->assertDatabaseCount('tags', 1);
+});
+
 test('search uses body text without revealing hidden publications', function () {
     $public = Post::factory()->create(['body_text' => 'Ejemplo de bucle foreach']);
     $hidden = Post::factory()->hidden()->create(['body_text' => 'Otro ejemplo de bucle foreach']);
