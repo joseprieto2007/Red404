@@ -42,7 +42,11 @@ class RichDocument
         $media = [];
         $budget = 12000;
         $this->validateNode($document, ['doc'], $parts, $media, $budget);
-        while (count($document['content']) > 1 && end($document['content']) === ['type' => 'paragraph']) {
+        while (count($document['content']) > 1) {
+            $last = end($document['content']);
+            if ($last['type'] !== 'paragraph' || array_filter($last['content'] ?? [], fn (array $child): bool => preg_match('/[^\p{Z}\p{Cf}\s]/u', $child['text'] ?? '') === 1)) {
+                break;
+            }
             array_pop($document['content']);
         }
         $text = trim(implode('', $parts));

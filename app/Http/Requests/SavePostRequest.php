@@ -15,7 +15,7 @@ class SavePostRequest extends FormRequest
             abort(404);
         }
 
-        return $this->user()?->isActive()
+        return $this->user()?->mayParticipate('publish')
             && (! $post || $this->user()->can('update', $post));
     }
 

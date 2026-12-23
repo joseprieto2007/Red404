@@ -16,7 +16,7 @@ class ChangeAccountStatus
     ) {}
 
     /**
-     * @param  array{role: string, hours: int}  $options
+     * @param  array{role: string, hours: int, permissions: list<string>}  $options
      */
     public function apply(User $actor, User $target, string $action, string $reason, array $options): void
     {
@@ -33,6 +33,7 @@ class ChangeAccountStatus
                 'disable' => ['disabled_at' => now(), 'remember_token' => Str::random(60)],
                 'enable' => ['disabled_at' => null],
                 'role' => ['role' => $options['role']],
+                'permissions' => ['denied_permissions' => $options['permissions'] ?: null],
                 default => abort(422),
             };
             $locked->forceFill($changes)->save();

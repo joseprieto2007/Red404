@@ -15,9 +15,20 @@ class PostPolicy
             return Response::denyAsNotFound();
         }
 
-        return $user->isActive() && $post->isOpen()
+        return $user->mayParticipate('comment') && $post->isOpen()
             ? Response::allow()
             : Response::deny('La publicación no admite nuevas respuestas ni comentarios.');
+    }
+
+    public function answer(User $user, Post $post): Response
+    {
+        if (! $post->isVisible()) {
+            return Response::denyAsNotFound();
+        }
+
+        return $user->mayParticipate('answer') && $post->isOpen() && $post->type === Post::QUESTION
+            ? Response::allow()
+            : Response::deny('Esta publicación no admite respuestas de tu cuenta.');
     }
 
     public function solve(User $user, Post $post): Response
@@ -26,7 +37,7 @@ class PostPolicy
             return Response::denyAsNotFound();
         }
 
-        return $user->isActive() && $post->isOpen() && $post->type === Post::QUESTION && $post->author_id === $user->id
+        return $user->mayParticipate('solution') && $post->isOpen() && $post->type === Post::QUESTION && $post->author_id === $user->id
             ? Response::allow()
             : Response::deny('Solo quien publicó la pregunta abierta puede elegir una solución.');
     }
@@ -37,7 +48,7 @@ class PostPolicy
             return Response::denyAsNotFound();
         }
 
-        return $user->isActive() && $post->author_id === $user->id && $post->isOpen()
+        return $user->mayParticipate('publish') && $post->author_id === $user->id && $post->isOpen()
             ? Response::allow()
             : Response::deny('Solo puedes editar tus publicaciones abiertas.');
     }

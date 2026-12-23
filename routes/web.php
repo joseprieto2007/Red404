@@ -26,30 +26,30 @@ Route::get('/users/{user:username}/avatar', [ProfileController::class, 'avatar']
 
 Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'auth.form', ['mode' => 'login'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
     Route::view('/register', 'auth.form', ['mode' => 'register'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
     Route::view('/forgot-password', 'auth.form', ['mode' => 'forgot'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:5,1,recover')->name('password.email');
     Route::view('/reset-password/{token}', 'auth.form', ['mode' => 'reset'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+    Route::post('/reset-password', [AuthController::class, 'reset'])->middleware('throttle:5,1,reset')->name('password.update');
 });
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::view('/email/verify', 'auth.verify')->name('verification.notice');
-    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
-    Route::post('/email/verification-notification', [AuthController::class, 'resend'])->middleware('throttle:3,1')->name('verification.send');
+    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verify'])->middleware(['signed', 'throttle:6,1,verify'])->name('verification.verify');
+    Route::post('/email/verification-notification', [AuthController::class, 'resend'])->middleware('throttle:3,1,resend')->name('verification.send');
     Route::view('/confirm-password', 'auth.form', ['mode' => 'confirm'])->name('password.confirm');
-    Route::post('/confirm-password', [AuthController::class, 'confirm'])->middleware('throttle:5,1');
+    Route::post('/confirm-password', [AuthController::class, 'confirm'])->middleware('throttle:5,1,confirm');
 
     Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
     Route::get('/saved', [InteractionController::class, 'saved'])->name('posts.saved');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
-    Route::patch('/account/profile', [AccountController::class, 'update'])->middleware('throttle:15,1')->name('account.profile');
-    Route::middleware('throttle:6,1')->group(function (): void {
+    Route::patch('/account/profile', [AccountController::class, 'update'])->middleware('throttle:15,1,profile')->name('account.profile');
+    Route::middleware('throttle:6,1,account')->group(function (): void {
         Route::patch('/account/email', [AccountController::class, 'email'])->name('account.email');
         Route::patch('/account/password', [AccountController::class, 'password'])->name('account.password');
         Route::delete('/account/sessions', [AccountController::class, 'endOtherSessions'])->name('account.sessions');
@@ -58,13 +58,13 @@ Route::middleware('auth')->group(function (): void {
 });
 
 Route::middleware(['auth', 'verified', 'active'])->group(function (): void {
-    Route::resource('posts', PostController::class)->except(['index', 'show'])->middleware('throttle:30,1');
-    Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:30,1')->name('media.store');
-    Route::post('/editor/preview', [MediaController::class, 'preview'])->middleware('throttle:40,1')->name('editor.preview');
+    Route::resource('posts', PostController::class)->except(['index', 'show'])->middleware(['active:publish', 'throttle:30,1,posts']);
+    Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:30,1,media')->name('media.store');
+    Route::post('/editor/preview', [MediaController::class, 'preview'])->middleware('throttle:40,1,preview')->name('editor.preview');
     Route::post('/reports/{kind}/{target}', [ReportController::class, 'store'])
-        ->whereIn('kind', ModerateContent::TYPES)->whereNumber('target')->middleware('throttle:12,1')->name('reports.store');
+        ->whereIn('kind', ModerateContent::TYPES)->whereNumber('target')->middleware(['active:report', 'throttle:12,1,reports'])->name('reports.store');
 
-    Route::prefix('/posts/{post}')->where(['post' => '[0-9]+'])->middleware('throttle:40,1')->group(function (): void {
+    Route::prefix('/posts/{post}')->where(['post' => '[0-9]+'])->middleware('throttle:40,1,participation')->group(function (): void {
         Route::post('/answers', [AnswerController::class, 'store'])->name('answers.store');
         Route::get('/answers/{answer}/edit', [AnswerController::class, 'edit'])->whereNumber('answer')->name('answers.edit');
         Route::patch('/answers/{answer}', [AnswerController::class, 'update'])->whereNumber('answer')->name('answers.update');
@@ -77,9 +77,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function (): void {
         Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->whereNumber('comment')->name('comments.destroy');
 
         Route::match(['PUT', 'DELETE'], '/solution', [InteractionController::class, 'solution'])->name('posts.solution');
-        Route::match(['PUT', 'DELETE'], '/like', [InteractionController::class, 'like'])->name('posts.like');
-        Route::match(['PUT', 'DELETE'], '/answers/{answer}/like', [InteractionController::class, 'like'])->whereNumber('answer')->name('answers.like');
-        Route::match(['PUT', 'DELETE'], '/bookmark', [InteractionController::class, 'bookmark'])->name('posts.bookmark');
+        Route::match(['PUT', 'DELETE'], '/like', [InteractionController::class, 'like'])->middleware('active:like')->name('posts.like');
+        Route::match(['PUT', 'DELETE'], '/answers/{answer}/like', [InteractionController::class, 'like'])->whereNumber('answer')->middleware('active:like')->name('answers.like');
+        Route::match(['PUT', 'DELETE'], '/bookmark', [InteractionController::class, 'bookmark'])->middleware('active:bookmark')->name('posts.bookmark');
     });
 });
 
@@ -99,7 +99,7 @@ Route::prefix('admin')->name('admin.')->middleware([
         ->whereNumber('post')->name('posts.classification');
     Route::get('/users', [StaffUserController::class, 'index'])->name('users');
     Route::get('/users/{user}', [StaffUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
-    Route::patch('/users/{user}', [StaffUserController::class, 'update'])->whereNumber('user')->middleware('throttle:12,1')->name('users.update');
+    Route::patch('/users/{user}', [StaffUserController::class, 'update'])->whereNumber('user')->middleware('throttle:12,1,staff')->name('users.update');
 
     Route::middleware('can:administer,'.User::class)->group(function (): void {
         Route::view('/roles', 'admin.roles')->name('roles');

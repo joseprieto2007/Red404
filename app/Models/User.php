@@ -30,9 +30,10 @@ use Illuminate\Support\Str;
  * @property string|null $avatar_path
  * @property CarbonInterface|null $disabled_at
  * @property CarbonInterface|null $suspended_until
+ * @property list<string>|null $denied_permissions
  */
 #[Fillable(['name', 'username', 'email', 'password', 'bio', 'github_url', 'website_url'])]
-#[Hidden(['email', 'email_verified_at', 'password', 'remember_token'])]
+#[Hidden(['email', 'email_verified_at', 'password', 'remember_token', 'denied_permissions'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -50,6 +51,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         self::ROLE_ADMINISTRATOR => 'Administrador',
     ];
 
+    public const PARTICIPATION_PERMISSIONS = [
+        'publish' => 'Crear y gestionar publicaciones propias',
+        'answer' => 'Crear y gestionar respuestas propias',
+        'comment' => 'Crear y gestionar comentarios propios',
+        'solution' => 'Elegir soluciones en preguntas propias',
+        'like' => 'Dar o quitar Me gusta',
+        'bookmark' => 'Guardar o quitar publicaciones',
+        'report' => 'Enviar reportes',
+    ];
+
     protected $attributes = ['role' => self::ROLE_USER];
 
     /**
@@ -64,6 +75,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'password' => 'hashed',
             'disabled_at' => 'datetime',
             'suspended_until' => 'datetime',
+            'denied_permissions' => 'array',
         ];
     }
 
@@ -92,6 +104,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function isAdministrator(): bool
     {
         return $this->role === self::ROLE_ADMINISTRATOR;
+    }
+
+    public function mayParticipate(string $permission): bool
+    {
+        return $this->isActive() && isset(self::PARTICIPATION_PERMISSIONS[$permission])
+            && ! in_array($permission, $this->denied_permissions ?? [], true);
     }
 
     public function canModerate(): bool

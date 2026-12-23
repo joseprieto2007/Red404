@@ -7,6 +7,11 @@
         @if($user->suspended_until?->isFuture())
             <p class="notice">Tu participación está suspendida hasta {{ $user->suspended_until->format('d/m/Y H:i') }} UTC.</p>
         @endif
+        @if($user->denied_permissions !== null && $user->denied_permissions !== [])
+            <p class="notice">Permisos de participación retirados:
+                {{ implode(', ', array_intersect_key(\App\Models\User::PARTICIPATION_PERMISSIONS, array_flip($user->denied_permissions))) }}.
+            </p>
+        @endif
         <section class="section-rule">
             <h2>Perfil público</h2>
             <p><a href="{{ route('users.show', $user->username) }}">{{ '@'.$user->username }}</a></p>

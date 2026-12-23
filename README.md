@@ -23,7 +23,7 @@ Unique keys are enforced in the database. Usernames and tag keys use normalized 
 
 | Table | Columns, keys and deletion rules |
 | --- | --- |
-| `users` | Extends Laravel's table with unique `username` (40), indexed `role` (20, defaults to `user`), optional text `bio`, optional `github_url`, `website_url`, and `avatar_path` (255), indexed `disabled_at` (nullable timestamp), and `suspended_until` (nullable timestamp). Existing users receive reserved usernames. An active administrator is verified, enabled, and not suspended. |
+| `users` | Extends Laravel's table with unique `username` (40), indexed `role` (20, defaults to `user`), optional text `bio`, optional `github_url`, `website_url`, and `avatar_path` (255), indexed `disabled_at` (nullable timestamp), `suspended_until` (nullable timestamp), and nullable JSON `denied_permissions`. A null or empty permission list means the role defaults apply. Existing users receive reserved usernames. An active administrator is verified, enabled, and not suspended. |
 | `categories` | Unique `slug` (100), `name` (100), `is_active` (boolean, default true). Deletion is restricted while posts reference the category. |
 | `tags` | Unique normalized `key` (80), `name` (80), `is_active` (boolean, default true). |
 | `posts` | Nullable `author_id` (null on account deletion), `category_id`, immutable `type` (20), `title` (150), `document` (JSON), `body_text` (long text), optional `edited_at`, `hidden_at`, `closed_at`, and `deleted_at` timestamps. Indexed on `(hidden_at, deleted_at, created_at)` and `(author_id, created_at)`. |
@@ -53,6 +53,15 @@ Use `php artisan serve --no-interaction` for local access and configure a
 mail transport for verification and recovery; the local log mailer writes
 links to the Laravel log.
 
+```sh
+composer install
+npm ci
+php artisan key:generate --no-interaction
+php artisan migrate --seed --no-interaction
+npm run build
+php artisan serve --no-interaction
+```
+
 Register and verify the first administrator through the normal account flow.
 Then run `php artisan forum:promote-admin <username> --no-interaction` with
 trusted console access. The seeders do not create accounts or passwords.
@@ -60,9 +69,10 @@ trusted console access. The seeders do not create accounts or passwords.
 The moderation panel is available at `/admin` and requires a recent password
 confirmation. Moderators can review reports, manage thread visibility and
 participation, correct classification, and suspend regular users. Administrators
-can additionally assign the three built-in roles, disable and restore accounts,
-and maintain the catalog. The oldest or last active administrator is not a
-special account; the system guarantees that a change cannot remove the last
+can additionally assign the three built-in roles, remove or restore individual
+participation permissions, disable and restore accounts, and maintain the
+catalog. Permission exceptions apply to forum participation and never grant
+moderation or administration powers. The system guarantees that a change cannot remove the last
 verified, enabled, unsuspended administrator once one exists. Reports targeting
 content written by a staff member are routed to other reviewers.
 
@@ -71,3 +81,39 @@ least `8M`, and allow the same request size at the reverse proxy. Editor
 images are streamed from the local private disk, so `storage:link` is not
 needed. Run the Laravel scheduler to prune unused uploads after 24 hours.
 On multiple web nodes, configure a shared storage volume for private media.
+
+Use database-backed sessions for the session list and explicit revocation.
+Set `APP_URL` to the HTTPS origin and `SESSION_SECURE_COOKIE=true` for
+production, disable `APP_DEBUG`, and configure delivery for the transactional
+account emails. Participation events are private in-app notifications.
+
+## Verification
+
+The regular Pest run creates an in-memory SQLite database. The final and CI
+runs also exercise MySQL. `RefreshDatabase` drops tables, so the suite requires
+`RED404_TEST_MYSQL=1` and checks that the connected database is named
+`red404_disposable` or `red404_ci` before a MySQL refresh. Create a separate,
+empty schema for it and verify the connection. Do not point these commands at
+a shared application database.
+
+```sh
+php artisan test --compact --no-interaction
+composer lint:check
+composer types:check -- --memory-limit=512M
+npm run build
+```
+
+For MySQL, export `DB_CONNECTION=mysql`, the disposable `DB_DATABASE`,
+its `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `DB_PASSWORD`, and set
+`RED404_TEST_MYSQL=1`. Check `SELECT DATABASE(), @@port, @@datadir` in the MySQL
+client, run `php artisan migrate --seed --no-interaction`, and repeat the Pest
+command with that environment. Keep browser test data in a separate schema
+because the feature suite refreshes its own.
+
+Browser verification uses Playwright with a real Chromium browser and a local
+test mailer. Exercise the three rich-text publication paths with paragraph,
+indented PHP, another paragraph, image, and heading; verify preview, public
+presentation, code copying, save, reload, edit, and reopen. Use a file picker,
+clipboard paste, and drop respectively. Use two accounts to exercise reply,
+comment, solution changes, reporting, private notices, and moderation, then
+check layout at 390, 768, and 1440 px in both themes.
