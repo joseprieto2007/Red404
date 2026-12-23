@@ -176,8 +176,11 @@ class PostController extends Controller
                 Gate::authorize('update', $record);
             }
 
-            $category = (int) $input['category_id'];
-            $this->classification->check($record, $category, $input['tags']);
+            $category = isset($input['category_name'])
+                ? $this->classification->categoryForPublication($input['category_name'])->id
+                : (int) $input['category_id'];
+            $tags = $this->classification->tagsForPublication($input['tags'] ?? [], $input['tag_names'] ?? '');
+            $this->classification->check($record, $category, $tags);
             $previousTags = $record->exists ? $record->tags()->pluck('tags.id')->all() : [];
 
             $record->fill([
@@ -189,21 +192,27 @@ class PostController extends Controller
             if (! $record->exists) {
                 $record->author()->associate($user);
                 $record->type = $input['type'];
-            } elseif ($record->isDirty() || array_diff($input['tags'], $previousTags) !== [] || array_diff($previousTags, $input['tags']) !== []) {
+            } elseif ($record->isDirty() || array_diff($tags, $previousTags) !== [] || array_diff($previousTags, $tags) !== []) {
                 $record->edited_at = now();
             }
             $record->save();
-            $record->tags()->sync($input['tags']);
+            $record->tags()->sync($tags);
             $documents->validateMedia($body['media'], $user, $record, attach: true);
 
             return $record;
         }, 3);
 
-        return redirect()->route('posts.show', $saved)->with('status', 'Se guardó la publicación.');
+        $status = 'Se guardó la publicación.';
+        if (isset($input['category_name']) && $saved->category->name !== $input['category_name']) {
+            $status .= ' Categoría seleccionada: '.$saved->category->name.'.';
+        }
+
+        return redirect()->route('posts.show', $saved)->with('status', $status);
     }
 
     private function form(Post $post): View
     {
+        $post->loadMissing('category');
         $selected = $post->exists ? $post->tags()->pluck('tags.id')->all() : [];
 
         return view('posts.form', [

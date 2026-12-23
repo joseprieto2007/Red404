@@ -49,6 +49,8 @@ a { color: var(--link); text-decoration: underline; text-underline-offset: .16em
 a:hover { text-decoration-thickness: 2px; }
 code, pre, kbd { font-family: var(--font-code); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:is(input, textarea, select):focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
+.editor-surface .tiptap:focus { outline: 1px solid var(--muted); outline-offset: -1px; }
 button, input, textarea, select, .button {
     color: var(--ink);
     background: var(--surface);
@@ -167,7 +169,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .filters :is(input[type="search"], select, button) { min-height: 2.25rem; }
 .filters :is(input[type="search"], select) { width: 100%; }
 .filters select { cursor: pointer; }
-.filters :is(input[type="search"], select):hover { border-color: var(--focus); }
+.filters :is(input[type="search"], select):hover:not(:focus) { border-color: var(--focus); }
 .filters button { background: var(--surface); font-weight: 600; }
 @media (max-width: 47.99rem) {
     .filters > div { flex: 1 1 8rem; }
@@ -195,8 +197,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .composer-workspace section > p { margin-block: 0 .7rem; }
 .composer .editor-surface .tiptap, .composer .editor-preview { min-height: clamp(19rem, 38vh, 30rem); }
 .composer-tags { padding: .85rem; background: var(--subtle); border: 1px solid var(--divider); border-radius: 5px; }
+.composer-tags input[type="text"] { width: 100%; min-height: 2.5rem; }
 .composer-tags fieldset { min-width: 0; }
-.composer-tags .tag-options { gap: .4rem; margin-top: .6rem; }
+.composer-tags .tag-options { gap: .4rem; margin-top: .35rem; padding: .25rem; max-height: 15rem; overflow: auto; }
 .composer-tags label { min-height: 2rem; margin: 0; padding: .22rem .45rem; background: var(--surface); border: 1px solid var(--divider); border-radius: 4px; cursor: pointer; overflow-wrap: anywhere; }
 .composer-tags label:has(:checked) { border-color: var(--focus); color: var(--link); }
 .composer-tags input { flex: none; accent-color: var(--link); }
