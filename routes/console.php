@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ModerationLog;
 use App\Models\MediaUpload;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
@@ -9,15 +10,23 @@ use Illuminate\Support\Facades\Storage;
 
 Artisan::command('forum:promote-admin {username}', function (): int {
     $username = $this->argument('username');
-    $user = is_string($username) ? User::where('username', strtolower($username))->first() : null;
+    $user = is_string($username) ? DB::transaction(function () use ($username): ?User {
+        $candidate = User::where('username', strtolower($username))->lockForUpdate()->first();
+        if (! $candidate?->isActive()) {
+            return null;
+        }
+        $candidate->forceFill(['role' => User::ROLE_ADMINISTRATOR])->save();
+        app(ModerationLog::class)->record(null, 'user', $candidate->id, 'role:administrator', 'Asignación desde la consola.');
 
-    if (! $user?->isActive()) {
+        return $candidate;
+    }, 3) : null;
+
+    if (! $user) {
         $this->error('An active, verified account is required.');
 
         return 1;
     }
 
-    $user->forceFill(['role' => User::ROLE_ADMINISTRATOR])->save();
     $this->info("{$user->username} is now an administrator.");
 
     return 0;

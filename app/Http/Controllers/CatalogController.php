@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\ModerationLog;
+use App\Models\Category;
+use App\Models\Post;
+use App\Models\Tag;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class CatalogController extends Controller
+{
+    public function __construct(private ModerationLog $log) {}
+
+    public function index(Request $request, string $catalog): View
+    {
+        $input = $request->validate(['q' => ['nullable', 'string', 'max:120']]);
+        $query = $this->model($catalog)->newQuery();
+        if (isset($input['q'])) {
+            $query->whereLike('name', '%'.$input['q'].'%');
+        }
+
+        return view('admin.catalog', [
+            'catalog' => $catalog,
+            'entries' => $query->orderBy('name')->orderBy('id')->paginate(20)->withQueryString(),
+        ]);
+    }
+
+    public function store(Request $request, string $catalog): RedirectResponse
+    {
+        return $this->save($request, $catalog, $this->model($catalog));
+    }
+
+    public function update(Request $request, string $catalog, int $item): RedirectResponse
+    {
+        return $this->save($request, $catalog, $this->model($catalog)->newQuery()->findOrFail($item));
+    }
+
+    private function save(Request $request, string $catalog, Category|Tag $record): RedirectResponse
+    {
+        $isCategory = $record instanceof Category;
+        $input = $request->validate([
+            'name' => ['required', 'string', 'max:'.($isCategory ? 100 : 80)],
+            'is_active' => ['required', 'boolean'],
+            'reason' => ['required', 'string', 'max:1500'],
+        ]);
+        $name = Str::squish($input['name']);
+        $column = $isCategory ? 'slug' : 'key';
+        $key = $isCategory ? Str::slug($name) : Str::lower($name);
+        $unique = Rule::unique($catalog, $column);
+        if ($record->exists) {
+            $unique->ignore($record);
+        }
+        validator(['name' => $key], ['name' => ['required', 'max:'.($isCategory ? 100 : 80), $unique]])->validate();
+
+        DB::transaction(function () use ($request, $catalog, $record, $input, $name, $key, $column): void {
+            $action = $record->exists ? 'update' : 'create';
+            $entry = $record->exists ? $record->newQuery()->lockForUpdate()->findOrFail($record->id) : $record;
+            $entry->fill(['name' => $name, $column => $key, 'is_active' => $request->boolean('is_active')])->save();
+            $this->log->record($request->user(), $catalog, $entry->id, $action, $input['reason']);
+        }, 3);
+
+        return back()->with('status', 'Se guardó el elemento del catálogo.');
+    }
+
+    public function destroy(Request $request, string $catalog, int $item): RedirectResponse
+    {
+        $input = $request->validate(['reason' => ['required', 'string', 'max:1500']]);
+
+        DB::transaction(function () use ($request, $catalog, $item, $input): void {
+            $entry = $this->model($catalog)->newQuery()->lockForUpdate()->findOrFail($item);
+            $assigned = $entry instanceof Category
+                ? Post::withTrashed()->where('category_id', $entry->id)->exists()
+                : DB::table('post_tag')->where('tag_id', $entry->id)->exists();
+
+            if ($assigned) {
+                throw ValidationException::withMessages(['name' => 'Reasigna las publicaciones que usan este elemento antes de eliminarlo.']);
+            }
+
+            $entry->delete();
+            $this->log->record($request->user(), $catalog, $item, 'remove', $input['reason']);
+        }, 3);
+
+        return back()->with('status', 'Se eliminó el elemento del catálogo.');
+    }
+
+    private function model(string $catalog): Category|Tag
+    {
+        return $catalog === 'categories' ? new Category : new Tag;
+    }
+}

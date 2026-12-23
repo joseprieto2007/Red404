@@ -18,6 +18,7 @@
         <div class="rich-text section-rule">{{ $rendered }}</div>
         <div class="flex flex-wrap gap-2 section-rule">
             <button type="button" data-copy-link="{{ route('posts.show', $post) }}">Copiar enlace</button>
+            <x-report :target="$post->id" kind="post" />
             <x-like-button :route="route('posts.like', $post)" :liked="$liked" :count="$post->likes_count" :owner-id="$post->author_id" />
             @if(auth()->user()?->isActive())
                 <form action="{{ route('posts.bookmark', $post) }}" method="post">

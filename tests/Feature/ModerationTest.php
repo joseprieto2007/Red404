@@ -1,0 +1,133 @@
+<?php
+
+use App\Models\Answer;
+use App\Models\Category;
+use App\Models\Post;
+use App\Models\Tag;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+test('a duplicate report remains pending without hiding content and staff can dismiss it', function () {
+    $post = Post::factory()->create();
+    $reporter = User::factory()->create(['username' => 'reporter-hidden']);
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $target = route('reports.store', ['post', $post->id]);
+
+    $this->actingAs($reporter)->post($target, ['reason' => 'duplicate', 'detail' => 'Repite otra pregunta.'])->assertRedirect();
+    $this->post($target, ['reason' => 'spam'])->assertRedirect()->assertSessionHas('status', 'Ya tienes un reporte pendiente sobre este contenido.');
+    $this->assertDatabaseCount('reports', 1);
+    expect($post->fresh()->isVisible())->toBeTrue();
+
+    $report = DB::table('reports')->sole();
+    $this->actingAs($moderator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->get(route('admin.reports'))->assertOk()->assertSee('reporter-hidden');
+    $this->patch(route('admin.reports.review', $report->id), ['status' => 'dismissed', 'resolution' => 'Las preguntas son distintas.'])->assertRedirect();
+    $this->assertDatabaseHas('reports', ['id' => $report->id, 'reviewer_id' => $moderator->id, 'status' => 'dismissed', 'pending_slot' => null]);
+    $this->assertDatabaseHas('moderation_actions', ['actor_id' => $moderator->id, 'target_type' => 'report', 'action' => 'dismissed']);
+});
+
+test('even a staff author cannot see the reporter or review their own content report', function () {
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $post = Post::factory()->for($moderator, 'author')->create();
+    $reporter = User::factory()->create(['username' => 'private-reporter']);
+    $this->actingAs($reporter)->post(route('reports.store', ['post', $post->id]), ['reason' => 'other'])->assertRedirect();
+    $report = DB::table('reports')->sole();
+
+    $this->actingAs($moderator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->get(route('admin.reports'))->assertOk()->assertDontSee('private-reporter');
+    $this->patch(route('admin.reports.review', $report->id), ['status' => 'resolved', 'resolution' => 'Intento de revisión propia.'])->assertNotFound();
+
+    $this->assertDatabaseHas('reports', ['id' => $report->id, 'status' => 'pending', 'reviewer_id' => null]);
+});
+
+test('hiding an accepted answer clears the solution and records the action', function () {
+    $answer = Answer::factory()->create();
+    $post = $answer->post;
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $this->actingAs($post->author)->put(route('posts.solution', $post), ['answer_id' => $answer->id])->assertRedirect();
+
+    $this->actingAs($moderator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->patch(route('admin.target.change', ['answer', $answer->id]), ['action' => 'hide', 'reason' => 'Incumple las normas de participación.'])->assertRedirect();
+
+    $this->assertDatabaseCount('accepted_solutions', 0);
+    $this->assertDatabaseHas('moderation_actions', ['actor_id' => $moderator->id, 'target_id' => $answer->id, 'action' => 'hide']);
+    $this->get(route('answers.show', [$post, $answer]))->assertNotFound();
+    $this->get(route('posts.show', $post))->assertOk()->assertDontSee('Solución aceptada');
+    $this->actingAs($answer->author)->get(route('notifications.index'))->assertOk()->assertSee('retiró contenido')->assertDontSee('fue marcada como solución');
+});
+
+test('moderation requires a staff role and a recent password confirmation', function () {
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $visitor = User::factory()->create();
+
+    $this->actingAs($visitor)->get(route('admin.reports'))->assertForbidden();
+    $this->actingAs($moderator)->get(route('admin.reports'))->assertRedirectToRoute('password.confirm');
+    $this->post(route('password.confirm'), ['password' => 'password'])->assertRedirectToRoute('admin.reports');
+    $this->get(route('admin.reports'))->assertOk();
+});
+
+test('a moderator can temporarily suspend a regular user but cannot grant roles or sanction peers', function () {
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $peer = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $regular = User::factory()->create();
+    $this->freezeTime();
+    $this->actingAs($moderator)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+    $this->patch(route('admin.users.update', $peer), ['action' => 'suspend', 'reason' => 'Prueba', 'hours' => 2])->assertForbidden();
+    $this->patch(route('admin.users.update', $regular), ['action' => 'role', 'reason' => 'Prueba', 'role' => User::ROLE_ADMINISTRATOR])->assertForbidden();
+    $this->patch(route('admin.users.update', $regular), ['action' => 'suspend', 'reason' => 'Incidencia confirmada', 'hours' => 2])->assertRedirect();
+
+    expect($regular->fresh()->isActive())->toBeFalse();
+    $this->travel(3)->hours();
+    expect($regular->fresh()->isActive())->toBeTrue();
+    $this->assertDatabaseHas('moderation_actions', ['actor_id' => $moderator->id, 'target_id' => $regular->id, 'action' => 'suspend']);
+});
+
+test('the last active administrator cannot be disabled or demoted', function () {
+    $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $unverified = User::factory()->unverified()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $url = route('admin.users.update', $admin);
+    $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+    $this->patch($url, ['action' => 'disable', 'reason' => 'Prueba'])->assertSessionHasErrors('account');
+    $this->patch($url, ['action' => 'role', 'reason' => 'Prueba', 'role' => User::ROLE_USER])->assertSessionHasErrors('account');
+
+    expect($admin->fresh()->isAdministrator())->toBeTrue()->and($admin->fresh()->isActive())->toBeTrue();
+    expect($unverified->isActive())->toBeFalse();
+    $this->assertDatabaseCount('moderation_actions', 0);
+});
+
+test('administrators can disable and restore accounts without removing their public content', function () {
+    $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $post = Post::factory()->create();
+    $user = $post->author;
+    $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+    $this->patch(route('admin.users.update', $user), ['action' => 'disable', 'reason' => 'Acceso deshabilitado.'])->assertRedirect();
+    $this->get(route('posts.show', $post))->assertOk()->assertSee($post->title);
+    expect($user->fresh()->isActive())->toBeFalse();
+    $this->patch(route('admin.users.update', $user), ['action' => 'enable', 'reason' => 'Cuenta restaurada.'])->assertRedirect();
+
+    expect($user->fresh()->isActive())->toBeTrue();
+});
+
+test('catalog removal requires reassignment and moderators can correct classification', function () {
+    $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $post = Post::factory()->create();
+    $category = Category::factory()->create();
+    $tag = Tag::factory()->create();
+    $original = $post->category_id;
+    $catalog = route('admin.catalog.destroy', ['categories', $original]);
+    $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+    $this->delete($catalog, ['reason' => 'Limpieza del catálogo.'])->assertSessionHasErrors('name');
+    $this->actingAs($moderator)->patch(route('admin.posts.classification', $post), [
+        'category_id' => $category->id, 'tags' => [$tag->id], 'reason' => 'Clasificación corregida.',
+    ])->assertRedirect();
+    $this->actingAs($admin)->delete($catalog, ['reason' => 'Se reasignaron las publicaciones.'])->assertRedirect();
+
+    $this->assertDatabaseHas('posts', ['id' => $post->id, 'category_id' => $category->id]);
+    $this->assertDatabaseMissing('categories', ['id' => $original]);
+    $this->assertDatabaseHas('post_tag', ['post_id' => $post->id, 'tag_id' => $tag->id]);
+});

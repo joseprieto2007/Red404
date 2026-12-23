@@ -31,6 +31,9 @@
                     Notificaciones
                     @if($unreadNotifications > 0) ({{ $unreadNotifications }}) @endif
                 </a>
+                @can('moderate', \App\Models\User::class)
+                    <a href="{{ route('admin.reports') }}">Moderación</a>
+                @endcan
                 <a href="{{ route('account.edit') }}">Mi cuenta</a>
                 <form action="{{ route('logout') }}" method="post">@csrf<button type="submit">Salir</button></form>
             @else
