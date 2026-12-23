@@ -10,7 +10,10 @@
             <a class="button primary" href="{{ route('posts.create') }}">Publicar</a>
         </div>
         <form action="{{ route('home') }}" method="get" class="filters" role="search">
-            <div class="grow"><label for="q">Buscar en el foro</label><input class="w-full" type="search" id="q" name="q" maxlength="160" value="{{ $criteria['q'] ?? '' }}"></div>
+            <div class="filter-search">
+                <label for="q">Buscar en el foro</label>
+                <input type="search" id="q" name="q" maxlength="160" value="{{ $criteria['q'] ?? '' }}">
+            </div>
             <div>
                 <label for="category">Categoría</label>
                 <select id="category" name="category">

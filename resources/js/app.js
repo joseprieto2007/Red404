@@ -9,6 +9,7 @@ if (preference) {
     preference.value = document.documentElement.dataset.preference || 'light';
     const applyTheme = () => {
         const theme = preference.value;
+        document.documentElement.dataset.preference = theme;
         document.documentElement.dataset.theme =
             theme === 'dark' || (theme === 'system' && systemTheme.matches) ? 'dark' : 'light';
     };
