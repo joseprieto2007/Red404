@@ -144,7 +144,9 @@ summary { color: var(--link); cursor: pointer; }
 .table-region { overflow-x: auto; margin-block: .85rem; border: 1px solid var(--divider); border-radius: 5px; }
 .table-region table { width: 100%; text-align: start; font-size: .875rem; }
 .table-region thead { background: var(--subtle); }
-.table-region :is(th, td) { padding: .55rem .7rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.table-region :is(th, td) { padding: .55rem .7rem; text-align: start; vertical-align: top; overflow-wrap: break-word; }
+.table-region th { white-space: nowrap; }
+.table-region .author { white-space: nowrap; }
 .table-region tbody tr { border-top: 1px solid var(--divider); }
 .table-region tbody tr:hover { background: var(--subtle); }
 .table-region .numeric { text-align: end; font-variant-numeric: tabular-nums; }
