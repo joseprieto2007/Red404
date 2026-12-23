@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · Red404</title>
-    <link rel="icon" href="{{ asset('red404.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('red404-favicon.ico') }}" sizes="any">
     <script>
         (() => {
             let theme = 'light';

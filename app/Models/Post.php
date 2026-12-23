@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\CarbonInterface;
+use Database\Factories\PostFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * @property int $id
+ * @property int|null $author_id
+ * @property int $category_id
+ * @property string $type
+ * @property string $title
+ * @property array<string, mixed> $document
+ * @property string $body_text
+ * @property CarbonInterface|null $edited_at
+ * @property CarbonInterface|null $hidden_at
+ * @property CarbonInterface|null $closed_at
+ * @property CarbonInterface|null $deleted_at
+ */
+#[Fillable(['type', 'title', 'category_id', 'document', 'body_text'])]
+class Post extends Model
+{
+    /** @use HasFactory<PostFactory> */
+    use HasFactory, SoftDeletes;
+
+    public const QUESTION = 'question';
+
+    public const CONTRIBUTION = 'contribution';
+
+    public const TYPE_LABELS = [self::QUESTION => 'Pregunta', self::CONTRIBUTION => 'Aporte'];
+
+    protected function casts(): array
+    {
+        return ['document' => 'array', 'edited_at' => 'datetime', 'hidden_at' => 'datetime', 'closed_at' => 'datetime'];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    /** @return BelongsTo<Category, $this> */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /** @return BelongsToMany<Tag, $this> */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
+    /** @return HasMany<Answer, $this> */
+    public function answers(): HasMany
+    {
+        return $this->hasMany(Answer::class);
+    }
+
+    /** @return HasMany<Comment, $this> */
+    public function comments(): HasMany
+    {
+        return $this->threadComments()->whereNull('answer_id');
+    }
+
+    /** @return HasMany<Comment, $this> */
+    public function threadComments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /** @return BelongsToMany<Answer, $this> */
+    public function acceptedAnswers(): BelongsToMany
+    {
+        return $this->belongsToMany(Answer::class, 'accepted_solutions')->whereNull('answers.hidden_at');
+    }
+
+    /** @return BelongsToMany<User, $this> */
+    public function likes(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'post_likes');
+    }
+
+    /** @return BelongsToMany<User, $this> */
+    public function bookmarks(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'bookmarks');
+    }
+
+    /** @param Builder<Post> $query */
+    #[Scope]
+    protected function visible(Builder $query): void
+    {
+        $query->whereNull('posts.hidden_at');
+    }
+
+    public function isVisible(): bool
+    {
+        return $this->hidden_at === null && ! $this->trashed();
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->isVisible() && $this->closed_at === null;
+    }
+}

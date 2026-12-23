@@ -7,8 +7,9 @@ Red404 is a Spanish-language programming forum built with Laravel, Blade, and Vi
 - [x] Database foundation and classification seeds
 - [x] Account authentication, settings, roles, and public identity
 - [x] Shared layout and persisted themes
-- [ ] Profile contributions, publication listings, and search
-- [ ] Rich-text publishing, media, answers, comments, and accepted solutions
+- [x] Profile activity, publication listings, and search
+- [x] Rich-text publishing and image storage for questions and contributions
+- [ ] Answers, comments, and accepted solutions
 - [ ] Likes, bookmarks, reports, and notifications
 - [ ] Administration, moderation, and integrated verification
 
@@ -53,3 +54,9 @@ links to the Laravel log.
 Register and verify the first administrator through the normal account flow.
 Then run `php artisan forum:promote-admin <username> --no-interaction` with
 trusted console access. The seeders do not create accounts or passwords.
+
+Set PHP's `upload_max_filesize` to at least `5M` and `post_max_size` to at
+least `8M`, and allow the same request size at the reverse proxy. Editor
+images are streamed from the local private disk, so `storage:link` is not
+needed. Run the Laravel scheduler to prune unused uploads after 24 hours.
+On multiple web nodes, configure a shared storage volume for private media.
