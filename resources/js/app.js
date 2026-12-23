@@ -1,3 +1,7 @@
+import './rich-text.js';
+
+if (document.querySelector('[data-editor]')) import('./editor.js');
+
 const preference = document.querySelector('[data-theme-control]');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 
