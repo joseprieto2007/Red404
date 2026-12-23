@@ -97,6 +97,23 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .form-stack input:not([type="checkbox"]), .form-stack textarea { width: 100%; }
 .form-stack > button { justify-self: start; }
 .section-rule { border-top: 1px solid var(--divider); padding-top: 1rem; margin-top: 1.2rem; }
+.account-layout { display: grid; align-items: start; gap: 1.5rem; }
+.account-layout .section-rule:first-child { margin-top: 0; }
+.account-nav {
+    padding: .35rem;
+    border: 1px solid var(--divider);
+    border-radius: 5px;
+    background: var(--subtle);
+    font-size: .875rem;
+}
+.account-nav ul { display: flex; flex-wrap: wrap; gap: .15rem; }
+.account-nav a { display: block; padding: .35rem .55rem; border-radius: 4px; }
+.account-nav a:hover { background: var(--surface); }
+@media (min-width: 48rem) {
+    .account-layout { grid-template-columns: 12rem minmax(0, 1fr); }
+    .account-nav { position: sticky; top: 1rem; }
+    .account-nav ul { flex-direction: column; }
+}
 .profile-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 @media (min-width: 48rem) {
     .profile-layout { grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr); }
