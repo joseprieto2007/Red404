@@ -133,3 +133,5 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .rich-text .hljs-string, .rich-text .hljs-attr, .rich-text .hljs-addition { color: var(--success); }
 .rich-text .hljs-title, .rich-text .hljs-number, .rich-text .hljs-literal, .rich-text .hljs-variable { color: var(--link); }
 .rich-text .hljs-comment { color: var(--muted); font-style: italic; }
+.answer-row, .comment-list > li { border-block-end: 1px solid var(--divider); padding-block: .8rem; }
+.comment-list { margin-block-end: .75rem; }

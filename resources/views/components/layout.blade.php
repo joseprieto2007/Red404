@@ -26,6 +26,11 @@
             <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Foro</a>
             <span class="grow"></span>
             @auth
+                <a href="{{ route('posts.saved') }}">Guardados</a>
+                <a href="{{ route('notifications.index') }}">
+                    Notificaciones
+                    @if($unreadNotifications > 0) ({{ $unreadNotifications }}) @endif
+                </a>
                 <a href="{{ route('account.edit') }}">Mi cuenta</a>
                 <form action="{{ route('logout') }}" method="post">@csrf<button type="submit">Salir</button></form>
             @else

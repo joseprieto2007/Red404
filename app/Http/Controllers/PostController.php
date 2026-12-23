@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Thread;
 use App\Http\Requests\SavePostRequest;
+use App\Models\Answer;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
@@ -81,12 +83,50 @@ class PostController extends Controller
         ]);
     }
 
-    public function show(Post $post, RichDocument $documents): View
+    public function show(Request $request, Post $post, RichDocument $documents): View
     {
         abort_unless($post->isVisible(), 404);
-        $post->load(['author', 'category', 'tags', 'acceptedAnswers'])->loadCount('likes');
 
-        return view('posts.show', ['post' => $post, 'rendered' => $documents->render($post->document)]);
+        return $this->discussion($request, $post, $documents);
+    }
+
+    public function answer(Request $request, Post $post, int $answer, RichDocument $documents, Thread $threads): View
+    {
+        abort_unless($post->isVisible(), 404);
+
+        return $this->discussion($request, $post, $documents, $threads->answer($post, $answer));
+    }
+
+    private function discussion(Request $request, Post $post, RichDocument $documents, ?Answer $focus = null): View
+    {
+        $user = $request->user();
+        $post->load(['author', 'category', 'tags', 'acceptedAnswers'])->loadCount('likes');
+        $accepted = $post->acceptedAnswers->first()?->id;
+        $answerQuery = $post->answers()->visible()->with('author')->withCount([
+            'likes', 'comments' => fn (Builder $comments) => $comments->whereNull('comments.hidden_at'),
+        ]);
+        if ($user) {
+            $answerQuery->withExists(['likes as liked' => fn (Builder $likes) => $likes->whereKey($user->id)]);
+        }
+        if ($accepted !== null) {
+            $answerQuery->orderByRaw('CASE WHEN answers.id = ? THEN 0 ELSE 1 END', [$accepted]);
+        }
+
+        $answers = $focus
+            ? $answerQuery->whereKey($focus->id)->get()
+            : $answerQuery->oldest()->orderBy('id')->paginate(15, pageName: 'respuestas')->withQueryString();
+
+        return view('posts.show', [
+            'post' => $post,
+            'rendered' => $documents->render($post->document),
+            'liked' => $user && $post->likes()->whereKey($user->id)->exists(),
+            'saved' => $user && $post->bookmarks()->whereKey($user->id)->exists(),
+            'answers' => $answers,
+            'accepted' => $accepted,
+            'focus' => $focus,
+            'comments' => ($focus ? $focus->comments() : $post->comments())->visible()->with('author')
+                ->latest()->orderByDesc('id')->paginate(15, pageName: 'comentarios')->withQueryString()->fragment('comentarios'),
+        ]);
     }
 
     public function create(): View

@@ -24,7 +24,7 @@
                 <ul class="post-list">
                     @forelse($items as $answer)
                         <li>
-                            <h3><a href="{{ route('posts.show', $answer->post_id) }}#answer-{{ $answer->id }}">{{ $answer->post?->title }}</a></h3>
+                            <h3><a href="{{ route('answers.show', [$answer->post_id, $answer->id]) }}">{{ $answer->post?->title }}</a></h3>
                             <p>{{ \Illuminate\Support\Str::limit($answer->body_text, 160) }}</p>
                             <time class="muted" datetime="{{ $answer->created_at?->toAtomString() }}">{{ $answer->created_at?->format('d/m/Y') }}</time>
                         </li>
