@@ -1,21 +1,23 @@
 <x-layout :title="$user->name">
     <div class="profile-layout">
-        <aside>
+        <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
             <p class="muted">{{ '@'.$user->username }} · {{ $user->roleLabel() }}</p>
             @if($user->bio)<p class="whitespace-pre-line">{{ $user->bio }}</p>@endif
-            <ul>
-                @if($user->github_url)<li><a href="{{ $user->github_url }}" rel="nofollow ugc">GitHub</a></li>@endif
-                @if($user->website_url)<li><a href="{{ $user->website_url }}" rel="nofollow ugc">Sitio web</a></li>@endif
-            </ul>
-            <p class="muted">En Red404 desde {{ $user->created_at?->format('d/m/Y') }}</p>
+            @if($user->github_url || $user->website_url)
+                <ul class="profile-links">
+                    @if($user->github_url)<li><a class="icon-label" href="{{ $user->github_url }}" rel="nofollow ugc"><x-ui-icon name="code" /> GitHub</a></li>@endif
+                    @if($user->website_url)<li><a class="icon-label" href="{{ $user->website_url }}" rel="nofollow ugc"><x-ui-icon name="link" /> Sitio web</a></li>@endif
+                </ul>
+            @endif
+            <p class="profile-joined muted icon-label"><x-ui-icon name="calendar" /> En Red404 desde {{ $user->created_at?->format('d/m/Y') }}</p>
         </aside>
         <section>
             <h1>Perfil de {{ $user->name }}</h1>
             <h2 class="section-rule">Participación</h2>
-            <nav class="flex flex-wrap gap-3" aria-label="Actividad pública">
+            <nav class="profile-tabs" aria-label="Actividad pública">
                 @foreach(['posts' => 'Publicaciones', 'answers' => 'Respuestas', 'solutions' => 'Soluciones'] as $key => $label)
-                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }} ({{ $counts[$key] }})</a>
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
                 @endforeach
             </nav>
             @if($tab === 'posts')

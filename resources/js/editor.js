@@ -166,12 +166,13 @@ function activateEditor(root) {
     }
 
     async function togglePreview(button) {
+        const label = button.querySelector('[data-preview-label]');
         if (!preview.hidden) {
             preview.hidden = true;
             surface.hidden = false;
             buttons.forEach((item) => { item.disabled = false; });
             button.setAttribute('aria-pressed', 'false');
-            button.textContent = 'Vista previa';
+            label.textContent = 'Vista previa';
             editor.commands.focus();
             synchronise(editor);
             return;
@@ -193,7 +194,7 @@ function activateEditor(root) {
             preview.hidden = false;
             surface.hidden = true;
             button.setAttribute('aria-pressed', 'true');
-            button.textContent = 'Volver a editar';
+            label.textContent = 'Volver a editar';
             feedback.textContent = 'Vista previa del contenido.';
             synchronise(editor);
             await highlightCode(preview);

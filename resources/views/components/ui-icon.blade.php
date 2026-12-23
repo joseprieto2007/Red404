@@ -1,0 +1,30 @@
+@props(['name'])
+<svg {{ $attributes->class('ui-icon') }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch($name)
+        @case('paragraph') <path d="M12 20V4H9a4 4 0 0 0 0 8h3m5 8V4H9" /> @break
+        @case('heading') <path d="M5 5v14m14-14v14M5 12h14" /> @break
+        @case('bold') <path d="M7 12h7a4 4 0 0 1 0 8H7V4h6a4 4 0 0 1 0 8" /> @break
+        @case('italic') <path d="M10 4h8M6 20h8m2-16L8 20" /> @break
+        @case('bulletList') <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /> @break
+        @case('orderedList') <path d="M10 6h10m-10 6h10m-10 6h10M4 4h1v5M4 9h2m-2 6a1.5 1.5 0 0 1 2 1.5L4 19h3" /> @break
+        @case('link') <path d="m10 13 4-4m-5 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 1 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0" /> @break
+        @case('blockquote') <path d="M10 11H5V7h5v6a4 4 0 0 1-4 4m13-6h-5V7h5v6a4 4 0 0 1-4 4" /> @break
+        @case('code') <path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16" /> @break
+        @case('codeBlock') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="m9 9-3 3 3 3m6-6 3 3-3 3" /> @break
+        @case('highlight') <path d="m15 4 5 5-8 8H7v-5Zm-8 8 5 5M4 20h16" /> @break
+        @case('image') <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="9" r="1.5" /><path d="m3 17 5-4 4 3 4-5 5 5" /> @break
+        @case('undo') <path d="m9 6-5 5 5 5m-5-5h10a5 5 0 0 1 5 5v2" /> @break
+        @case('redo') <path d="m15 6 5 5-5 5m5-5H10a5 5 0 0 0-5 5v2" /> @break
+        @case('preview') <path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="2.5" /> @break
+        @case('back') <path d="m10 6-6 6 6 6M4 12h16" /> @break
+        @case('send') <path d="m3 4 18 8-18 8 3-8-3-8Zm3 8h15" /> @break
+        @case('check') <path d="m5 12 5 5L20 7" /> @break
+        @case('user') <circle cx="12" cy="8" r="3" /><path d="M5 20v-2a7 7 0 0 1 14 0v2" /> @break
+        @case('mail') <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /> @break
+        @case('lock') <rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /> @break
+        @case('devices') <rect x="2" y="4" width="15" height="11" rx="2" /><rect x="14" y="9" width="8" height="12" rx="2" /><path d="M9 15v4m-4 0h7" /> @break
+        @case('settings') <path d="M4 6h16M4 12h16M4 18h16" /><circle cx="8" cy="6" r="2" fill="var(--subtle)" /><circle cx="15" cy="12" r="2" fill="var(--subtle)" /><circle cx="10" cy="18" r="2" fill="var(--subtle)" /> @break
+        @case('trash') <path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7" /> @break
+        @case('calendar') <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4m8-4v4M3 10h18" /> @break
+    @endswitch
+</svg>
