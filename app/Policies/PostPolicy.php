@@ -9,6 +9,28 @@ use Illuminate\Database\Eloquent\Builder;
 
 class PostPolicy
 {
+    public function reply(User $user, Post $post): Response
+    {
+        if (! $post->isVisible()) {
+            return Response::denyAsNotFound();
+        }
+
+        return $user->isActive() && $post->isOpen()
+            ? Response::allow()
+            : Response::deny('La publicación no admite nuevas respuestas ni comentarios.');
+    }
+
+    public function solve(User $user, Post $post): Response
+    {
+        if (! $post->isVisible()) {
+            return Response::denyAsNotFound();
+        }
+
+        return $user->isActive() && $post->isOpen() && $post->type === Post::QUESTION && $post->author_id === $user->id
+            ? Response::allow()
+            : Response::deny('Solo quien publicó la pregunta abierta puede elegir una solución.');
+    }
+
     public function update(User $user, Post $post): Response
     {
         if (! $post->isVisible()) {

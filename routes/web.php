@@ -1,14 +1,19 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PostController::class, 'index'])->name('home');
 Route::get('/posts/{post}', [PostController::class, 'show'])->whereNumber('post')->name('posts.show');
+Route::get('/posts/{post}/answers/{answer}', [PostController::class, 'answer'])->whereNumber(['post', 'answer'])->name('answers.show');
 Route::get('/media/{media}', [MediaController::class, 'show'])->whereUuid('media')->name('media.show');
 Route::get('/users/{user:username}', ProfileController::class)->name('users.show');
 Route::get('/users/{user:username}/avatar', [ProfileController::class, 'avatar'])->name('users.avatar');
@@ -33,6 +38,10 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/confirm-password', [AuthController::class, 'confirm'])->middleware('throttle:5,1');
 
     Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::get('/saved', [InteractionController::class, 'saved'])->name('posts.saved');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::patch('/notifications/{notification}', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
     Route::patch('/account/profile', [AccountController::class, 'update'])->middleware('throttle:15,1')->name('account.profile');
     Route::middleware('throttle:6,1')->group(function (): void {
         Route::patch('/account/email', [AccountController::class, 'email'])->name('account.email');
@@ -46,4 +55,22 @@ Route::middleware(['auth', 'verified', 'active'])->group(function (): void {
     Route::resource('posts', PostController::class)->except(['index', 'show'])->middleware('throttle:30,1');
     Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:30,1')->name('media.store');
     Route::post('/editor/preview', [MediaController::class, 'preview'])->middleware('throttle:40,1')->name('editor.preview');
+
+    Route::prefix('/posts/{post}')->where(['post' => '[0-9]+'])->middleware('throttle:40,1')->group(function (): void {
+        Route::post('/answers', [AnswerController::class, 'store'])->name('answers.store');
+        Route::get('/answers/{answer}/edit', [AnswerController::class, 'edit'])->whereNumber('answer')->name('answers.edit');
+        Route::patch('/answers/{answer}', [AnswerController::class, 'update'])->whereNumber('answer')->name('answers.update');
+        Route::delete('/answers/{answer}', [AnswerController::class, 'destroy'])->whereNumber('answer')->name('answers.destroy');
+
+        Route::post('/comments', [CommentController::class, 'store'])->name('comments.store');
+        Route::post('/answers/{answer}/comments', [CommentController::class, 'store'])->whereNumber('answer')->name('answers.comments.store');
+        Route::get('/comments/{comment}/edit', [CommentController::class, 'edit'])->whereNumber('comment')->name('comments.edit');
+        Route::patch('/comments/{comment}', [CommentController::class, 'update'])->whereNumber('comment')->name('comments.update');
+        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->whereNumber('comment')->name('comments.destroy');
+
+        Route::match(['PUT', 'DELETE'], '/solution', [InteractionController::class, 'solution'])->name('posts.solution');
+        Route::match(['PUT', 'DELETE'], '/like', [InteractionController::class, 'like'])->name('posts.like');
+        Route::match(['PUT', 'DELETE'], '/answers/{answer}/like', [InteractionController::class, 'like'])->whereNumber('answer')->name('answers.like');
+        Route::match(['PUT', 'DELETE'], '/bookmark', [InteractionController::class, 'bookmark'])->name('posts.bookmark');
+    });
 });

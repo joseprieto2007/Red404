@@ -42,6 +42,9 @@ class RichDocument
         $media = [];
         $budget = 12000;
         $this->validateNode($document, ['doc'], $parts, $media, $budget);
+        while (count($document['content']) > 1 && end($document['content']) === ['type' => 'paragraph']) {
+            array_pop($document['content']);
+        }
         $text = trim(implode('', $parts));
         $meaningful = trim(preg_replace('/[\p{Cf}\p{Cc}\p{Z}]+/u', ' ', $text) ?? '');
 

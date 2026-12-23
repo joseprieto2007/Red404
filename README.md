@@ -9,8 +9,9 @@ Red404 is a Spanish-language programming forum built with Laravel, Blade, and Vi
 - [x] Shared layout and persisted themes
 - [x] Profile activity, publication listings, and search
 - [x] Rich-text publishing and image storage for questions and contributions
-- [ ] Answers, comments, and accepted solutions
-- [ ] Likes, bookmarks, reports, and notifications
+- [x] Answers, comments, and accepted solutions
+- [x] Likes, bookmarks, and private notifications
+- [ ] Reports and review workflow
 - [ ] Administration, moderation, and integrated verification
 
 ## Data model

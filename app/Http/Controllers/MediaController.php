@@ -51,13 +51,17 @@ class MediaController extends Controller
         $input = $request->validate([
             'document' => ['required', 'string', 'max:1200000'],
             'post_id' => ['nullable', 'integer'],
+            'answer_id' => ['nullable', 'integer'],
         ]);
         $post = isset($input['post_id']) ? Post::visible()->whereKey($request->integer('post_id'))->firstOrFail() : null;
-        if ($post) {
+        $answer = isset($input['answer_id']) ? Answer::visible()->with('post')->whereKey($request->integer('answer_id'))->firstOrFail() : null;
+        if ($answer) {
+            Gate::authorize('update', [$answer, $answer->post]);
+        } elseif ($post) {
             Gate::authorize('update', $post);
         }
         $body = $documents->parse($input['document'], publishing: false);
-        $documents->validateMedia($body['media'], $request->user(), $post);
+        $documents->validateMedia($body['media'], $request->user(), $answer ?? $post);
 
         return response()->json(['html' => $documents->render($body['document'])->toHtml()]);
     }

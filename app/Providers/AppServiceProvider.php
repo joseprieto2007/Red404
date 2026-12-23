@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Actions\ForumNotifications;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAccountEmails();
+
+        View::composer('components.layout', function (\Illuminate\View\View $view): void {
+            $user = request()->user();
+            $view->with('unreadNotifications', $user ? app(ForumNotifications::class)->visible($user)->whereNull('read_at')->count() : 0);
+        });
     }
 
     private function configureAccountEmails(): void
