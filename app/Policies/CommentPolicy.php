@@ -15,7 +15,7 @@ class CommentPolicy
             return Response::denyAsNotFound();
         }
 
-        return $user->isActive() && $post->isOpen() && $comment->author_id === $user->id
+        return $user->mayParticipate('comment') && $post->isOpen() && $comment->author_id === $user->id
             ? Response::allow()
             : Response::deny('Solo puedes modificar tus comentarios en hilos abiertos.');
     }

@@ -131,3 +131,34 @@ test('catalog removal requires reassignment and moderators can correct classific
     $this->assertDatabaseMissing('categories', ['id' => $original]);
     $this->assertDatabaseHas('post_tag', ['post_id' => $post->id, 'tag_id' => $tag->id]);
 });
+
+test('moderators can close and reopen a published question without losing its solution', function () {
+    $answer = Answer::factory()->create();
+    $post = $answer->post;
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $url = route('admin.target.change', ['post', $post->id]);
+    $this->actingAs($post->author)->put(route('posts.solution', $post), ['answer_id' => $answer->id])->assertRedirect();
+    $this->actingAs($moderator)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+    $this->patch($url, ['action' => 'close', 'reason' => 'Se cerró el hilo.'])->assertRedirect();
+    $this->get(route('posts.show', $post))->assertOk()->assertSee('Cerrada')->assertSee('Solución aceptada');
+    $this->patch($url, ['action' => 'reopen', 'reason' => 'Se reabrió el hilo.'])->assertRedirect();
+
+    $this->assertDatabaseHas('posts', ['id' => $post->id, 'closed_at' => null]);
+    $this->assertDatabaseHas('accepted_solutions', ['post_id' => $post->id, 'answer_id' => $answer->id]);
+});
+
+test('administrators can revoke and restore an individual participation permission without changing the role', function () {
+    $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $regular = User::factory()->create();
+    $url = route('admin.users.update', $regular);
+    $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+    $this->patch($url, ['action' => 'permissions', 'permissions' => ['publish'], 'reason' => 'Restricción temporal.'])->assertRedirect();
+    $this->actingAs($regular->fresh())->get(route('posts.create'))->assertForbidden();
+    expect($regular->fresh()->role)->toBe(User::ROLE_USER);
+    $this->actingAs($admin)->patch($url, ['action' => 'permissions', 'reason' => 'Se restableció el permiso.'])->assertRedirect();
+
+    $this->actingAs($regular->fresh())->get(route('posts.create'))->assertOk();
+    $this->assertDatabaseHas('moderation_actions', ['actor_id' => $admin->id, 'target_id' => $regular->id, 'action' => 'permissions']);
+});

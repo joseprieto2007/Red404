@@ -16,12 +16,14 @@ class MediaController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
+        $user = $request->user();
+        abort_unless($user->mayParticipate('publish') || $user->mayParticipate('answer'), 403);
         $request->validate(['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000']]);
         $path = $request->file('image')?->store('forum-media', 'local');
         abort_unless(is_string($path), 503, 'No se pudo guardar la imagen.');
 
         try {
-            $media = MediaUpload::create(['user_id' => $request->user()->id, 'path' => $path]);
+            $media = MediaUpload::create(['user_id' => $user->id, 'path' => $path]);
         } catch (\Throwable $exception) {
             Storage::disk('local')->delete($path);
             throw $exception;
@@ -62,6 +64,8 @@ class MediaController extends Controller
 
     public function preview(Request $request, RichDocument $documents): JsonResponse
     {
+        $user = $request->user();
+        abort_unless($user->mayParticipate('publish') || $user->mayParticipate('answer'), 403);
         $input = $request->validate([
             'document' => ['required', 'string', 'max:1200000'],
             'post_id' => ['nullable', 'integer'],
@@ -75,7 +79,7 @@ class MediaController extends Controller
             Gate::authorize('update', $post);
         }
         $body = $documents->parse($input['document'], publishing: false);
-        $documents->validateMedia($body['media'], $request->user(), $answer ?? $post);
+        $documents->validateMedia($body['media'], $user, $answer ?? $post);
 
         return response()->json(['html' => $documents->render($body['document'])->toHtml()]);
     }

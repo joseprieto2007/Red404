@@ -18,6 +18,7 @@ class ModerationLog
         'resolved' => 'Resolver reporte', 'dismissed' => 'Desestimar reporte',
         'suspend' => 'Suspender', 'lift' => 'Levantar suspensión', 'disable' => 'Deshabilitar',
         'enable' => 'Habilitar', 'create' => 'Crear', 'update' => 'Actualizar',
+        'permissions' => 'Actualizar permisos de participación',
         'role:user' => 'Asignar Usuario', 'role:moderator' => 'Asignar Moderador',
         'role:administrator' => 'Asignar Administrador',
     ];

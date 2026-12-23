@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Actions\ForumNotifications;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -47,12 +49,12 @@ class AppServiceProvider extends ServiceProvider
                 'url' => $url,
             ]));
 
-        ResetPassword::toMailUsing(fn (object $recipient, string $url): MailMessage => (new MailMessage)
+        ResetPassword::toMailUsing(fn (User $recipient, string $token): MailMessage => (new MailMessage)
             ->subject('Restablece tu contraseña en Red404')
             ->view(['mail.account-link', 'mail.account-link-text'], [
                 'messageText' => 'Recibimos una solicitud para restablecer la contraseña de tu cuenta en Red404.',
                 'actionLabel' => 'Restablecer contraseña',
-                'url' => $url,
+                'url' => route('password.reset', ['token' => $token, 'email' => $recipient->getEmailForPasswordReset()]),
             ]));
     }
 
@@ -67,14 +69,18 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : Password::min(12),
-        );
+        Password::defaults(function (): Password {
+            $password = Password::min(12)->rules([
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (is_string($value) && (strlen($value) > 72 || str_contains($value, "\0"))) {
+                        $fail('La contraseña supera el tamaño permitido o contiene un carácter nulo.');
+                    }
+                },
+            ]);
+
+            return app()->isProduction()
+                ? $password->mixedCase()->letters()->numbers()->symbols()->uncompromised()
+                : $password;
+        });
     }
 }

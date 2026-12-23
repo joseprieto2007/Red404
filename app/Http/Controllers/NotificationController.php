@@ -14,7 +14,7 @@ class NotificationController extends Controller
     public function index(Request $request): View
     {
         return view('notifications.index', [
-            'notifications' => $this->notifications->visible($request->user())->paginate(20),
+            'notifications' => $this->notifications->visible($request->user())->orderByDesc('id')->paginate(20),
             'labels' => ForumNotifications::LABELS,
         ]);
     }

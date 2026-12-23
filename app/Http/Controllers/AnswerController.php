@@ -23,8 +23,7 @@ class AnswerController extends Controller
         $author = $request->user();
 
         $answer = $this->threads->change($post, function (Post $locked) use ($body, $author): Answer {
-            Gate::authorize('reply', $locked);
-            abort_unless($locked->type === Post::QUESTION, 403, 'Los aportes solo admiten comentarios.');
+            Gate::authorize('answer', $locked);
             $answer = $locked->answers()->make(['document' => $body['document'], 'body_text' => $body['text']]);
             $answer->author()->associate($author);
             $answer->save();

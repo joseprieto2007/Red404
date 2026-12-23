@@ -44,6 +44,22 @@
                 </form>
             </section>
             <section class="section-rule">
+                <h2>Permisos de participación</h2>
+                <p>Selecciona los permisos que se deben retirar a esta cuenta. Los permisos de moderación y administración dependen del rol.</p>
+                <form method="post" action="{{ route('admin.users.update', $target) }}" class="form-stack" data-confirm="¿Aplicar estas restricciones de participación?">
+                    @csrf @method('PATCH')
+                    <input type="hidden" name="action" value="permissions">
+                    <fieldset>
+                        <legend>Permisos retirados</legend>
+                        @foreach($permissions as $key => $label)
+                            <label><input type="checkbox" name="permissions[]" value="{{ $key }}" @checked(in_array($key, $target->denied_permissions ?? [], true))> {{ $label }}</label>
+                        @endforeach
+                    </fieldset>
+                    <div><label for="permissions-reason">Motivo</label><textarea id="permissions-reason" name="reason" rows="2" maxlength="1500" required></textarea></div>
+                    <button type="submit">Guardar permisos</button>
+                </form>
+            </section>
+            <section class="section-rule">
                 <h2>Acceso a la cuenta</h2>
                 <form method="post" action="{{ route('admin.users.update', $target) }}" class="form-stack" data-confirm="¿Cambiar el acceso de esta cuenta?">
                     @csrf @method('PATCH')

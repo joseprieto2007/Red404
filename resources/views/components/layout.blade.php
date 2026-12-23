@@ -65,5 +65,6 @@
         {{ $slot }}
     </main>
     <footer class="shell site-footer">Red404 · Foro de programación</footer>
+    <p class="sr-only" data-copy-feedback role="status"></p>
 </body>
 </html>

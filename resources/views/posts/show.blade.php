@@ -20,7 +20,7 @@
             <button type="button" data-copy-link="{{ route('posts.show', $post) }}">Copiar enlace</button>
             <x-report :target="$post->id" kind="post" />
             <x-like-button :route="route('posts.like', $post)" :liked="$liked" :count="$post->likes_count" :owner-id="$post->author_id" />
-            @if(auth()->user()?->isActive())
+            @if(auth()->user()?->mayParticipate('bookmark'))
                 <form action="{{ route('posts.bookmark', $post) }}" method="post">
                     @csrf @method($saved ? 'DELETE' : 'PUT')
                     <button type="submit" aria-pressed="{{ $saved ? 'true' : 'false' }}">{{ $saved ? 'Quitar de guardados' : 'Guardar' }}</button>
@@ -53,7 +53,7 @@
             @endforelse
             @if(!$focus)
                 {{ $answers->links() }}
-                @can('reply', $post)
+                @can('answer', $post)
                     <section class="section-rule">
                         <h3>Escribe una respuesta</h3>
                         <form action="{{ route('answers.store', $post) }}" method="post" class="form-stack">

@@ -67,20 +67,24 @@ class StaffUserController extends Controller
             'target' => $user,
             'admin' => $admin,
             'roles' => User::ROLE_LABELS,
+            'permissions' => User::PARTICIPATION_PERMISSIONS,
         ]);
     }
 
     public function update(Request $request, User $user, ChangeAccountStatus $accounts): RedirectResponse
     {
         $input = $request->validate([
-            'action' => ['required', Rule::in(['suspend', 'lift', 'disable', 'enable', 'role'])],
+            'action' => ['required', Rule::in(['suspend', 'lift', 'disable', 'enable', 'role', 'permissions'])],
             'reason' => ['required', 'string', 'max:1500'],
             'hours' => ['nullable', 'required_if:action,suspend', 'integer', 'min:1', 'max:8760'],
             'role' => ['nullable', 'required_if:action,role', Rule::in(array_keys(User::ROLE_LABELS))],
+            'permissions' => ['nullable', 'array', 'list'],
+            'permissions.*' => ['required', 'distinct', Rule::in(array_keys(User::PARTICIPATION_PERMISSIONS))],
         ]);
         $accounts->apply($request->user(), $user, $input['action'], $input['reason'], [
             'hours' => $request->integer('hours'),
             'role' => $request->string('role')->toString(),
+            'permissions' => $input['permissions'] ?? [],
         ]);
 
         return back()->with('status', 'Se modificó la cuenta y se registró el cambio.');

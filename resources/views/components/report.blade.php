@@ -1,5 +1,5 @@
 @props(['target', 'kind'])
-@if(auth()->user()?->isActive())
+@if(auth()->user()?->mayParticipate('report'))
     <details class="report-menu">
         <summary>Reportar</summary>
         <form action="{{ route('reports.store', [$kind, $target]) }}" method="post" class="form-stack">

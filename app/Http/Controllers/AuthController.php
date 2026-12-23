@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -20,9 +21,9 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): RedirectResponse
     {
         $user = User::create($request->validated());
-        event(new Registered($user));
         Auth::login($user);
         $request->session()->regenerate();
+        rescue(fn () => event(new Registered($user)));
 
         return redirect()->route('verification.notice');
     }
@@ -70,7 +71,7 @@ class AuthController extends Controller
     public function sendResetLink(Request $request): RedirectResponse
     {
         $input = $request->validate(['email' => ['required', 'email', 'max:255']]);
-        Password::sendResetLink(['email' => Str::lower($input['email']), 'disabled_at' => null]);
+        rescue(fn () => Password::sendResetLink(['email' => Str::lower($input['email']), 'disabled_at' => null]));
 
         return back()->with('status', 'Si existe una cuenta habilitada con ese correo, recibirás un enlace.');
     }
@@ -87,7 +88,10 @@ class AuthController extends Controller
         $input['disabled_at'] = null;
 
         $status = Password::reset($input, function (User $user, string $password): void {
-            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            DB::transaction(function () use ($user, $password): void {
+                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            });
             event(new PasswordReset($user));
         });
 

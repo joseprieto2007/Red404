@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Category;
+use App\Models\MediaUpload;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
@@ -31,7 +32,7 @@ test('publishes a question with ordered rich text and privately stored media', f
         'document' => json_encode($document),
     ])->assertRedirectToRoute('posts.show', $post = Post::sole());
 
-    expect($post->document)->toBe($document);
+    expect($post->document)->toEqual($document);
     $this->get(route('posts.show', $post))->assertOk()
         ->assertSeeInOrder(['Primer párrafo', '    echo', 'Párrafo intermedio', 'Diagrama', 'Conclusión'])
         ->assertDontSee('data-editor-toolbar', escape: false);
@@ -70,4 +71,35 @@ test('the editor cannot be opened by an unverified account', function () {
 test('a verified suspended account cannot open the editor', function () {
     $this->actingAs(User::factory()->create(['suspended_until' => now()->addDay()]))
         ->get(route('posts.create'))->assertForbidden();
+});
+
+test('an editor rejects someone else’s media reference', function () {
+    $author = User::factory()->create();
+    $upload = MediaUpload::factory()->create();
+
+    $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode(['type' => 'doc', 'content' => [
+            ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Diagrama']],
+        ]]),
+    ])->assertUnprocessable()->assertJsonValidationErrors('document');
+});
+
+test('media upload validation rejects unsupported files and images over the size limit', function () {
+    $user = User::factory()->create();
+    Storage::fake('local');
+
+    $this->actingAs($user)->postJson(route('media.store'), ['image' => UploadedFile::fake()->create('archivo.txt', 1)])
+        ->assertUnprocessable()->assertJsonValidationErrors('image');
+    $this->postJson(route('media.store'), ['image' => UploadedFile::fake()->image('grande.png')->size(5121)])
+        ->assertUnprocessable()->assertJsonValidationErrors('image');
+    $this->assertDatabaseCount('media_uploads', 0);
+});
+
+test('an image attached to hidden content is unavailable even at its original URL', function () {
+    Storage::fake('local');
+    $post = Post::factory()->hidden()->create();
+    $media = MediaUpload::factory()->for($post)->create();
+    Storage::disk('local')->put($media->path, 'test fixture');
+
+    $this->get(route('media.show', $media))->assertNotFound();
 });

@@ -94,7 +94,14 @@ function activateEditor(root) {
                 const files = [...(event.dataTransfer?.files || [])];
                 if (moved || !files.length) return false;
                 const position = view.posAtCoords({ left: event.clientX, top: event.clientY });
-                insertImages(files, position?.pos ?? view.state.selection.from);
+                const paragraph = event.target instanceof Element ? event.target.closest('p') : null;
+                let at = position?.pos ?? view.state.selection.from;
+                if (paragraph && view.dom.contains(paragraph)) {
+                    const start = view.posAtDOM(paragraph, 0);
+                    const node = view.state.doc.resolve(start).parent;
+                    if (node.isTextblock && node.childCount === 0) at = start;
+                }
+                insertImages(files, at);
                 return true;
             },
         },
@@ -133,6 +140,7 @@ function activateEditor(root) {
         }
 
         pending = true;
+        root.setAttribute('aria-busy', 'true');
         const submitters = [...form.querySelectorAll('[type="submit"]:not(:disabled)')];
         submitters.forEach((button) => { button.disabled = true; });
         editor.view.dispatch(editor.state.tr.setMeta(uploadKey, position));
@@ -151,6 +159,7 @@ function activateEditor(root) {
             feedback.textContent = error.message;
         } finally {
             pending = false;
+            root.removeAttribute('aria-busy');
             editor.view.dispatch(editor.state.tr.setMeta(uploadKey, null));
             submitters.forEach((button) => { button.disabled = false; });
         }

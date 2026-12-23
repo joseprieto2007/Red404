@@ -3,7 +3,7 @@ name: tests
 on:
   push:
     branches:
-      - main
+      - develop
   pull_request:
 
 permissions:
@@ -12,6 +12,27 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: red404_ci
+      DB_USERNAME: red404_ci
+      DB_PASSWORD: red404-ci-only
+      RED404_TEST_MYSQL: '1'
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: red404_ci
+          MYSQL_USER: red404_ci
+          MYSQL_PASSWORD: red404-ci-only
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=20
 
     steps:
       - name: Checkout code
@@ -23,7 +44,9 @@ jobs:
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.6'
+          extensions: pdo_mysql, gd
           tools: composer:v2
+          ini-values: memory_limit=512M
           coverage: none
 
       - name: Setup Node
@@ -33,6 +56,9 @@ jobs:
 
       - name: Setup Application
         run: composer setup
+
+      - name: Seed Catalog
+        run: php artisan db:seed --no-interaction
 
       - name: Run CI Checks
         run: composer ci:check

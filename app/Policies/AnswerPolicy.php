@@ -16,7 +16,7 @@ class AnswerPolicy
             return Response::denyAsNotFound();
         }
 
-        return $user->isActive() && $post->isOpen() && $answer->author_id === $user->id
+        return $user->mayParticipate('answer') && $post->isOpen() && $answer->author_id === $user->id
             ? Response::allow()
             : Response::deny('Solo puedes editar tus respuestas en preguntas abiertas.');
     }

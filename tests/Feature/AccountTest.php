@@ -1,9 +1,15 @@
 <?php
 
+use App\Actions\ForumNotifications;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
 
 test('registration assigns the default role and sends verification', function () {
@@ -102,4 +108,50 @@ test('changing an email resets verification and sends another verification link'
 
     $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => 'new@example.com', 'email_verified_at' => null]);
     Notification::assertSentTo($user, VerifyEmail::class);
+});
+
+test('a recovery email is rendered in Spanish by the array mailer', function () {
+    $user = User::factory()->create();
+
+    $this->from(route('password.request'))->post(route('password.email'), ['email' => $user->email])
+        ->assertRedirectToRoute('password.request');
+
+    $message = Mail::mailer('array')->getSymfonyTransport()->messages()->sole()->getOriginalMessage();
+    expect($message->getSubject())->toBe('Restablece tu contraseña en Red404');
+    expect($message->getHtmlBody())->toContain('Restablecer contraseña', '/reset-password/');
+    expect($message->getTextBody())->toContain('Recibimos una solicitud', '/reset-password/');
+});
+
+test('the reset form invalidates the used token and existing sessions', function () {
+    $user = User::factory()->create();
+    $token = Password::createToken($user);
+    DB::table('sessions')->insert([
+        'id' => 'prior-test-session', 'user_id' => $user->id, 'payload' => '', 'last_activity' => now()->timestamp,
+    ]);
+    $password = 'different test password';
+
+    $this->post(route('password.update'), [
+        'token' => $token, 'email' => $user->email, 'password' => $password, 'password_confirmation' => $password,
+    ])->assertRedirectToRoute('login')->assertSessionHasNoErrors();
+
+    expect(Hash::check($password, $user->fresh()->password))->toBeTrue();
+    $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
+    $this->assertDatabaseMissing('sessions', ['id' => 'prior-test-session']);
+});
+
+test('deleting an account anonymizes retained contributions and removes private activity', function () {
+    $post = Post::factory()->create();
+    $actor = User::factory()->create();
+    $owner = $post->author;
+    $post->bookmarks()->attach($owner);
+    app(ForumNotifications::class)->send($owner, $actor, 'comment', $post);
+
+    $this->actingAs($owner)->delete(route('account.destroy'), ['password' => 'password'])->assertRedirectToRoute('home');
+
+    $this->assertGuest();
+    $this->assertModelMissing($owner);
+    $this->assertDatabaseHas('posts', ['id' => $post->id, 'author_id' => null]);
+    $this->assertDatabaseMissing('bookmarks', ['user_id' => $owner->id]);
+    $this->assertDatabaseMissing('notifications', ['notifiable_id' => $owner->id]);
+    $this->get(route('posts.show', $post))->assertOk()->assertSee('Cuenta eliminada');
 });

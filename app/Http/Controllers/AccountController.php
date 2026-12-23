@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Throwable;
 
 class AccountController extends Controller
 {
@@ -30,18 +31,29 @@ class AccountController extends Controller
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $user->fill($request->safe()->only(['name', 'bio', 'github_url', 'website_url']));
-        $previousAvatar = $user->avatar_path;
+        $path = $request->file('avatar')?->store('avatars', 'local');
+        abort_if($path === false, 503, 'No se pudo guardar el avatar.');
 
-        if ($avatar = $request->file('avatar')) {
-            $path = $avatar->store('avatars', 'local');
-            abort_if($path === false, 503, 'No se pudo guardar el avatar.');
-            $user->avatar_path = $path;
+        try {
+            $previousAvatar = DB::transaction(function () use ($user, $request, $path): ?string {
+                $locked = User::lockForUpdate()->findOrFail($user->id);
+                $original = $locked->avatar_path;
+                $locked->fill($request->safe()->only(['name', 'bio', 'github_url', 'website_url']));
+                if ($path !== null) {
+                    $locked->avatar_path = $path;
+                }
+                $locked->save();
+
+                return $original;
+            }, 3);
+        } catch (Throwable $exception) {
+            if ($path !== null) {
+                Storage::disk('local')->delete($path);
+            }
+            throw $exception;
         }
 
-        $user->save();
-
-        if ($previousAvatar && $previousAvatar !== $user->avatar_path) {
+        if ($path !== null && $previousAvatar !== null) {
             Storage::disk('local')->delete($previousAvatar);
         }
 
@@ -60,7 +72,8 @@ class AccountController extends Controller
                 DB::table('password_reset_tokens')->where('email', $locked->email)->delete();
                 $locked->forceFill(['email' => $input['email'], 'email_verified_at' => null])->save();
             });
-            $user->refresh()->sendEmailVerificationNotification();
+            $user->refresh();
+            rescue(fn () => $user->sendEmailVerificationNotification());
 
             return redirect()->route('verification.notice');
         }
@@ -100,7 +113,9 @@ class AccountController extends Controller
     {
         $request->validate(['password' => ['required', 'current_password']]);
         $user = $request->user();
-        $guard->apply($user, function (User $locked): void {
+        $avatar = null;
+        $guard->apply($user, function (User $locked) use (&$avatar): void {
+            $avatar = $locked->avatar_path;
             $locked->notifications()->delete();
             DB::table('sessions')->where('user_id', $locked->id)->delete();
             DB::table('password_reset_tokens')->where('email', $locked->email)->delete();
@@ -108,8 +123,8 @@ class AccountController extends Controller
             $locked->delete();
         });
 
-        if ($user->avatar_path) {
-            Storage::disk('local')->delete($user->avatar_path);
+        if ($avatar !== null) {
+            Storage::disk('local')->delete($avatar);
         }
 
         Auth::logoutCurrentDevice();
