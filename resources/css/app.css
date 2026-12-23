@@ -73,22 +73,13 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .site-header a:not([aria-current]) { text-decoration: none; }
 .site-header a:hover { text-decoration: underline; }
 .site-header [aria-current="page"] { font-weight: 600; }
-.theme-control { position: relative; }
-.theme-control select { padding-inline-start: 1.9rem; }
-.theme-icons {
-    position: absolute;
-    display: grid;
-    align-items: center;
-    inset-block: 0;
-    inset-inline-start: .55rem;
-    color: var(--muted);
-    pointer-events: none;
-}
-.theme-icons svg { display: none; width: 1rem; height: 1rem; }
-:root:not([data-preference]) [data-theme-icon="light"],
-[data-preference="light"] [data-theme-icon="light"],
-[data-preference="dark"] [data-theme-icon="dark"],
-[data-preference="system"] [data-theme-icon="system"] { display: block; }
+.theme-control { min-inline-size: 7rem; background: var(--surface); }
+.theme-mode { display: none; align-items: center; justify-content: center; gap: .4rem; }
+.theme-mode svg { width: 1rem; height: 1rem; color: var(--muted); }
+:root:not([data-preference]) [data-theme-mode="light"],
+[data-preference="light"] [data-theme-mode="light"],
+[data-preference="dark"] [data-theme-mode="dark"],
+[data-preference="system"] [data-theme-mode="system"] { display: flex; }
 .site-footer { border-top: 1px solid var(--divider); padding-block: 1rem; color: var(--muted); font-size: .875rem; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
@@ -133,7 +124,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .filters :is(input[type="search"], select, button) { min-height: 2.25rem; }
 .filters :is(input[type="search"], select) { width: 100%; }
 .filters select { cursor: pointer; }
-.filters :is(input[type="search"], select):hover, .theme-control select:hover { border-color: var(--focus); }
+.filters :is(input[type="search"], select):hover { border-color: var(--focus); }
 .filters button { background: var(--surface); font-weight: 600; }
 @media (max-width: 47.99rem) {
     .filters > div { flex: 1 1 8rem; }

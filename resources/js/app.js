@@ -2,22 +2,25 @@ import './rich-text.js';
 
 if (document.querySelector('[data-editor]')) import('./editor.js');
 
-const preference = document.querySelector('[data-theme-control]');
+const themeButton = document.querySelector('[data-theme-control]');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 
-if (preference) {
-    preference.value = document.documentElement.dataset.preference || 'light';
+if (themeButton) {
+    const themes = ['light', 'dark', 'system'];
+    const page = document.documentElement;
     const applyTheme = () => {
-        const theme = preference.value;
-        document.documentElement.dataset.preference = theme;
-        document.documentElement.dataset.theme =
+        const theme = page.dataset.preference;
+        page.dataset.theme =
             theme === 'dark' || (theme === 'system' && systemTheme.matches) ? 'dark' : 'light';
     };
-    preference.addEventListener('change', () => {
-        try { localStorage.setItem('red404-theme', preference.value); } catch {}
+    themeButton.addEventListener('click', () => {
+        const theme = themes[(themes.indexOf(page.dataset.preference) + 1) % themes.length];
+        page.dataset.preference = theme;
+        try { localStorage.setItem('red404-theme', theme); } catch {}
         applyTheme();
     });
     systemTheme.addEventListener('change', applyTheme);
+    applyTheme();
 }
 
 document.querySelectorAll('[data-password-toggle]').forEach((button) => {
