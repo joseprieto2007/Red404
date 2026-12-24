@@ -5,6 +5,11 @@
             aria-label="{{ $liked ? 'Quitar Me gusta' : 'Dar Me gusta' }}">
             <x-ui-icon name="heart" /> Me gusta
         </button>
+    @elseif(auth()->guest())
+        <a class="discussion-action action-like icon-label" href="{{ route('login') }}"
+            aria-label="Inicia sesión para dar Me gusta">
+            <x-ui-icon name="heart" /> Me gusta @if($post->likes_count)<span class="action-count">{{ $post->likes_count }}</span>@endif
+        </a>
     @elseif($post->likes_count)
         <span class="discussion-count icon-label"><x-ui-icon name="heart" /> {{ $post->likes_count }} Me gusta</span>
     @endif
@@ -14,6 +19,11 @@
             aria-label="{{ $saved ? 'Quitar de guardados' : 'Guardar publicación' }}">
             <x-ui-icon name="bookmark" /> {{ $saved ? 'Guardado' : 'Guardar' }}
         </button>
+    @elseif(auth()->guest())
+        <a class="discussion-action action-bookmark icon-label" href="{{ route('login') }}"
+            aria-label="Inicia sesión para guardar esta publicación">
+            <x-ui-icon name="bookmark" /> Guardar
+        </a>
     @endif
     @can('update', $post)
         <a class="discussion-action icon-label" href="{{ route('posts.edit', $post) }}"><x-ui-icon name="edit" /> Editar publicación</a>

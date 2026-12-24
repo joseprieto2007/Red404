@@ -27,6 +27,26 @@ test('home greets the signed-in user and shows only their avatar in the header',
         ->assertDontSee('header-notifications', escape: false);
 });
 
+test('login and register share the redesigned account access layout', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('auth-shell', false)
+        ->assertSee('has-aside', false)
+        ->assertSee('auth-card', false)
+        ->assertSee('auth-aside', false)
+        ->assertSeeText('Bienvenido de nuevo')
+        ->assertSeeText('Crear una cuenta');
+
+    $this->get(route('register'))
+        ->assertOk()
+        ->assertSee('auth-shell', false)
+        ->assertSee('auth-card', false)
+        ->assertSee('auth-aside', false)
+        ->assertSeeText('Únete a la comunidad')
+        ->assertSeeText('Iniciar sesión')
+        ->assertSee('name="password_confirmation"', false);
+});
+
 test('other screens keep the site header', function () {
     $this->get(route('login'))
         ->assertOk()

@@ -46,17 +46,28 @@
                             aria-label="{{ $likedAnswer ? 'Quitar Me gusta' : 'Dar Me gusta' }}">
                             <x-ui-icon name="heart" /> Me gusta
                         </button>
+                    @elseif(auth()->guest())
+                        <a class="discussion-action action-like icon-label" href="{{ route('login') }}"
+                            aria-label="Inicia sesión para dar Me gusta">
+                            <x-ui-icon name="heart" /> Me gusta @if($answer->likes_count)<span class="action-count">{{ $answer->likes_count }}</span>@endif
+                        </a>
                     @elseif($answer->likes_count)
                         <span class="discussion-count icon-label"><x-ui-icon name="heart" /> {{ $answer->likes_count }} Me gusta</span>
                     @endif
-                    @if(! $focused && ($answer->comments_count || auth()->user()?->can('reply', $post)))
-                        <button type="button" class="discussion-action icon-label"
-                            wire:click="toggleComments({{ $answer->id }})"
-                            aria-expanded="{{ isset($openComments[$answer->id]) ? 'true' : 'false' }}"
-                            aria-controls="comentarios-{{ $answer->id }}">
-                            <x-ui-icon name="comment" />
-                            {{ $answer->comments_count ? $answer->comments_count.' '.($answer->comments_count == 1 ? 'comentario' : 'comentarios') : 'Comentar' }}
-                        </button>
+                    @if(! $focused && ($answer->comments_count || auth()->user()?->can('reply', $post) || auth()->guest()))
+                        @if(auth()->guest() && ! $answer->comments_count)
+                            <a class="discussion-action icon-label" href="{{ route('login') }}" aria-label="Inicia sesión para comentar">
+                                <x-ui-icon name="comment" /> Comentar
+                            </a>
+                        @else
+                            <button type="button" class="discussion-action icon-label"
+                                wire:click="toggleComments({{ $answer->id }})"
+                                aria-expanded="{{ isset($openComments[$answer->id]) ? 'true' : 'false' }}"
+                                aria-controls="comentarios-{{ $answer->id }}">
+                                <x-ui-icon name="comment" />
+                                {{ $answer->comments_count ? $answer->comments_count.' '.($answer->comments_count == 1 ? 'comentario' : 'comentarios') : 'Comentar' }}
+                            </button>
+                        @endif
                     @endif
                     @can('solve', $post)
                         <button type="button" @class(['discussion-action', 'action-solution', 'icon-label', 'is-active' => $accepted === $answer->id]) wire:click="toggleSolution({{ $answer->id }})"

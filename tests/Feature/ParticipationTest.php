@@ -62,6 +62,20 @@ test('contributions reject formal answers and closed questions reject comments',
     $this->assertDatabaseCount('comments', 0);
 });
 
+test('guests see comment, like and save buttons that lead to login', function () {
+    $post = Post::factory()->create();
+    Comment::factory()->for($post)->create();
+
+    $this->get(route('posts.show', $post))
+        ->assertOk()
+        ->assertSee('aria-label="Inicia sesión para comentar"', false)
+        ->assertSee('aria-label="Inicia sesión para dar Me gusta"', false)
+        ->assertSee('aria-label="Inicia sesión para guardar esta publicación"', false)
+        ->assertSee('href="'.route('login').'"', false)
+        ->assertDontSee('wire:click="toggleLike"', false)
+        ->assertDontSee('wire:click="toggleBookmark"', false);
+});
+
 test('comments render escaped inline code and safe links', function () {
     $post = Post::factory()->create();
     $visitor = User::factory()->create();
