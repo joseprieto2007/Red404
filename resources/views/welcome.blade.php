@@ -1,8 +1,13 @@
 <x-layout>
     <section class="home-intro">
         <x-logo class="mx-auto w-36 sm:w-52" />
-        <h1>Foro de programación</h1>
-        <p class="muted">Haz preguntas y comparte lo que aprendes programando.</p>
+        @auth
+            <h1>¡Bienvenido de regreso, {{ auth()->user()->name }}!</h1>
+            <p class="muted">Nos alegra verte de nuevo. ¿Qué vas a aprender o compartir hoy?</p>
+        @else
+            <h1>Bienvenido a Red404</h1>
+            <p class="muted">Aprende, comparte y resuelve tus dudas de programación con la comunidad.</p>
+        @endauth
     </section>
     <section class="home-feed" aria-labelledby="publicaciones">
         <div class="feed-heading">

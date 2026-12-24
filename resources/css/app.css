@@ -133,7 +133,11 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .logo-dark, [data-theme="dark"] .logo-light { display: none; }
 [data-theme="dark"] .logo-dark { display: block; }
 .home-intro { text-align: center; padding-block: clamp(2rem, 6vh, 4.5rem) 2rem; }
-.home-intro h1 { margin: 1rem 0 .25rem; }
+.home-intro h1 { margin: 1rem 0 .25rem; text-wrap: balance; }
+.home-intro p { text-wrap: balance; }
+.not-found { padding-block: clamp(2.5rem, 9vh, 5rem); text-align: center; }
+.not-found h1 { margin: 1rem 0 .4rem; }
+.not-found .button { margin-top: .8rem; }
 .feed-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .feed-heading h2 { margin: 0; }
 .home-search { display: grid; gap: .55rem; margin-top: 1rem; }
@@ -230,9 +234,11 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 }
 .post-list { border-block-start: 1px solid var(--divider); margin-block: 1rem; }
 .post-list > li { border-block-end: 1px solid var(--divider); padding: .8rem .15rem; }
+.publication-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; border: 0; }
 .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .65rem; color: var(--muted); font-size: .85rem; }
 .post-list .post-meta { margin-top: .25rem; }
 .post-list > .post-row { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: baseline; padding: 1rem .15rem; }
+.publication-list > .post-row { padding: .85rem 1rem; border: 1px solid var(--divider); border-radius: 7px; }
 .post-row-content { flex: 1 1 24rem; min-width: 0; }
 .post-row h3 a { color: var(--ink); text-decoration: none; }
 .post-row h3 a:hover, .post-row-meta > a:hover { color: var(--link); text-decoration: underline; }
@@ -303,12 +309,36 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .rich-text .hljs-string, .rich-text .hljs-attr, .rich-text .hljs-addition { color: var(--success); }
 .rich-text .hljs-title, .rich-text .hljs-number, .rich-text .hljs-literal, .rich-text .hljs-variable { color: var(--link); }
 .rich-text .hljs-comment { color: var(--muted); font-style: italic; }
-.answer-row, .comment-list > li { border-block-end: 1px solid var(--divider); padding-block: .8rem; }
-.comment-list { margin-block-end: .75rem; }
-.report-menu { font-size: .875rem; }
+.discussion-section { margin-top: 1.7rem; padding-top: 1rem; border-top: 1px solid var(--divider); }
+.discussion-section h2 { margin-bottom: .5rem; }
+.answer-row, .comment-list > li { padding-block: .85rem; }
+.answer-row + .answer-row, .comment-list > li + li { border-top: 1px solid var(--divider); }
+.answer-row > .rich-text, .comment-list .rich-text { margin-block: .65rem; }
+.discussion-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .35rem; }
+.discussion-action, .discussion-count {
+    min-height: 2rem;
+    padding: .25rem .4rem;
+    color: var(--muted);
+    font-size: .85rem;
+}
+.discussion-action { border: 1px solid transparent; border-radius: 5px; background: transparent; text-decoration: none; }
+.discussion-action:hover, .discussion-action[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--subtle);
+    color: var(--link);
+    text-decoration: none;
+}
+.discussion-action .ui-icon { width: .95rem; height: .95rem; }
+.discussion-action.danger:hover { color: var(--danger); }
+.discussion-compose > summary { background: var(--subtle); color: var(--link); font-weight: 600; }
+.discussion-compose > summary, .report-menu > summary { width: fit-content; list-style: none; }
+:is(.discussion-compose, .report-menu) > summary::-webkit-details-marker { display: none; }
+.discussion-compose > form, .report-menu > form { margin-block: .55rem .75rem; }
+.comment-composer, .report-menu > form { max-width: 35rem; }
+.report-menu[open] { flex: 1 0 100%; min-width: 0; }
+.report-menu select { width: 100%; }
+.report-menu > form { padding: .75rem; border: 1px solid var(--divider); border-radius: 6px; }
 summary { color: var(--link); cursor: pointer; }
-.report-menu[open] { border: 1px solid var(--divider); border-radius: 5px; padding: .35rem .55rem; }
-.report-menu textarea { min-width: min(14rem, 55vw); }
 .admin-nav { border-bottom: 1px solid var(--divider); padding-bottom: .6rem; margin-bottom: 1rem; font-size: .875rem; }
 .admin-nav [aria-current="page"] { font-weight: 600; }
 .table-region { position: relative; overflow-x: auto; margin-block: 1rem; border: 1px solid var(--divider); border-radius: 7px; background: var(--surface); }

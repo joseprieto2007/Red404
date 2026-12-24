@@ -1,5 +1,5 @@
 @props(['posts'])
-<ul class="post-list">
+<ul class="post-list publication-list">
     @forelse($posts as $post)
         <li class="post-row">
             <div class="post-row-content">
@@ -20,11 +20,11 @@
             </div>
             @if($post->closed_at || ($post->accepted_answers_exists ?? false) || ($post->answers_count ?? 0) || ($post->likes_count ?? 0) || ($post->comments_count ?? 0))
                 <div class="post-row-activity">
-                    @if($post->accepted_answers_exists ?? false)<span class="resolved">Resuelta</span>@endif
+                    @if($post->accepted_answers_exists ?? false)<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
                     @if($post->closed_at)<span>Cerrada</span>@endif
-                    @if($post->answers_count ?? 0)<span>{{ $post->answers_count }} {{ $post->answers_count == 1 ? 'respuesta' : 'respuestas' }}</span>@endif
-                    @if($post->comments_count ?? 0)<span>{{ $post->comments_count }} {{ $post->comments_count == 1 ? 'comentario' : 'comentarios' }}</span>@endif
-                    @if($post->likes_count ?? 0)<span>{{ $post->likes_count }} Me gusta</span>@endif
+                    @if($post->answers_count ?? 0)<span class="icon-label"><x-ui-icon name="reply" /> {{ $post->answers_count }} {{ $post->answers_count == 1 ? 'respuesta' : 'respuestas' }}</span>@endif
+                    @if($post->comments_count ?? 0)<span class="icon-label"><x-ui-icon name="comment" /> {{ $post->comments_count }} {{ $post->comments_count == 1 ? 'comentario' : 'comentarios' }}</span>@endif
+                    @if($post->likes_count ?? 0)<span class="icon-label"><x-ui-icon name="heart" /> {{ $post->likes_count }} Me gusta</span>@endif
                 </div>
             @endif
         </li>

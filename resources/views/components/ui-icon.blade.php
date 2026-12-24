@@ -34,5 +34,10 @@
         @case('system') <rect x="3" y="4" width="18" height="13" rx="2" /><path d="M12 17v4m-4 0h8" /> @break
         @case('search') <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /> @break
         @case('table') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /> @break
+        @case('heart') <path d="M20.5 5.5a5.3 5.3 0 0 0-7.5 0l-1 1-1-1a5.3 5.3 0 0 0-7.5 7.5L12 21l8.5-8a5.3 5.3 0 0 0 0-7.5Z" /> @break
+        @case('comment') <path d="M20 11.5a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 20 11.5Z" /><path d="M9 10h6m-6 3h4" /> @break
+        @case('reply') <path d="m9 7-5 5 5 5m-5-5h10a6 6 0 0 1 6 6" /> @break
+        @case('flag') <path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0" /> @break
+        @case('edit') <path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4" /> @break
     @endswitch
 </svg>
