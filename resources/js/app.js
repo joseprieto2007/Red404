@@ -49,7 +49,8 @@ const scheduleToast = (toast) => {
             if (removed) return;
             removed = true;
             const region = toast.closest('.toast-region');
-            if (region) region.remove(); else toast.remove();
+            toast.remove();
+            if (region && !region.querySelector('[data-toast]')) region.remove();
         };
         toast.addEventListener('animationend', remove, { once: true });
         window.setTimeout(remove, 500);

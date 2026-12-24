@@ -15,11 +15,7 @@
             </a>
             <header class="auth-heading">
                 <h1 id="auth-title">{{ $title }}</h1>
-                @if($mode === 'login')
-                    <p class="muted">Entra para comentar, guardar tus hilos favoritos y seguir participando.</p>
-                @elseif($mode === 'register')
-                    <p class="muted">Pregunta, responde y forma parte de la comunidad.</p>
-                @elseif($mode === 'confirm')
+                @if($mode === 'confirm')
                     <p class="muted">Confirma tu contraseña para continuar con esta acción.</p>
                 @elseif($mode === 'forgot')
                     <p class="muted">Escribe tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
