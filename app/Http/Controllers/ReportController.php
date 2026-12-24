@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\ModerateContent;
 use App\Actions\ModerationLog;
+use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,8 @@ class ReportController extends Controller
 
     public function store(Request $request, string $kind, int $target, ModerateContent $content): RedirectResponse
     {
-        $content->target($kind, $target);
+        $record = $content->target($kind, $target);
+        abort_unless(! ($record instanceof Post && $record->author_id === $request->user()->id), 403, 'No puedes reportar tu propia publicación.');
         $input = $request->validate([
             'reason' => ['required', Rule::in(array_keys(self::REASONS))],
             'detail' => ['nullable', 'string', 'max:2000'],

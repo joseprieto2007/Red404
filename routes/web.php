@@ -89,6 +89,7 @@ Route::prefix('admin')->name('admin.')->middleware([
     'auth', 'verified', 'active', 'can:moderate,'.User::class, 'password.confirm:,900',
 ])->group(function (): void {
     Route::get('/', [ModerationController::class, 'reports'])->name('reports');
+    Route::get('/reports/{report}', [ModerationController::class, 'report'])->whereNumber('report')->name('reports.show');
     Route::patch('/reports/{report}', [ReportController::class, 'review'])->whereNumber('report')->name('reports.review');
     Route::get('/posts', [ModerationController::class, 'posts'])->name('posts');
     Route::get('/history', [ModerationController::class, 'history'])->name('history');

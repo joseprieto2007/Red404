@@ -8,7 +8,6 @@ use App\Actions\ModerationLog;
 use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Post;
-use App\Models\Tag;
 use App\Models\User;
 use App\Support\CommentText;
 use App\Support\RichDocument;
@@ -43,6 +42,30 @@ class ModerationController extends Controller
             'statuses' => ReportController::STATUSES,
             'reasons' => ReportController::REASONS,
             'kinds' => ModerationLog::TARGETS,
+        ]);
+    }
+
+    public function report(Request $request, int $report, ModerateContent $content, RichDocument $documents, CommentText $commentText): View
+    {
+        $record = $content->reportsFor($request->user())
+            ->leftJoin('users as reporters', 'reporters.id', '=', 'reports.reporter_id')
+            ->leftJoin('users as reviewers', 'reviewers.id', '=', 'reports.reviewer_id')
+            ->select('reports.*', 'reporters.username as reporter', 'reviewers.username as reviewer')
+            ->where('reports.id', $report)
+            ->firstOrFail();
+        $item = $content->target($record->target_type, $record->target_id, includeUnavailable: true);
+        $post = $item instanceof Post ? $item : Post::withTrashed()->findOrFail($item->post_id);
+        $post->load(['author', 'category', 'tags']);
+
+        return view('admin.report', [
+            'report' => $record,
+            'kind' => $record->target_type,
+            'kindLabel' => ModerationLog::TARGETS[$record->target_type],
+            'item' => $item,
+            'post' => $post,
+            'body' => $item instanceof Comment ? $commentText->render($item->body) : $documents->render($item->document, staff: true),
+            'reasons' => ReportController::REASONS,
+            'statuses' => ReportController::STATUSES,
         ]);
     }
 
@@ -83,7 +106,6 @@ class ModerationController extends Controller
             'post' => $post,
             'body' => $item instanceof Comment ? $commentText->render($item->body) : $documents->render($item->document, staff: true),
             'categories' => Category::where('is_active', true)->orWhere('id', $post->category_id)->orderBy('name')->get(),
-            'tags' => Tag::where('is_active', true)->orWhereIn('id', $post->tags->modelKeys())->orderBy('name')->get(),
             'actions' => ModerationLog::ACTIONS,
         ]);
     }
@@ -103,11 +125,12 @@ class ModerationController extends Controller
     {
         $input = $request->validate([
             'category_id' => ['required', 'integer'],
-            'tags' => ['required', 'array', 'list', 'min:1', 'max:5'],
-            'tags.*' => ['required', 'integer', 'distinct'],
+            'tag_names' => ['required', 'array', 'list', 'min:1', 'max:5'],
+            'tag_names.*' => ['required', 'string', 'distinct', 'max:80'],
             'reason' => ['required', 'string', 'max:1500'],
         ]);
-        $classification->apply($request->user(), $post, $request->integer('category_id'), $input['tags'], $input['reason']);
+        $tagIds = $classification->tagsForPublication($input['tag_names']);
+        $classification->apply($request->user(), $post, $request->integer('category_id'), $tagIds, $input['reason']);
 
         return back()->with('status', 'Se actualizó la clasificación.');
     }

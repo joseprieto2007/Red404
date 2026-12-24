@@ -6,7 +6,7 @@
             <div class="post-stats" aria-label="Actividad de la publicación">
                 <div @class(['post-stat', 'is-resolved' => ($post->answers_count ?? 0) > 0])>
                     <strong>{{ $post->answers_count ?? 0 }}</strong>
-                    <span>{{ ($post->answers_count ?? 0) === 1 ? 'respuesta' : 'respuestas' }}</span>
+                    <span>{{ ($post->answers_count ?? 0) === 1 ? 'solución' : 'soluciones' }}</span>
                 </div>
                 <div class="post-stat">
                     <strong>{{ $post->likes_count ?? 0 }}</strong>

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\ModerateContent;
 use App\Http\Controllers\ReportController;
+use App\Models\Post;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,8 @@ class ReportButton extends Component
         abort_unless($user?->mayParticipate('report'), 403, 'Tu cuenta no dispone de este permiso de participación.');
         abort_unless(in_array($this->kind, ModerateContent::TYPES, true), 404);
 
-        $content->target($this->kind, $this->target);
+        $target = $content->target($this->kind, $this->target);
+        abort_unless(! ($target instanceof Post && $target->author_id === $user->id), 403, 'No puedes reportar tu propia publicación.');
 
         $validated = $this->validate([
             'reason' => ['required', Rule::in(array_keys(ReportController::REASONS))],
@@ -70,9 +72,15 @@ class ReportButton extends Component
 
     public function render(): View
     {
+        $user = Auth::user();
+        $canReport = $user?->mayParticipate('report') ?? false;
+        if ($canReport && $this->kind === 'post') {
+            $canReport = (int) Post::query()->whereKey($this->target)->value('author_id') !== $user->id;
+        }
+
         return view('livewire.report-button', [
             'reported' => $this->reported,
-            'canReport' => Auth::user()?->mayParticipate('report') ?? false,
+            'canReport' => $canReport,
             'reasons' => ReportController::REASONS,
         ]);
     }

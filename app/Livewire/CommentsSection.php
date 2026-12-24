@@ -183,8 +183,9 @@ class CommentsSection extends Component
         $answer = $this->answerId === null
             ? null
             : $post->answers()->visible()->whereKey($this->answerId)->firstOrFail();
-        $comments = ($answer === null ? $post->comments() : $answer->comments())
-            ->visible()
+        $commentsQuery = ($answer === null ? $post->comments() : $answer->comments())->visible();
+        $commentsCount = (clone $commentsQuery)->count();
+        $comments = $commentsQuery
             ->whereNull('comments.parent_id')
             ->with([
                 'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
@@ -223,6 +224,7 @@ class CommentsSection extends Component
             'post' => $post,
             'answer' => $answer,
             'comments' => $comments,
+            'commentsCount' => $commentsCount,
             'replyChildren' => $replyChildren,
             'reportedCommentIds' => $reportedCommentIds,
             'canReply' => $user !== null && Gate::forUser($user)->allows('reply', $post),

@@ -1,7 +1,7 @@
 @php($childReplies = $replyChildren[$comment->id] ?? [])
 <li id="comment-{{ $comment->id }}" wire:key="comment-{{ $comment->id }}" @class(['is-answer' => $comment->is_answer])>
     <div class="post-meta">
-        @if($comment->is_answer)<span class="resolved icon-label"><x-ui-icon name="check" /> Respuesta</span>@endif
+        @if($comment->is_answer)<span class="resolved icon-label"><x-ui-icon name="check" /> Solución</span>@endif
         <x-author :user="$comment->author" />
         <time datetime="{{ $comment->created_at?->toAtomString() }}">{{ $comment->created_at?->format('d/m/Y H:i') }} UTC</time>
         @if($comment->edited_at)<span>Editado</span>@endif
@@ -13,14 +13,14 @@
                 <button type="button" class="discussion-action icon-label" wire:click="startReply({{ $comment->id }})"
                     aria-expanded="{{ $replyingTo === $comment->id ? 'true' : 'false' }}"
                     aria-controls="reply-composer-{{ $comment->id }}">
-                    <x-ui-icon name="reply" /> Responder
+                        <x-ui-icon name="reply" /> Responder
                 </button>
             @endif
             @can('markAnswer', [$comment, $post])
-                <button type="button" class="discussion-action action-solution icon-label"
+                <button type="button" @class(['discussion-action', 'action-solution', 'danger' => $comment->is_answer, 'icon-label'])
                     wire:click="toggleAnswer({{ $comment->id }})"
                     aria-pressed="{{ $comment->is_answer ? 'true' : 'false' }}">
-                    <x-ui-icon name="check" /> {{ $comment->is_answer ? 'Quitar respuesta' : 'Marcar como respuesta' }}
+                    <x-ui-icon name="check" /> {{ $comment->is_answer ? 'Quitar solución' : 'Marcar como solución' }}
                 </button>
             @endcan
             @can('update', [$comment, $post])
@@ -57,6 +57,12 @@
         </form>
     @endif
     @if(count($childReplies) > 0)
+        <input class="comment-replies-toggle" type="checkbox" id="replies-{{ $comment->id }}">
+        <label class="comment-replies-label" for="replies-{{ $comment->id }}">
+            <span class="comment-replies-chevron" aria-hidden="true">⌄</span>
+            <span class="comment-replies-show">{{ count($childReplies) }} {{ count($childReplies) === 1 ? 'respuesta' : 'respuestas' }}</span>
+            <span class="comment-replies-hide">Ocultar respuestas</span>
+        </label>
         <ul class="comment-list comment-replies" aria-label="{{ $isReply ? 'Respuestas a esta respuesta' : 'Respuestas al comentario' }}">
             @foreach($childReplies as $child)
                 @include('livewire.comment-item', ['comment' => $child, 'isReply' => true])

@@ -34,5 +34,5 @@ test('welcome seeder creates the 404 author with a marked answer and likes', fun
         ->assertOk()
         ->assertSee('Bienvenido a Red404')
         ->assertSee('Comentario de prueba')
-        ->assertSee('Respuesta');
+        ->assertSee('Solución');
 });

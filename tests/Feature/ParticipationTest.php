@@ -38,7 +38,7 @@ test('the post author can mark several comments as answers including their own',
         ->and($self->fresh()->is_answer)->toBeTrue()
         ->and($author->notifications()->where('type', 'comment-answer')->exists())->toBeFalse();
 
-    $this->get(route('posts.show', $post))->assertOk()->assertSee('Respuesta');
+    $this->get(route('posts.show', $post))->assertOk()->assertSee('Solución');
 });
 
 test('the solution endpoint rejects an answer from a different question', function () {
@@ -127,16 +127,28 @@ test('saved publications are a private tab on the owner profile', function () {
     $otherUser = User::factory()->create();
     $post = Post::factory()->create();
     $post->bookmarks()->attach($owner);
+    $likedPost = Post::factory()->create(['title' => 'Publicación marcada con Me gusta']);
+    $likedPost->likes()->attach($owner);
     $profile = route('users.show', $owner->username);
     $saved = route('users.show', ['user' => $owner->username, 'tab' => 'saved']);
+    $likes = route('users.show', ['user' => $owner->username, 'tab' => 'likes']);
 
     $this->get($profile)->assertOk()->assertDontSee('Guardados');
+    $this->get($profile)->assertDontSee('Me gusta');
     $this->get($saved)->assertNotFound();
+    $this->get($likes)->assertNotFound();
     $this->actingAs($otherUser)->get($profile)->assertOk()->assertDontSee('Guardados');
+    $this->get($profile)->assertDontSee('Me gusta');
     $this->get($saved)->assertNotFound();
+    $this->get($likes)->assertNotFound();
 
-    $this->actingAs($owner)->get($profile)->assertOk()->assertSee($saved)->assertSee('Guardados <span>1</span>', escape: false);
+    $this->actingAs($owner)->get($profile)->assertOk()
+        ->assertSee($saved)
+        ->assertSee($likes)
+        ->assertSee('Guardados <span>1</span>', escape: false)
+        ->assertSee('Me gusta <span>1</span>', escape: false);
     $this->get($saved)->assertOk()->assertSee($post->title)->assertDontSee('Solo tú puedes ver esta lista.');
+    $this->get($likes)->assertOk()->assertSee($likedPost->title)->assertDontSee('Solo tú puedes ver esta lista.');
 });
 
 test('activity notifications become inaccessible after their answer is hidden', function () {

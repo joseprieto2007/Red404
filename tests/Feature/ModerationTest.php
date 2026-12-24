@@ -21,7 +21,11 @@ test('a duplicate report remains pending without hiding content and staff can di
 
     $report = DB::table('reports')->sole();
     $this->actingAs($moderator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
-        ->get(route('admin.reports'))->assertOk()->assertSee('reporter-hidden');
+        ->get(route('admin.reports'))->assertOk()->assertSee('reporter-hidden')->assertSeeText('Gestionar');
+    $this->get(route('admin.reports.show', $report->id))
+        ->assertOk()
+        ->assertSee('class="admin-target-grid"', false)
+        ->assertSee('Gestión del reporte');
     $this->patch(route('admin.reports.review', $report->id), ['status' => 'dismissed', 'resolution' => 'Las preguntas son distintas.'])->assertRedirect();
     $this->assertDatabaseHas('reports', ['id' => $report->id, 'reviewer_id' => $moderator->id, 'status' => 'dismissed', 'pending_slot' => null]);
     $this->assertDatabaseHas('moderation_actions', ['actor_id' => $moderator->id, 'target_type' => 'report', 'action' => 'dismissed']);
@@ -157,7 +161,7 @@ test('catalog removal requires reassignment and moderators can correct classific
 
     $this->delete($catalog, ['reason' => 'Limpieza del catálogo.'])->assertSessionHasErrors('name');
     $this->actingAs($moderator)->patch(route('admin.posts.classification', $post), [
-        'category_id' => $category->id, 'tags' => [$tag->id], 'reason' => 'Clasificación corregida.',
+        'category_id' => $category->id, 'tag_names' => [$tag->name], 'reason' => 'Clasificación corregida.',
     ])->assertRedirect();
     $this->actingAs($admin)->delete($catalog, ['reason' => 'Se reasignaron las publicaciones.'])->assertRedirect();
 
@@ -174,7 +178,7 @@ test('moderators can close and reopen a published question without losing its ma
     $this->actingAs($moderator)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
 
     $this->patch($url, ['action' => 'close', 'reason' => 'Se cerró el hilo.'])->assertRedirect();
-    $this->get(route('posts.show', $post))->assertOk()->assertSee('Cerrada')->assertSee('Respuesta');
+    $this->get(route('posts.show', $post))->assertOk()->assertSee('Cerrada')->assertSee('Solución');
     $this->patch($url, ['action' => 'reopen', 'reason' => 'Se reabrió el hilo.'])->assertRedirect();
 
     $this->assertDatabaseHas('posts', ['id' => $post->id, 'closed_at' => null]);

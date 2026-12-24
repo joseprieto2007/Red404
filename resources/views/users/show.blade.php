@@ -2,7 +2,7 @@
     <div class="profile-layout">
         <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
-            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator()])>{{ $user->roleLabel() }}</span></p>
+            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator(), 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR])>{{ $user->roleLabel() }}</span></p>
             @if($user->bio)
                 @php
                     $bio = $user->bio;
@@ -36,18 +36,19 @@
             <div class="profile-heading">
                 <h1>Actividad <span class="sr-only">de {{ $user->name }}</span></h1>
                 @if($isOwnProfile)
-                    <a class="button primary icon-label" href="{{ route('account.edit') }}"><x-ui-icon name="edit" /> Editar perfil</a>
+                    <a class="button primary icon-label" href="{{ route('account.edit') }}"><x-ui-icon name="more" /> Más opciones del perfil</a>
                 @endif
             </div>
             <nav class="profile-tabs" aria-label="Actividad del perfil">
-                @foreach(['posts' => 'Publicaciones', 'answers' => 'Respuestas', 'solutions' => 'Soluciones'] as $key => $label)
+                @foreach(['posts' => 'Publicaciones', 'answers' => 'Comentarios', 'solutions' => 'Soluciones'] as $key => $label)
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
                 @endforeach
                 @if($isOwnProfile)
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}" @if($tab === 'saved') aria-current="page" @endif>Guardados <span>{{ $counts['saved'] }}</span></a>
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'likes']) }}" @if($tab === 'likes') aria-current="page" @endif>Me gusta <span>{{ $counts['likes'] }}</span></a>
                 @endif
             </nav>
-            @if($tab === 'saved')
+            @if(in_array($tab, ['saved', 'likes'], true))
                 <x-post-list :posts="$items" />
             @elseif($tab === 'posts')
                 <x-post-list :posts="$items" />

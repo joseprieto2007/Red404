@@ -2,7 +2,7 @@
     <section @class(['reading', 'discussion-section' => ! $nested, 'answer-comments' => $nested]) id="{{ $sectionId }}"
         @if($nested) aria-label="Comentarios de la respuesta" @else aria-labelledby="comments-heading" @endif>
         @unless($nested)
-            <h2 id="comments-heading">Comentarios</h2>
+            <h2 id="comments-heading">Comentarios <span class="discussion-count">({{ $commentsCount }})</span></h2>
         @endunless
         @if($canReply)
             <div class="discussion-compose">

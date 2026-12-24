@@ -16,6 +16,13 @@
                     </div>
                 </header>
                 <div class="rich-text post-body">{{ $body }}</div>
+                @if($post->tags->isNotEmpty())
+                    <ul class="post-tags admin-target-tags" aria-label="Etiquetas">
+                        @foreach($post->tags as $tag)
+                            <li><span class="tag">{{ $tag->name }}</span></li>
+                        @endforeach
+                    </ul>
+                @endif
             </section>
             <aside class="admin-target-actions" aria-label="Acciones de moderación">
                 <section class="section-rule">
@@ -47,14 +54,27 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <fieldset>
-                                <legend>Etiquetas (de 1 a 5)</legend>
-                                <div class="tag-options">
-                                    @foreach($tags as $tag)
-                                        <label><input name="tags[]" type="checkbox" value="{{ $tag->id }}" @checked(in_array($tag->id, $post->tags->modelKeys(), true))> {{ $tag->name }}</label>
-                                    @endforeach
+                            <div class="composer-tags">
+                                <span class="form-label">Etiquetas</span>
+                                <div class="tag-input" data-tag-input data-max="5" data-tag-name="tag_names[]" data-empty-placeholder="Escribe una etiqueta y pulsa Enter">
+                                    <ul class="tag-chips" data-tag-chips aria-label="Etiquetas de la publicación">
+                                        @foreach($post->tags as $tag)
+                                            <li class="tag-chip" data-tag-chip data-tag-name="{{ $tag->name }}">
+                                                <span>{{ $tag->name }}</span>
+                                                <button type="button" data-tag-remove aria-label="Quitar {{ $tag->name }}">
+                                                    <x-ui-icon name="close" />
+                                                </button>
+                                                <input type="hidden" name="tag_names[]" value="{{ $tag->name }}">
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                    <label class="sr-only" for="classification-tags">Añadir etiqueta</label>
+                                    <input type="text" id="classification-tags" class="tag-entry" data-tag-entry maxlength="80"
+                                        placeholder="Escribe una etiqueta y pulsa Enter" autocomplete="off">
                                 </div>
-                            </fieldset>
+                                <p class="muted">Hasta cinco etiquetas. Pulsa Enter para añadir cada una.</p>
+                                <p class="tag-feedback field-error" data-tag-feedback role="status" aria-live="polite"></p>
+                            </div>
                             <div><label for="classification-reason">Motivo del cambio</label><textarea name="reason" id="classification-reason" rows="2" required maxlength="1500"></textarea></div>
                             <button type="submit">Guardar clasificación</button>
                         </form>

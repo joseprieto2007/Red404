@@ -28,7 +28,7 @@ test('the home list shows only likes and visible marked answers for every post t
 
     Livewire::test(HomeFeed::class)
         ->assertSeeHtml('<strong>2</strong>')
-        ->assertSeeHtml('<span>respuestas</span>')
+        ->assertSeeHtml('<span>soluciones</span>')
         ->assertDontSeeHtml('<span>comentarios</span>')
         ->assertDontSeeHtml('<span>comentario</span>')
         ->assertSee('is-resolved', escape: false)
@@ -52,13 +52,13 @@ test('post owners can mark several comments as answers and withdraw them', funct
     $this->actingAs($owner);
 
     Livewire::test(CommentsSection::class, ['postId' => $post->id])
-        ->assertSee('Marcar como respuesta')
+        ->assertSee('Marcar como solución')
         ->call('toggleAnswer', $first->id)
         ->assertHasNoErrors()
-        ->assertSee('Quitar respuesta')
+        ->assertSee('Quitar solución')
         ->call('toggleAnswer', $second->id)
         ->assertHasNoErrors()
-        ->assertSee('Respuesta');
+        ->assertSee('Solución');
 
     expect($first->fresh()->is_answer)->toBeTrue()
         ->and($second->fresh()->is_answer)->toBeTrue()
@@ -66,7 +66,7 @@ test('post owners can mark several comments as answers and withdraw them', funct
 
     Livewire::test(HomeFeed::class)
         ->assertSeeHtml('<strong>2</strong>')
-        ->assertSeeHtml('<span>respuestas</span>')
+        ->assertSeeHtml('<span>soluciones</span>')
         ->assertSee('is-resolved', escape: false);
 
     Livewire::test(CommentsSection::class, ['postId' => $post->id])
@@ -77,7 +77,7 @@ test('post owners can mark several comments as answers and withdraw them', funct
 
     Livewire::test(HomeFeed::class)
         ->assertSeeHtml('<strong>1</strong>')
-        ->assertSeeHtml('<span>respuesta</span>')
+        ->assertSeeHtml('<span>solución</span>')
         ->assertSee('is-resolved', escape: false);
 
     Livewire::test(CommentsSection::class, ['postId' => $post->id])
@@ -96,7 +96,7 @@ test('only post owners or administrators can mark comments as answers', function
     $this->actingAs($stranger);
 
     Livewire::test(CommentsSection::class, ['postId' => $post->id])
-        ->assertDontSee('Marcar como respuesta')
+        ->assertDontSee('Marcar como solución')
         ->call('toggleAnswer', $comment->id)
         ->assertForbidden();
     expect($comment->fresh()->is_answer)->toBeFalse();
@@ -107,7 +107,7 @@ test('only post owners or administrators can mark comments as answers', function
     Livewire::test(CommentsSection::class, ['postId' => $post->id])
         ->call('toggleAnswer', $comment->id)
         ->assertHasNoErrors()
-        ->assertSee('Quitar respuesta');
+        ->assertSee('Quitar solución');
     expect($comment->fresh()->is_answer)->toBeTrue();
 });
 
@@ -181,6 +181,28 @@ test('comments can be answered through Livewire and notify their author', functi
         ->and($parentList?->getAttribute('class'))->toContain('comment-replies')
         ->and($parentItem?->getAttribute('id'))->toBe('comment-'.$reply->id)
         ->and($replyList?->parentNode?->getAttribute('id'))->toBe('comment-'.$comment->id);
+});
+
+test('comment replies render as collapsible controls while preserving comment content', function () {
+    $post = Post::factory()->create();
+    $comment = Comment::factory()->for($post)->create(['body' => 'Comentario colapsable.']);
+    Comment::factory()->for($post)->create([
+        'parent_id' => $comment->id,
+        'reply_to_id' => $comment->id,
+        'body' => 'Respuesta colapsable.',
+    ]);
+
+    $html = Livewire::test(CommentsSection::class, ['postId' => $post->id])->html();
+    $dom = new DOMDocument;
+    libxml_use_internal_errors(true);
+    $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+    libxml_clear_errors();
+    $xpath = new DOMXPath($dom);
+    $toggle = $xpath->query('//li[@id="comment-'.$comment->id.'"]/input[@class="comment-replies-toggle"]')->item(0);
+
+    expect($toggle)->not->toBeNull()
+        ->and($html)->toContain('Comentario colapsable.')
+        ->and($html)->toContain('1 respuesta');
 });
 
 test('answer comment replies stay on their answer and disappear with their parent', function () {

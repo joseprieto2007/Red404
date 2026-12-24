@@ -222,6 +222,20 @@ test('reporting through Livewire marks the content as reported and stays pending
     $this->assertDatabaseCount('reports', 1);
 });
 
+test('authors cannot report their own posts', function () {
+    $post = Post::factory()->create();
+    $this->actingAs($post->author);
+
+    Livewire::test(ReportButton::class, ['kind' => 'post', 'target' => $post->id])
+        ->assertDontSee('Reportar');
+
+    $this->post(route('reports.store', ['post', $post->id]), [
+        'reason' => 'spam',
+    ])->assertForbidden();
+
+    $this->assertDatabaseCount('reports', 0);
+});
+
 test('answer comments open inline through Livewire without navigating away', function () {
     $question = Post::factory()->create();
     $answer = Answer::factory()->for($question)->create();
@@ -261,8 +275,8 @@ test('question posts use the unified comments section', function () {
         ->assertSee('id="comentarios"', escape: false)
         ->assertDontSee('id="respuestas"', escape: false)
         ->assertSee('Comentario marcado como respuesta.')
-        ->assertSee('Respuesta')
-        ->assertSeeInOrder(['id="comment-'.$comment->id.'"', 'Respuesta'], escape: false);
+        ->assertSee('Solución')
+        ->assertSeeInOrder(['id="comment-'.$comment->id.'"', 'Solución'], escape: false);
 });
 
 test('home list marks the answers box green only for posts with marked answers and offers no inline like control', function () {

@@ -197,18 +197,18 @@ const initBioToggles = () => {
 initBioToggles();
 document.addEventListener('livewire:navigated', initBioToggles);
 
-const resizeComment = (textarea) => {
-    if (!(textarea instanceof HTMLTextAreaElement) || !textarea.matches('textarea[data-autosize]')) return;
+const resizeTextarea = (textarea) => {
+    if (!(textarea instanceof HTMLTextAreaElement)) return;
     textarea.style.height = 'auto';
     textarea.style.height = `${textarea.scrollHeight}px`;
 };
 
 const initCommentAutoResize = (root = document) => {
-    root.querySelectorAll('textarea[data-autosize]').forEach(resizeComment);
+    root.querySelectorAll('textarea').forEach(resizeTextarea);
 };
 
 document.addEventListener('input', (event) => {
-    if (event.target instanceof HTMLTextAreaElement) resizeComment(event.target);
+    if (event.target instanceof HTMLTextAreaElement) resizeTextarea(event.target);
 });
 initCommentAutoResize();
 new MutationObserver(() => initCommentAutoResize()).observe(document.body, { childList: true, subtree: true });
@@ -240,6 +240,8 @@ const initTagInputs = () => {
         const feedback = root.closest('.composer-tags')?.querySelector('[data-tag-feedback]');
         if (!list || !entry) return;
         const limit = Number(root.dataset.max) || 5;
+        const hiddenInputName = root.dataset.tagName || 'tag_names[]';
+        const emptyPlaceholder = root.dataset.emptyPlaceholder || 'Escribe una etiqueta y pulsa Enter';
         const chips = () => [...list.querySelectorAll('[data-tag-chip]')];
         const say = (message = '') => {
             if (feedback) feedback.textContent = message;
@@ -248,7 +250,7 @@ const initTagInputs = () => {
         const sync = () => {
             const full = chips().length >= limit;
             entry.disabled = full;
-            entry.placeholder = full ? 'Límite de etiquetas alcanzado' : 'Escribe una etiqueta y pulsa Enter';
+            entry.placeholder = full ? 'Límite de etiquetas alcanzado' : emptyPlaceholder;
         };
         const removeChip = (chip) => {
             chip.remove();
@@ -288,7 +290,7 @@ const initTagInputs = () => {
             remove.append(createCloseIcon());
             const hidden = document.createElement('input');
             hidden.type = 'hidden';
-            hidden.name = 'tag_names[]';
+            hidden.name = hiddenInputName;
             hidden.value = name;
             chip.append(label, remove, hidden);
             list.append(chip);
