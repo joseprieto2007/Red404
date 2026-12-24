@@ -82,6 +82,12 @@ test('moderation navigation uses the shared tab style and marks the current sect
         ->assertOk()
         ->assertSee('Categorías</a>', false)
         ->assertSee('aria-current="page"', false);
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.users.edit', User::factory()->create()))
+        ->assertOk()
+        ->assertSee('href="'.route('admin.users').'"', false)
+        ->assertSee('aria-current="page"', false);
 });
 
 test('a moderator can temporarily suspend a regular user but cannot grant roles or sanction peers', function () {

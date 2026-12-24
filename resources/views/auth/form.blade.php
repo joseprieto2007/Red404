@@ -7,7 +7,7 @@
         'confirm' => ['Confirmar contraseña', 'password.confirm'],
     };
 @endphp
-<x-layout :title="$title" :header="auth()->check()">
+<x-layout :title="$title" :header="auth()->check() && $mode !== 'confirm'">
     <a class="auth-brand" href="{{ route('home') }}" aria-label="Volver al inicio de Red404">
         <x-logo />
     </a>

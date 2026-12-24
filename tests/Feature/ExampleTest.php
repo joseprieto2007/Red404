@@ -82,6 +82,15 @@ test('the email verification notice stays inside the auth card with only a messa
         ->assertSeeText('Tu correo ya está verificado');
 });
 
+test('password confirmation omits the site header', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('password.confirm'))
+        ->assertOk()
+        ->assertDontSee('site-header', false)
+        ->assertSeeText('Confirmar contraseña');
+});
+
 test('guest recovery screens also omit the site header', function () {
     $this->get(route('password.request'))
         ->assertOk()
