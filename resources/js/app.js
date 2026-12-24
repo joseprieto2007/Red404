@@ -213,3 +213,118 @@ document.addEventListener('input', (event) => {
 initCommentAutoResize();
 new MutationObserver(() => initCommentAutoResize()).observe(document.body, { childList: true, subtree: true });
 document.addEventListener('livewire:navigated', () => initCommentAutoResize());
+
+const createCloseIcon = () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'ui-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.75');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M6 6l12 12M18 6 6 18');
+    svg.append(path);
+    return svg;
+};
+
+const initTagInputs = () => {
+    document.querySelectorAll('[data-tag-input]').forEach((root) => {
+        if (root.dataset.tagInputReady === 'true') return;
+        root.dataset.tagInputReady = 'true';
+
+        const list = root.querySelector('[data-tag-chips]');
+        const entry = root.querySelector('[data-tag-entry]');
+        const feedback = root.closest('.composer-tags')?.querySelector('[data-tag-feedback]');
+        if (!list || !entry) return;
+        const limit = Number(root.dataset.max) || 5;
+        const chips = () => [...list.querySelectorAll('[data-tag-chip]')];
+        const say = (message = '') => {
+            if (feedback) feedback.textContent = message;
+            entry.setAttribute('aria-invalid', String(Boolean(message)));
+        };
+        const sync = () => {
+            const full = chips().length >= limit;
+            entry.disabled = full;
+            entry.placeholder = full ? 'Límite de etiquetas alcanzado' : 'Escribe una etiqueta y pulsa Enter';
+        };
+        const removeChip = (chip) => {
+            chip.remove();
+            say('');
+            sync();
+            entry.focus();
+        };
+        const addTag = (raw) => {
+            const name = raw.trim().replace(/\s+/g, ' ');
+            if (!name) return true;
+            if (name.length > 80) {
+                say('Cada etiqueta puede tener hasta 80 caracteres.');
+                return false;
+            }
+            if (chips().some((chip) => (chip.dataset.tagName ?? '').toLowerCase() === name.toLowerCase())) {
+                say('Esa etiqueta ya está añadida.');
+                entry.value = '';
+                return true;
+            }
+            if (chips().length >= limit) {
+                say(`Puedes añadir hasta ${limit} etiquetas.`);
+                entry.value = '';
+                sync();
+                return false;
+            }
+
+            const chip = document.createElement('li');
+            chip.className = 'tag-chip';
+            chip.dataset.tagChip = '';
+            chip.dataset.tagName = name;
+            const label = document.createElement('span');
+            label.textContent = name;
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.dataset.tagRemove = '';
+            remove.setAttribute('aria-label', `Quitar ${name}`);
+            remove.append(createCloseIcon());
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'tag_names[]';
+            hidden.value = name;
+            chip.append(label, remove, hidden);
+            list.append(chip);
+            entry.value = '';
+            say('');
+            sync();
+            return true;
+        };
+
+        entry.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addTag(entry.value);
+            } else if (event.key === 'Backspace' && entry.value === '' && chips().length > 0) {
+                removeChip(chips().at(-1));
+            }
+        });
+        entry.addEventListener('input', () => {
+            if (feedback?.textContent) say('');
+        });
+        root.addEventListener('click', (event) => {
+            const button = event.target instanceof Element ? event.target.closest('[data-tag-remove]') : null;
+            if (button) {
+                const chip = button.closest('[data-tag-chip]');
+                if (chip) removeChip(chip);
+                return;
+            }
+            if (!(event.target instanceof HTMLInputElement)) entry.focus();
+        });
+        root.closest('form')?.addEventListener('submit', (event) => {
+            if (!entry.value.trim()) return;
+            if (!addTag(entry.value)) event.preventDefault();
+        });
+        sync();
+    });
+};
+
+initTagInputs();
+document.addEventListener('livewire:navigated', initTagInputs);

@@ -28,9 +28,19 @@ class SavePostRequest extends FormRequest
             'document' => ['required', 'string', 'max:1200000'],
             'category_id' => ['required_without:category_name', 'nullable', 'integer', 'prohibits:category_name'],
             'category_name' => ['required_without:category_id', 'nullable', 'string', 'max:100'],
-            'tags' => ['required_without:tag_names', 'array', 'list', 'max:5'],
-            'tags.*' => ['required', 'integer', 'distinct'],
-            'tag_names' => ['nullable', 'string', 'max:420'],
+            'tag_names' => ['required', 'array', 'list', 'min:1', 'max:5'],
+            'tag_names.*' => ['required', 'string', 'max:80'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'tag_names.required' => 'Añade entre una y cinco etiquetas.',
+            'tag_names.min' => 'Añade entre una y cinco etiquetas.',
+            'tag_names.max' => 'Puedes añadir hasta cinco etiquetas por publicación.',
+            'tag_names.*.max' => 'Cada etiqueta debe tener un nombre válido de hasta 80 caracteres.',
         ];
     }
 }

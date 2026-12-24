@@ -40,5 +40,6 @@
         @case('reply') <path d="m9 7-5 5 5 5m-5-5h10a6 6 0 0 1 6 6" /> @break
         @case('flag') <path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0" /> @break
         @case('edit') <path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4" /> @break
+        @case('close') <path d="M6 6l12 12M18 6 6 18" /> @break
     @endswitch
 </svg>

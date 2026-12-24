@@ -78,19 +78,19 @@ class ClassifyPost
     }
 
     /**
-     * @param  list<int|string>  $selected
+     * @param  list<string>  $names
      * @return list<int>
      */
-    public function tagsForPublication(array $selected, string $text): array
+    public function tagsForPublication(array $names): array
     {
-        $names = array_values(array_filter(array_map(Str::squish(...), explode(',', $text)), fn (string $name): bool => $name !== ''));
-        if (count($names) > 5) {
+        $normalized = array_values(array_filter(array_map(fn (string $name): string => Str::squish($name), $names), fn (string $name): bool => $name !== ''));
+        if (count($normalized) > 5) {
             throw ValidationException::withMessages(['tag_names' => 'Puedes añadir hasta cinco etiquetas por publicación.']);
         }
 
-        sort($names, SORT_STRING | SORT_FLAG_CASE);
-        $ids = array_map(intval(...), $selected);
-        foreach ($names as $name) {
+        sort($normalized, SORT_STRING | SORT_FLAG_CASE);
+        $ids = [];
+        foreach ($normalized as $name) {
             $key = Str::lower($name);
             if (mb_strlen($name) > 80 || mb_strlen($key) > 80 || ! $this->isCatalogName($name)) {
                 throw ValidationException::withMessages(['tag_names' => 'Cada etiqueta debe tener un nombre válido de hasta 80 caracteres.']);
@@ -101,7 +101,7 @@ class ClassifyPost
 
         $ids = array_values(array_unique($ids));
         if (count($ids) < 1 || count($ids) > 5) {
-            throw ValidationException::withMessages(['tags' => 'Selecciona o añade entre una y cinco etiquetas distintas.']);
+            throw ValidationException::withMessages(['tag_names' => 'Añade entre una y cinco etiquetas distintas.']);
         }
 
         return $ids;

@@ -1,5 +1,8 @@
-@php($title = $post->exists ? 'Editar publicación' : 'Nueva publicación')
-@php($checkedTags = (array) old('tags', session()->hasOldInput('title') ? [] : $selectedTags))
+@php
+    $title = $post->exists ? 'Editar publicación' : 'Nueva publicación';
+    $selectedTagNames = old('tag_names', $post->exists ? $post->tags->pluck('name')->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()->all() : []);
+    $initialTags = is_array($selectedTagNames) ? array_values(array_filter($selectedTagNames, fn ($tag) => is_string($tag) && trim($tag) !== '')) : [];
+@endphp
 <x-layout :title="$title">
     <div class="composer">
         <header class="composer-header">
@@ -50,20 +53,25 @@
                 </section>
                 <aside class="composer-tags" aria-labelledby="composer-tags">
                     <h2 id="composer-tags">Etiquetas</h2>
-                    <label class="sr-only" for="tag_names">Añadir etiquetas</label>
-                    <input type="text" id="tag_names" name="tag_names" maxlength="420" value="{{ old('tag_names') }}"
-                        placeholder="Ej.: Laravel, API" aria-describedby="tag-names-help">
-                    <p class="muted" id="tag-names-help">Hasta cinco etiquetas, separadas por comas.</p>
-                    @if($tags->isNotEmpty())
-                        <details class="composer-tag-catalog" @if($checkedTags !== []) open @endif>
-                            <summary>Elegir del catálogo</summary>
-                            <div class="tag-options" role="group" aria-label="Etiquetas del catálogo">
-                                @foreach($tags as $tag)
-                                    <label><input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $checkedTags))> {{ $tag->name }}</label>
-                                @endforeach
-                            </div>
-                        </details>
-                    @endif
+                    <div class="tag-input" data-tag-input data-max="5">
+                        <ul class="tag-chips" data-tag-chips aria-label="Etiquetas de la publicación">
+                            @foreach($initialTags as $tagName)
+                                <li class="tag-chip" data-tag-chip data-tag-name="{{ $tagName }}">
+                                    <span>{{ $tagName }}</span>
+                                    <button type="button" data-tag-remove aria-label="Quitar {{ $tagName }}">
+                                        <x-ui-icon name="close" />
+                                    </button>
+                                    <input type="hidden" name="tag_names[]" value="{{ $tagName }}">
+                                </li>
+                            @endforeach
+                        </ul>
+                        <label class="sr-only" for="tag_names">Añadir etiqueta</label>
+                        <input type="text" id="tag_names" class="tag-entry" data-tag-entry maxlength="80"
+                            placeholder="Escribe una etiqueta y pulsa Enter" autocomplete="off"
+                            aria-describedby="tag-names-help">
+                    </div>
+                    <p class="muted" id="tag-names-help">Hasta cinco etiquetas. Pulsa Enter para añadir cada una.</p>
+                    <p class="tag-feedback field-error" data-tag-feedback role="status" aria-live="polite"></p>
                 </aside>
             </div>
             <div class="composer-actions">
