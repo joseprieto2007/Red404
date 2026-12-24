@@ -9,7 +9,7 @@
         <table>
             <thead><tr><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
             <tbody>
-                @forelse($entries as $entry)
+                @foreach($entries as $entry)
                     <tr>
                         <td>{{ $entry->name }}</td>
                         <td>{{ $entry->is_active ? 'Disponible' : 'Desactivada' }}</td>
@@ -31,11 +31,12 @@
                             </details>
                         </td>
                     </tr>
-                @empty
-                    <tr><td colspan="3" class="muted">No hay elementos para esta búsqueda.</td></tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
+        @if($entries->isEmpty())
+            <x-table-empty>No hay elementos para esta búsqueda.</x-table-empty>
+        @endif
     </div>
     {{ $entries->links() }}
 </x-admin-layout>

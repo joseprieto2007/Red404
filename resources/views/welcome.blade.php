@@ -12,8 +12,11 @@
         <form action="{{ route('home') }}" method="get" class="home-search" role="search">
             <div class="home-search-row">
                 <label class="sr-only" for="q">Buscar en el foro</label>
-                <input type="search" id="q" name="q" maxlength="160" value="{{ $criteria['q'] ?? '' }}" placeholder="Buscar en el foro">
-                <button type="submit">Buscar</button>
+                <span class="search-field">
+                    <x-ui-icon name="search" />
+                    <input type="search" id="q" name="q" maxlength="160" value="{{ $criteria['q'] ?? '' }}" placeholder="Buscar en el foro">
+                </span>
+                <button class="primary" type="submit">Buscar</button>
             </div>
             <details class="home-filter-options" @if(!empty($criteria['category']) || isset($criteria['tag']) || $filter !== 'recent') open @endif>
                 <summary>Filtros</summary>
@@ -35,7 +38,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <button type="submit">Aplicar filtros</button>
+                    <button class="primary" type="submit">Aplicar filtros</button>
                     @if(array_filter($criteria))
                         <a href="{{ route('home') }}">Quitar filtros</a>
                     @endif

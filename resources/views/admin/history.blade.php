@@ -6,7 +6,7 @@
                 <tr><th scope="col">Fecha (UTC)</th><th scope="col">Actor</th><th scope="col">Objetivo</th><th scope="col">Acción</th><th scope="col">Motivo</th></tr>
             </thead>
             <tbody>
-                @forelse($events as $event)
+                @foreach($events as $event)
                     <tr>
                         <td>{{ $event->created_at }}</td>
                         <td>{{ $event->actor ? '@'.$event->actor : 'Sin cuenta asociada' }}</td>
@@ -20,11 +20,12 @@
                         <td>{{ $actions[$event->action] }}</td>
                         <td>{{ $event->reason }}</td>
                     </tr>
-                @empty
-                    <tr><td colspan="5" class="muted">No hay acciones para esta búsqueda.</td></tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
+        @if($events->isEmpty())
+            <x-table-empty>No hay acciones para esta búsqueda.</x-table-empty>
+        @endif
     </div>
     {{ $events->links() }}
 </x-admin-layout>

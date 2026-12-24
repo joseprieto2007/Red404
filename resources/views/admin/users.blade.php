@@ -31,7 +31,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($users as $user)
+                @foreach($users as $user)
                     <tr>
                         <td><x-author :user="$user" /> <small>{{ '@'.$user->username }}</small></td>
                         <td>{{ $user->roleLabel() }}</td>
@@ -40,11 +40,12 @@
                         <td>{{ $user->suspended_until?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td><a href="{{ route('admin.users.edit', $user) }}">Gestionar</a></td>
                     </tr>
-                @empty
-                    <tr><td colspan="{{ $admin ? 6 : 5 }}" class="muted">No hay cuentas para esta búsqueda.</td></tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
+        @if($users->isEmpty())
+            <x-table-empty>No hay cuentas para esta búsqueda.</x-table-empty>
+        @endif
     </div>
     {{ $users->links() }}
 </x-admin-layout>
