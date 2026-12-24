@@ -196,11 +196,18 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     border-radius: 6px;
     background: var(--surface);
 }
-.auth-brand { display: inline-flex; margin-bottom: 1rem; }
-.auth-brand .logo { width: 4.75rem; }
-.auth-heading { margin-bottom: 1rem; padding-bottom: .85rem; border-bottom: 1px solid var(--divider); }
+.auth-brand {
+    position: fixed;
+    inset-block-start: .9rem;
+    inset-inline-start: clamp(1rem, 2vw, 2rem);
+    z-index: 50;
+    display: inline-flex;
+}
+.auth-brand .logo { width: 4.25rem; }
+.auth-heading { margin-bottom: 1rem; padding-bottom: .85rem; border-bottom: 1px solid var(--divider); text-align: center; }
 .auth-heading h1 { margin: 0 0 .2rem; font-size: 1.35rem; }
 .auth-heading p { margin: 0; font-size: .875rem; line-height: 1.45; }
+.auth-heading > :last-child { margin-bottom: 0; }
 .auth-message p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .auth-message p + p { margin-top: .6rem; }
 .auth-message .notice { color: var(--ink); }
