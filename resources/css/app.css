@@ -422,13 +422,13 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .answer-row { padding-block: .85rem; }
 .answer-row + .answer-row { border-top: 1px solid var(--divider); }
 .answer-row > .rich-text { margin-block: .65rem; }
-.comment-list > li { padding-block: .65rem; }
+.comment-list > li { padding-block: .45rem; }
 .comment-list > li + li { border-top: 1px solid var(--divider); }
-.comment-list .rich-text { margin-block: .4rem; font-size: .94rem; line-height: 1.45; }
-.comment-list .rich-text :is(p, ul, ol, blockquote, hr, .code-block, img) { margin-block: .35rem; }
-.comment-list .rich-text :is(h2, h3, h4) { margin-block: .5rem .25rem; font-size: .98rem; }
-.comment-list .post-meta { gap: .2rem .55rem; font-size: .8rem; }
-.comment-list .discussion-actions { gap: .3rem .65rem; }
+.comment-list .rich-text { margin-block: .25rem; font-size: .94rem; line-height: 1.35; }
+.comment-list .rich-text :is(p, ul, ol, blockquote, hr, .code-block, img) { margin-block: .25rem; }
+.comment-list .rich-text :is(h2, h3, h4) { margin-block: .35rem .2rem; font-size: .98rem; }
+.comment-list .post-meta { gap: .2rem .55rem; font-size: .8rem; line-height: 1.35; }
+.comment-list .discussion-actions { gap: .2rem .65rem; }
 .comment-list .discussion-action, .comment-list .discussion-count { font-size: .82rem; }
 .discussion-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; }
 .discussion-action, .discussion-count {
@@ -457,7 +457,33 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .discussion-action.action-like[aria-pressed="true"] .ui-icon { fill: currentColor; }
 .discussion-action.action-bookmark:hover, .discussion-action.action-bookmark[aria-pressed="true"] { color: var(--saved); }
 .discussion-action.action-bookmark[aria-pressed="true"] .ui-icon { fill: currentColor; }
-.discussion-action.action-solution[aria-pressed="true"], .discussion-action.action-solution:hover { color: var(--success); }
+.discussion-action.action-solution {
+    gap: .3rem;
+    padding: .2rem .6rem;
+    border: 1px solid var(--success);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--success) 10%, transparent);
+    color: var(--success);
+    font-weight: 600;
+}
+.discussion-action.action-solution:hover {
+    border-color: var(--success);
+    background: var(--success);
+    color: var(--surface);
+}
+.discussion-action.action-solution[aria-pressed="true"] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--success);
+    font-weight: 400;
+}
+.discussion-action.action-solution[aria-pressed="true"]:hover {
+    border: 0;
+    background: transparent;
+    color: var(--success);
+    text-decoration: underline;
+}
 .discussion-action.action-report, .discussion-action.action-report:hover { color: var(--report); }
 .discussion-action.action-report.is-active { font-weight: 600; }
 .discussion-action .ui-icon { width: .95rem; height: .95rem; }
@@ -471,18 +497,18 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     padding-inline-start: 1rem;
     border-inline-start: 2px solid var(--divider);
 }
-.answer-comments .comment-list > li { padding-block: .55rem; }
-.answer-comments .comment-list > li:first-child { padding-top: .35rem; }
+.answer-comments .comment-list > li { padding-block: .4rem; }
+.answer-comments .comment-list > li:first-child { padding-top: .25rem; }
 .comment-list .comment-list {
-    margin-top: .45rem;
+    margin-top: .3rem;
     margin-inline-start: .15rem;
     padding-inline-start: .85rem;
     border-inline-start: 2px solid var(--divider);
 }
-.comment-list .comment-list > li { padding-block: .5rem; }
-.comment-list .comment-list .comment-list > li { padding-block: .45rem; }
+.comment-list .comment-list > li { padding-block: .35rem; }
+.comment-list .comment-list .comment-list > li { padding-block: .3rem; }
 .comment-list .comment-list .rich-text { font-size: .9rem; }
-.comment-reply { margin-top: .45rem; }
+.comment-reply { margin-top: .35rem; }
 @media (max-width: 35.99rem) {
     .answer-comments { margin-inline-start: 0; padding-inline-start: .75rem; }
 }
