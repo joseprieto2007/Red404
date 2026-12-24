@@ -1,4 +1,4 @@
-@props(['document' => null, 'postId' => null, 'answerId' => null, 'field' => 'document'])
+@props(['document' => null, 'postId' => null, 'answerId' => null, 'field' => 'document', 'bind' => null])
 @php($previousDocument = old($field))
 <div class="editor" data-editor data-preview="{{ route('editor.preview') }}" data-upload="{{ route('media.store') }}" @if($postId) data-post="{{ $postId }}" @endif @if($answerId) data-answer="{{ $answerId }}" @endif>
     <div class="editor-toolbar" role="group" aria-label="Herramientas del editor">
@@ -34,6 +34,6 @@
     <div class="rich-text editor-surface" data-editor-surface></div>
     <div class="rich-text editor-preview" data-editor-preview hidden></div>
     <p class="editor-feedback muted" data-editor-feedback role="status" aria-live="polite"></p>
-    <textarea name="document" data-editor-value hidden>{{ is_string($previousDocument) ? $previousDocument : ($document === null ? '' : json_encode($document, JSON_UNESCAPED_UNICODE)) }}</textarea>
+    <textarea name="{{ $field }}" data-editor-value hidden @if($bind) wire:model="{{ $bind }}" @endif>{{ is_string($previousDocument) ? $previousDocument : ($document === null ? '' : json_encode($document, JSON_UNESCAPED_UNICODE)) }}</textarea>
     <noscript><p>Activa JavaScript para editar con el formato de Red404.</p></noscript>
 </div>

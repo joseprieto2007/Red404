@@ -42,10 +42,12 @@
             @endauth
         </nav>
     </header>
+    @if(session('status'))
+        <div class="toast-region">
+            <p class="notice toast" role="status" data-toast>{{ session('status') }}</p>
+        </div>
+    @endif
     <main id="contenido" class="shell pt-6 pb-3">
-        @if(session('status'))
-            <p class="notice mb-4" role="status">{{ session('status') }}</p>
-        @endif
         @if(isset($errors) && $errors->any())
             <div class="notice error mb-4" role="alert">
                 <strong>Revisa los siguientes datos:</strong>

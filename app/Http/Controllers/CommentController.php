@@ -39,7 +39,7 @@ class CommentController extends Controller
             return $comment;
         });
 
-        return $this->destination($post, $comment)->with('status', 'Se publicó tu comentario.');
+        return $this->destination($post, $comment);
     }
 
     public function edit(Post $post, int $comment): View
@@ -64,7 +64,7 @@ class CommentController extends Controller
             return $record;
         });
 
-        return $this->destination($post, $record)->with('status', 'Se actualizó tu comentario.');
+        return $this->destination($post, $record);
     }
 
     public function destroy(Post $post, int $comment): RedirectResponse
@@ -77,7 +77,7 @@ class CommentController extends Controller
             return $record;
         });
 
-        return $this->destination($post, $record)->with('status', 'Se retiró tu comentario.');
+        return $this->destination($post, $record);
     }
 
     private function destination(Post $post, Comment $comment): RedirectResponse

@@ -44,7 +44,11 @@ class ProfileController extends Controller
             $items = $postList->with(['author', 'category', 'tags'])->withExists('acceptedAnswers')->withCount([
                 'likes', 'answers' => fn (Builder $query) => $query->whereNull('answers.hidden_at'),
                 'comments' => fn (Builder $query) => $query->whereNull('comments.hidden_at'),
-            ])->latest()->orderByDesc('id')->paginate($tab === 'saved' ? 20 : 15)->withQueryString();
+            ]);
+            if ($viewerId = $request->user()?->id) {
+                $items->withExists(['likes as liked' => fn (Builder $query) => $query->whereKey($viewerId)]);
+            }
+            $items = $items->latest()->orderByDesc('id')->paginate($tab === 'saved' ? 20 : 15)->withQueryString();
         } else {
             $items = ($tab === 'solutions' ? $solutions : $answers)->with('post')->latest()->orderByDesc('id')->paginate(15)->withQueryString();
         }

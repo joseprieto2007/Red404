@@ -1,0 +1,31 @@
+<div class="discussion-actions" aria-label="Acciones de la publicación" role="group">
+    @if($canLike && auth()->id() !== $post->author_id)
+        <button type="button" class="discussion-action action-like icon-label" wire:click="toggleLike"
+            aria-pressed="{{ $liked ? 'true' : 'false' }}"
+            aria-label="{{ $liked ? 'Quitar Me gusta' : 'Dar Me gusta' }}">
+            <x-ui-icon name="heart" /> Me gusta
+        </button>
+    @elseif($post->likes_count)
+        <span class="discussion-count icon-label"><x-ui-icon name="heart" /> {{ $post->likes_count }} Me gusta</span>
+    @endif
+    @if($canBookmark)
+        <button type="button" class="discussion-action action-bookmark icon-label" wire:click="toggleBookmark"
+            aria-pressed="{{ $saved ? 'true' : 'false' }}"
+            aria-label="{{ $saved ? 'Quitar de guardados' : 'Guardar publicación' }}">
+            <x-ui-icon name="bookmark" /> {{ $saved ? 'Guardado' : 'Guardar' }}
+        </button>
+    @endif
+    @can('update', $post)
+        <a class="discussion-action icon-label" href="{{ route('posts.edit', $post) }}"><x-ui-icon name="edit" /> Editar publicación</a>
+        @can('delete', $post)
+            <form action="{{ route('posts.destroy', $post) }}" method="post" data-confirm="¿Retirar esta publicación?">
+                @csrf @method('DELETE')
+                <button class="discussion-action danger icon-label" type="submit"><x-ui-icon name="trash" /> Retirar</button>
+            </form>
+        @endcan
+    @endcan
+    <button class="discussion-action icon-label" type="button" data-copy-link="{{ route('posts.show', $post) }}">
+        <x-ui-icon name="link" /> <span data-copy-label>Copiar enlace</span>
+    </button>
+    <livewire:report-button :kind="'post'" :target="$post->id" wire:key="report-post-{{ $post->id }}" />
+</div>

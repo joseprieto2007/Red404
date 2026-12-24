@@ -1,6 +1,12 @@
 import './rich-text.js';
 
-if (document.querySelector('[data-editor]')) import('./editor.js');
+let editorLoading = null;
+const loadEditor = () => {
+    if (editorLoading || !document.querySelector('[data-editor]')) return;
+    editorLoading = import('./editor.js');
+};
+loadEditor();
+new MutationObserver(loadEditor).observe(document.body, { childList: true, subtree: true });
 
 const themes = ['light', 'dark', 'system'];
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
@@ -32,3 +38,25 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
         button.setAttribute('aria-pressed', String(show));
     });
 });
+
+const initToasts = () => {
+    document.querySelectorAll('[data-toast]').forEach((toast) => {
+        if (toast.dataset.toastReady) return;
+        toast.dataset.toastReady = 'true';
+        window.setTimeout(() => {
+            toast.classList.add('is-leaving');
+            let removed = false;
+            const remove = () => {
+                if (removed) return;
+                removed = true;
+                const region = toast.closest('.toast-region');
+                if (region) region.remove(); else toast.remove();
+            };
+            toast.addEventListener('animationend', remove, { once: true });
+            window.setTimeout(remove, 500);
+        }, 4000);
+    });
+};
+
+initToasts();
+document.addEventListener('livewire:navigated', initToasts);

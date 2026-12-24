@@ -1,0 +1,270 @@
+<?php
+
+use App\Livewire\AnswersSection;
+use App\Livewire\CommentsSection;
+use App\Livewire\HomeFeed;
+use App\Livewire\PostActions;
+use App\Livewire\PostLike;
+use App\Livewire\ReportButton;
+use App\Models\Answer;
+use App\Models\Category;
+use App\Models\Comment;
+use App\Models\Post;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
+
+test('the home feed searches and filters in real time', function () {
+    $category = Category::factory()->create(['name' => 'PHP']);
+    $public = Post::factory()->for($category)->create([
+        'title' => 'Recorrer arreglos con foreach',
+        'body_text' => 'Una explicación sobre el bucle foreach en PHP.',
+    ]);
+    $other = Post::factory()->create([
+        'title' => 'Consulta sobre consultas SQL',
+        'body_text' => 'Cómo optimizar un SELECT.',
+    ]);
+    $hidden = Post::factory()->hidden()->create([
+        'title' => 'Recorrer arreglos ocultos',
+        'body_text' => 'También menciona foreach.',
+    ]);
+
+    Livewire::test(HomeFeed::class)
+        ->set('q', 'foreach')
+        ->assertSee($public->title)
+        ->assertDontSee($other->title)
+        ->assertDontSee($hidden->title)
+        ->set('category', $category->slug)
+        ->assertSee($public->title)
+        ->assertDontSee($other->title)
+        ->call('clearFilters')
+        ->assertSet('q', '')
+        ->assertSet('category', '')
+        ->assertSet('filter', 'recent')
+        ->assertSee($other->title);
+});
+
+test('post and answer likes toggle without a page reload or status flash', function () {
+    $post = Post::factory()->create();
+    $viewer = User::factory()->create();
+    $answer = Answer::factory()->for($post)->create();
+    $this->actingAs($viewer);
+
+    Livewire::test(PostLike::class, ['postId' => $post->id, 'count' => 0, 'liked' => false, 'canLike' => true])
+        ->call('toggle')
+        ->assertSet('liked', true)
+        ->assertSet('count', 1)
+        ->assertSee('Quitar Me gusta')
+        ->assertSessionMissing('status');
+    $this->assertDatabaseHas('post_likes', ['post_id' => $post->id, 'user_id' => $viewer->id]);
+
+    Livewire::test(PostLike::class, ['postId' => $post->id, 'count' => 1, 'liked' => true, 'canLike' => true])
+        ->call('toggle')
+        ->assertSet('liked', false)
+        ->assertSet('count', 0)
+        ->assertSee('Dar Me gusta');
+    $this->assertDatabaseMissing('post_likes', ['post_id' => $post->id, 'user_id' => $viewer->id]);
+
+    Livewire::test(PostActions::class, ['postId' => $post->id])
+        ->call('toggleLike')
+        ->assertSee('Quitar Me gusta')
+        ->assertSessionMissing('status');
+    $this->assertDatabaseHas('post_likes', ['post_id' => $post->id, 'user_id' => $viewer->id]);
+
+    Livewire::test(PostActions::class, ['postId' => $post->id])
+        ->call('toggleBookmark')
+        ->assertSee('Guardado')
+        ->assertSessionMissing('status');
+    $this->assertDatabaseHas('bookmarks', ['post_id' => $post->id, 'user_id' => $viewer->id]);
+
+    Livewire::test(AnswersSection::class, ['postId' => $post->id])
+        ->call('toggleAnswerLike', $answer->id)
+        ->assertSessionMissing('status');
+    $this->assertDatabaseHas('answer_likes', ['answer_id' => $answer->id, 'user_id' => $viewer->id]);
+});
+
+test('authors cannot like their own posts and suspended accounts cannot react', function () {
+    $post = Post::factory()->create();
+    $suspended = User::factory()->create(['suspended_until' => now()->addDay()]);
+
+    $this->actingAs($post->author);
+    Livewire::test(PostLike::class, ['postId' => $post->id, 'canLike' => true])
+        ->call('toggle')
+        ->assertForbidden();
+
+    $this->actingAs($suspended);
+    Livewire::test(PostActions::class, ['postId' => $post->id])
+        ->call('toggleLike')
+        ->assertForbidden();
+    Livewire::test(AnswersSection::class, ['postId' => $post->id])
+        ->call('publishAnswer')
+        ->assertForbidden();
+
+    $this->assertDatabaseCount('post_likes', 0);
+});
+
+test('answers can be published, liked, solved and deleted through Livewire', function () {
+    $question = Post::factory()->create();
+    $visitor = User::factory()->create();
+    $draft = Answer::factory()->make();
+
+    $this->actingAs($visitor);
+    Livewire::test(AnswersSection::class, ['postId' => $question->id])
+        ->set('composerOpen', true)
+        ->set('document', json_encode($draft->document))
+        ->call('publishAnswer')
+        ->assertHasNoErrors()
+        ->assertSet('document', '')
+        ->assertSet('composerOpen', false)
+        ->assertSessionMissing('status');
+
+    $answer = Answer::sole();
+    expect($answer->author_id)->toBe($visitor->id)
+        ->and($question->author->notifications()->sole()->type)->toBe('answer');
+
+    $liker = User::factory()->create();
+    $this->actingAs($liker);
+    Livewire::test(AnswersSection::class, ['postId' => $question->id])
+        ->call('toggleAnswerLike', $answer->id)
+        ->assertSessionMissing('status');
+    expect(DB::table('answer_likes')->where('answer_id', $answer->id)->count())->toBe(1);
+
+    $this->actingAs($question->author);
+    Livewire::test(AnswersSection::class, ['postId' => $question->id])
+        ->call('toggleSolution', $answer->id);
+    $this->assertDatabaseHas('accepted_solutions', ['post_id' => $question->id, 'answer_id' => $answer->id]);
+    expect($answer->author->notifications()->where('type', 'accepted')->exists())->toBeTrue();
+
+    Livewire::test(AnswersSection::class, ['postId' => $question->id])
+        ->call('toggleSolution', $answer->id);
+    $this->assertDatabaseMissing('accepted_solutions', ['post_id' => $question->id]);
+
+    $this->actingAs($visitor);
+    Livewire::test(AnswersSection::class, ['postId' => $question->id, 'focusId' => $answer->id])
+        ->call('deleteAnswer', $answer->id)
+        ->assertRedirect(route('posts.show', $question));
+    $this->assertSoftDeleted('answers', ['id' => $answer->id]);
+});
+
+test('comments and sub-answers are created and deleted through Livewire without flashing', function () {
+    $contribution = Post::factory()->contribution()->create();
+    $viewer = User::factory()->create();
+    $this->actingAs($viewer);
+
+    Livewire::test(CommentsSection::class, ['postId' => $contribution->id])
+        ->set('composerOpen', true)
+        ->set('body', 'Un comentario útil sobre el aporte.')
+        ->call('publishComment')
+        ->assertHasNoErrors()
+        ->assertSet('body', '')
+        ->assertSet('composerOpen', false)
+        ->assertDispatched('comment-changed')
+        ->assertSessionMissing('status');
+
+    $comment = Comment::sole();
+    expect($comment->answer_id)->toBeNull()
+        ->and($contribution->author->notifications()->sole()->type)->toBe('comment');
+
+    $answer = Answer::factory()->create();
+    Livewire::test(CommentsSection::class, ['postId' => $answer->post_id, 'answerId' => $answer->id])
+        ->set('body', 'Una aclaración sobre la respuesta.')
+        ->call('publishComment')
+        ->assertHasNoErrors()
+        ->assertDispatched('comment-changed');
+
+    $subAnswer = Comment::latest('id')->first();
+    expect($subAnswer->answer_id)->toBe($answer->id)
+        ->and($answer->author->notifications()->where('type', 'answer-comment')->exists())->toBeTrue();
+
+    Livewire::test(CommentsSection::class, ['postId' => $contribution->id])
+        ->call('deleteComment', $comment->id)
+        ->assertDispatched('comment-changed')
+        ->assertSessionMissing('status');
+    $this->assertSoftDeleted('comments', ['id' => $comment->id]);
+});
+
+test('reporting through Livewire marks the content as reported and stays pending', function () {
+    $post = Post::factory()->create();
+    $reporter = User::factory()->create();
+    $this->actingAs($reporter);
+
+    Livewire::test(ReportButton::class, ['kind' => 'post', 'target' => $post->id])
+        ->set('open', true)
+        ->set('reason', 'spam')
+        ->set('detail', 'Parece publicidad repetida.')
+        ->call('submit')
+        ->assertHasNoErrors()
+        ->assertSet('open', false)
+        ->assertSee('Reportado')
+        ->assertSessionMissing('status');
+
+    $this->assertDatabaseHas('reports', [
+        'reporter_id' => $reporter->id,
+        'target_type' => 'post',
+        'target_id' => $post->id,
+        'reason' => 'spam',
+        'status' => 'pending',
+    ]);
+
+    Livewire::test(ReportButton::class, ['kind' => 'post', 'target' => $post->id])
+        ->set('reason', 'spam')
+        ->call('submit')
+        ->assertHasNoErrors()
+        ->assertSee('Reportado');
+    $this->assertDatabaseCount('reports', 1);
+});
+
+test('answer comments open inline through Livewire without navigating away', function () {
+    $question = Post::factory()->create();
+    $answer = Answer::factory()->for($question)->create();
+    $other = Answer::factory()->for($question)->create();
+    Comment::factory()->for($question)->for($answer->author, 'author')->create([
+        'answer_id' => $answer->id,
+        'body' => 'Comentario existente de la respuesta',
+    ]);
+    $visitor = User::factory()->create();
+    $this->actingAs($visitor);
+
+    Livewire::test(AnswersSection::class, ['postId' => $question->id])
+        ->assertDontSee('Comentario existente de la respuesta')
+        ->assertDontSee('id="comentarios-'.$answer->id.'"', escape: false)
+        ->call('toggleComments', $answer->id)
+        ->assertNoRedirect()
+        ->assertSet('composerAnswerId', null)
+        ->assertSee('Comentario existente de la respuesta')
+        ->assertSee('id="comentarios-'.$answer->id.'"', escape: false)
+        ->call('toggleComments', $answer->id)
+        ->assertDontSee('Comentario existente de la respuesta')
+        ->call('toggleComments', $other->id)
+        ->assertNoRedirect()
+        ->assertSet('composerAnswerId', $other->id)
+        ->assertSee('Publicar comentario')
+        ->assertSee('id="comentarios-'.$other->id.'"', escape: false);
+});
+
+test('comments are nested under the focused answer without a separate section heading', function () {
+    $question = Post::factory()->create();
+    $answer = Answer::factory()->for($question)->create();
+    Comment::factory()->for($question)->for($answer->author, 'author')->create(['answer_id' => $answer->id, 'body' => 'Comentario anidado']);
+
+    $this->get(route('answers.show', [$question, $answer]))->assertOk()
+        ->assertDontSee('Comentarios sobre la respuesta')
+        ->assertSee('class="reading answer-comments"', escape: false)
+        ->assertSee('id="comentarios"', escape: false)
+        ->assertSeeInOrder(['answer-'.$answer->id, 'Comentario anidado'], escape: false);
+});
+
+test('home list keeps the green box only for resolved posts and offers an inline like button', function () {
+    $answered = Post::factory()->create();
+    Answer::factory()->for($answered)->create();
+    $resolved = Post::factory()->create();
+    $answer = Answer::factory()->for($resolved)->create();
+    DB::table('accepted_solutions')->insert(['post_id' => $resolved->id, 'answer_id' => $answer->id]);
+    $viewer = User::factory()->create();
+
+    $this->actingAs($viewer)->get(route('home'))
+        ->assertOk()
+        ->assertSee('is-resolved', escape: false)
+        ->assertDontSee('is-answered', escape: false)
+        ->assertSee('wire:click="toggle"', escape: false);
+});

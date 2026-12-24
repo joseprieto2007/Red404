@@ -4,14 +4,14 @@
         @php($isResolved = $post->accepted_answers_exists ?? false)
         <li class="post-row">
             <div class="post-stats" aria-label="Actividad de la publicación">
-                <div @class(['post-stat', 'is-resolved' => $isResolved, 'is-answered' => ! $isResolved && ($post->answers_count ?? 0) > 0])>
+                <div @class(['post-stat', 'is-resolved' => $isResolved])>
                     <strong>{{ $post->answers_count ?? 0 }}</strong>
                     <span>{{ ($post->answers_count ?? 0) === 1 ? 'respuesta' : 'respuestas' }}</span>
                 </div>
-                <div class="post-stat">
-                    <strong>{{ $post->likes_count ?? 0 }}</strong>
-                    <span>Me gusta</span>
-                </div>
+                @php($canLike = auth()->user()?->mayParticipate('like') && auth()->id() !== $post->author_id)
+                <livewire:post-like :post-id="$post->id" :count="$post->likes_count ?? 0"
+                    :liked="(bool) ($post->liked ?? false)" :can-like="$canLike"
+                    wire:key="post-like-{{ $post->id }}" />
                 @if($post->type === \App\Models\Post::CONTRIBUTION)
                     <div class="post-stat">
                         <strong>{{ $post->comments_count ?? 0 }}</strong>

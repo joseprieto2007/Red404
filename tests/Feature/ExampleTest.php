@@ -50,6 +50,15 @@ test('an own profile links to account settings with an edit button', function ()
         ->assertDontSeeText('Editar perfil');
 });
 
+test('status messages render as a floating auto-dismissing toast', function () {
+    $this->withSession(['status' => 'Se retiró la publicación.'])
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee('class="toast-region"', escape: false)
+        ->assertSee('data-toast', escape: false)
+        ->assertSee('Se retiró la publicación.');
+});
+
 test('unknown routes show the branded page with a link home', function () {
     $this->get('/pagina-inexistente-red404')
         ->assertNotFound()
