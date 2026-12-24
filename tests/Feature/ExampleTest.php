@@ -30,6 +30,7 @@ test('home greets the signed-in user and shows only their avatar in the header',
 test('login and register use the compact auth layout without the site header', function () {
     $this->get(route('login'))
         ->assertOk()
+        ->assertSeeInOrder(['class="auth-brand"', 'class="auth-shell"', 'class="auth-card"'], false)
         ->assertSee('auth-shell', false)
         ->assertSee('auth-card', false)
         ->assertDontSee('auth-aside', false)
@@ -41,6 +42,7 @@ test('login and register use the compact auth layout without the site header', f
 
     $this->get(route('register'))
         ->assertOk()
+        ->assertSeeInOrder(['class="auth-brand"', 'class="auth-shell"', 'class="auth-card"'], false)
         ->assertSee('auth-shell', false)
         ->assertSee('auth-card', false)
         ->assertSee('auth-register-form', false)
@@ -60,6 +62,7 @@ test('the email verification notice stays inside the auth card with only a messa
 
     $this->actingAs($user)->get(route('verification.notice'))
         ->assertOk()
+        ->assertSeeInOrder(['class="auth-brand"', 'class="auth-shell"', 'class="auth-card"'], false)
         ->assertSee('auth-shell', false)
         ->assertSee('auth-card', false)
         ->assertDontSee('auth-form', false)

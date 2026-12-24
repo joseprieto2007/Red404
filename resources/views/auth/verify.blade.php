@@ -1,9 +1,9 @@
 <x-layout title="Verificar correo" :header="false">
+    <a class="auth-brand" href="{{ route('home') }}" aria-label="Volver al inicio de Red404">
+        <x-logo />
+    </a>
     <div class="auth-shell">
         <section class="auth-card" aria-labelledby="auth-title">
-            <a class="auth-brand" href="{{ route('home') }}" aria-label="Volver al inicio de Red404">
-                <x-logo />
-            </a>
             <header class="auth-heading">
                 <h1 id="auth-title">Verifica tu correo electrónico</h1>
             </header>
