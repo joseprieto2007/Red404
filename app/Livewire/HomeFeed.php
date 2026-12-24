@@ -5,9 +5,9 @@ namespace App\Livewire;
 use App\Http\Controllers\PostController;
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -50,13 +50,12 @@ class HomeFeed extends Component
 
         $query = Post::visible()->select([
             'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'closed_at', 'created_at',
-        ])->with(['author', 'category', 'tags'])
-            ->withExists(['acceptedAnswers'])
-            ->withCount(['likes', 'answers' => fn (Builder $answers) => $answers->whereNull('answers.hidden_at'),
-                'comments' => fn (Builder $comments) => $comments->whereNull('comments.hidden_at')]);
-        if (Auth::check()) {
-            $query->withExists(['likes as liked' => fn (Builder $likes) => $likes->whereKey(Auth::id())]);
-        }
+        ])->with([
+            'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+            'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
+            'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
+        ])
+            ->withCount(['likes', 'markedComments as answers_count']);
 
         if ($q !== '') {
             $search = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';
@@ -79,16 +78,16 @@ class HomeFeed extends Component
 
         match ($filter) {
             'liked' => $query->orderByDesc('likes_count'),
-            'resolved' => $query->whereHas('acceptedAnswers'),
-            'unresolved' => $query->whereDoesntHave('acceptedAnswers'),
-            'unanswered' => $query->whereDoesntHave('answers', fn (Builder $answers) => $answers->whereNull('answers.hidden_at')),
+            'resolved' => $query->whereHas('markedComments'),
+            'unresolved' => $query->whereDoesntHave('markedComments'),
+            'unanswered' => $query->whereDoesntHave('markedComments'),
             'contributions' => $query->where('type', Post::CONTRIBUTION),
             default => $query,
         };
 
         return view('livewire.home-feed', [
             'posts' => $query->latest()->orderByDesc('id')->paginate(20),
-            'categories' => Category::orderBy('name')->get(),
+            'categories' => Category::orderBy('name')->get(['id', 'slug', 'name']),
             'filters' => PostController::FILTERS,
             'filter' => $filter,
             'criteria' => array_filter(['q' => $q, 'category' => $category, 'tag' => $tag], fn (string $value) => $value !== ''),

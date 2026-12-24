@@ -4,10 +4,13 @@ namespace App\Livewire;
 
 use App\Actions\ForumNotifications;
 use App\Actions\Thread;
+use App\Models\Comment;
 use App\Models\Post;
+use App\Models\User;
 use App\Support\CommentText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -33,6 +36,8 @@ class CommentsSection extends Component
 
     public string $body = '';
 
+    public ?int $replyingTo = null;
+
     public function mount(int $postId, ?int $answerId = null, bool $nested = false, bool $startComposer = false, string $sectionId = 'comentarios'): void
     {
         $this->postId = $postId;
@@ -42,7 +47,41 @@ class CommentsSection extends Component
         $this->composerOpen = $startComposer || old('body') !== null;
     }
 
+    public function startReply(int $commentId): void
+    {
+        $this->replyingTo = $commentId;
+        $this->composerOpen = false;
+        $this->reset('body');
+        $this->resetValidation('body');
+    }
+
+    public function cancelReply(): void
+    {
+        $this->reset('replyingTo', 'body');
+        $this->resetValidation('body');
+    }
+
+    public function toggleComposer(): void
+    {
+        $this->composerOpen = ! $this->composerOpen;
+        if ($this->composerOpen) {
+            $this->replyingTo = null;
+            $this->reset('body');
+            $this->resetValidation('body');
+        }
+    }
+
     public function publishComment(Thread $threads, ForumNotifications $notifications): void
+    {
+        $this->publish(null, $threads, $notifications);
+    }
+
+    public function publishReply(int $commentId, Thread $threads, ForumNotifications $notifications): void
+    {
+        $this->publish($commentId, $threads, $notifications);
+    }
+
+    private function publish(?int $replyToId, Thread $threads, ForumNotifications $notifications): void
     {
         $user = Auth::user();
         abort_unless($user?->mayParticipate('comment'), 403, 'Tu cuenta no dispone de este permiso de participación.');
@@ -56,27 +95,63 @@ class CommentsSection extends Component
         $body = $this->body;
         $answerId = $this->answerId;
 
-        $threads->change($post, function (Post $locked) use ($answerId, $body, $notifications, $threads, $user): void {
+        $threads->change($post, function (Post $locked) use ($replyToId, $answerId, $body, $notifications, $threads, $user): void {
             Gate::forUser($user)->authorize('reply', $locked);
             $target = $answerId === null ? null : $threads->answer($locked, $answerId);
+            $replyTarget = $replyToId === null ? null : $threads->comment($locked, $replyToId);
+            if ($replyTarget !== null) {
+                $replyAnswerId = $replyTarget->answer_id === null ? null : (int) $replyTarget->answer_id;
+                abort_unless($replyAnswerId === $answerId, 404);
+            }
+            $parent = $replyTarget === null ? null : ($replyTarget->parent_id === null
+                ? $replyTarget
+                : $threads->comment($locked, $replyTarget->parent_id));
             $comment = $locked->threadComments()->make(['body' => $body]);
             $comment->answer()->associate($target);
+            $comment->parent()->associate($parent);
+            if ($replyTarget !== null) {
+                $comment->replyTo()->associate($replyTarget);
+            }
             $comment->author()->associate($user);
             $comment->save();
 
-            $notifications->send(
-                $target ? $target->author : $locked->author,
-                $user,
-                $target ? 'answer-comment' : 'comment',
-                $locked,
-                $target,
-                $comment,
-            );
+            if ($replyTarget !== null) {
+                $notifications->send($replyTarget->author, $user, 'comment-reply', $locked, $target, $comment);
+            } else {
+                $notifications->send(
+                    $target ? $target->author : $locked->author,
+                    $user,
+                    $target ? 'answer-comment' : 'comment',
+                    $locked,
+                    $target,
+                    $comment,
+                );
+            }
         });
 
-        $this->reset('body');
+        $this->reset('body', 'replyingTo');
         $this->composerOpen = false;
         $this->resetPage('comentarios');
+        $this->dispatch('comment-changed');
+    }
+
+    public function toggleAnswer(int $commentId, Thread $threads, ForumNotifications $notifications): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
+        $post = Post::visible()->findOrFail($this->postId);
+
+        $threads->change($post, function (Post $locked) use ($commentId, $threads, $notifications, $user): void {
+            $comment = $threads->comment($locked, $commentId);
+            Gate::forUser($user)->authorize('markAnswer', [$comment, $locked]);
+            $comment->is_answer = ! $comment->is_answer;
+            $comment->save();
+
+            if ($comment->is_answer) {
+                $notifications->send($comment->author, $user, 'comment-answer', $locked, comment: $comment);
+            }
+        });
+
         $this->dispatch('comment-changed');
     }
 
@@ -89,33 +164,67 @@ class CommentsSection extends Component
 
         $threads->change($post, function (Post $locked) use ($commentId, $threads, $user): void {
             $comment = $threads->comment($locked, $commentId);
+            $commentAnswerId = $comment->answer_id === null ? null : (int) $comment->answer_id;
+            abort_unless($commentAnswerId === $this->answerId, 404);
             Gate::forUser($user)->authorize('update', [$comment, $locked]);
             $comment->delete();
         });
 
+        if ($this->replyingTo === $commentId) {
+            $this->reset('replyingTo', 'body');
+        }
         $this->resetPage('comentarios');
         $this->dispatch('comment-changed');
     }
 
     public function render(): View
     {
-        $post = Post::visible()->with('author')->findOrFail($this->postId);
+        $post = Post::visible()->findOrFail($this->postId);
         $answer = $this->answerId === null
             ? null
             : $post->answers()->visible()->whereKey($this->answerId)->firstOrFail();
         $comments = ($answer === null ? $post->comments() : $answer->comments())
             ->visible()
-            ->with('author')
+            ->whereNull('comments.parent_id')
+            ->with([
+                'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+                'replies' => fn ($replies) => $replies->visible()
+                    ->with(['author' => fn ($author) => $author->select(User::CARD_COLUMNS)])
+                    ->orderBy('id'),
+            ])
             ->latest()
             ->orderByDesc('id')
             ->paginate(15, pageName: 'comentarios');
 
+        $replyChildren = [];
+        foreach ($comments as $comment) {
+            $byId = $comment->replies->keyBy('id');
+            foreach ($comment->replies as $reply) {
+                $target = $reply->reply_to_id;
+                $parentKey = $target !== null && $target !== $comment->id && $byId->has($target)
+                    ? $target
+                    : $comment->id;
+                $replyChildren[$parentKey][] = $reply;
+            }
+        }
+
         $user = Auth::user();
+        $commentIds = $comments->getCollection()
+            ->flatMap(fn (Comment $comment): array => $comment->replies->pluck('id')->prepend($comment->id)->all())
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+        $reportedCommentIds = $user !== null && $commentIds !== []
+            ? DB::table('reports')->where('reporter_id', $user->id)
+                ->where('target_type', 'comment')->where('status', 'pending')->whereIn('target_id', $commentIds)
+                ->pluck('target_id')->map(fn ($id) => (int) $id)->all()
+            : [];
 
         return view('livewire.comments-section', [
             'post' => $post,
             'answer' => $answer,
             'comments' => $comments,
+            'replyChildren' => $replyChildren,
+            'reportedCommentIds' => $reportedCommentIds,
             'canReply' => $user !== null && Gate::forUser($user)->allows('reply', $post),
             'commentText' => app(CommentText::class),
         ]);

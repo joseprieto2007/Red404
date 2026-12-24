@@ -60,3 +60,20 @@ const initToasts = () => {
 
 initToasts();
 document.addEventListener('livewire:navigated', initToasts);
+
+const resizeComment = (textarea) => {
+    if (!(textarea instanceof HTMLTextAreaElement) || !textarea.matches('textarea[data-autosize]')) return;
+    textarea.style.height = 'auto';
+    textarea.style.height = `${textarea.scrollHeight}px`;
+};
+
+const initCommentAutoResize = (root = document) => {
+    root.querySelectorAll('textarea[data-autosize]').forEach(resizeComment);
+};
+
+document.addEventListener('input', (event) => {
+    if (event.target instanceof HTMLTextAreaElement) resizeComment(event.target);
+});
+initCommentAutoResize();
+new MutationObserver(() => initCommentAutoResize()).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('livewire:navigated', () => initCommentAutoResize());

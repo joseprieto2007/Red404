@@ -24,6 +24,7 @@ class SaveCommentRequest extends FormRequest
     {
         return [
             'body' => ['required', 'string', 'max:1000'],
+            'parent_id' => ['nullable', 'integer'],
         ];
     }
 }

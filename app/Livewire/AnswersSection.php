@@ -5,9 +5,11 @@ namespace App\Livewire;
 use App\Actions\ForumNotifications;
 use App\Actions\Thread;
 use App\Models\Post;
+use App\Models\User;
 use App\Support\RichDocument;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -143,7 +145,7 @@ class AnswersSection extends Component
 
         $hasComments = Post::visible()->findOrFail($this->postId)
             ->answers()->visible()->whereKey($answerId)
-            ->whereHas('comments', fn (Builder $comments) => $comments->visible())
+            ->whereHas('visibleComments')
             ->exists();
 
         $this->composerAnswerId = $hasComments ? null : $answerId;
@@ -169,14 +171,21 @@ class AnswersSection extends Component
 
     public function render(): View
     {
-        $post = Post::visible()->with(['author', 'acceptedAnswers'])->findOrFail($this->postId);
+        $post = Post::visible()->findOrFail($this->postId);
         $user = Auth::user();
-        $accepted = $post->acceptedAnswers->first()?->id;
+        $accepted = DB::table('accepted_solutions')
+            ->join('answers', 'answers.id', '=', 'accepted_solutions.answer_id')
+            ->where('accepted_solutions.post_id', $post->id)
+            ->whereNull('answers.hidden_at')
+            ->whereNull('answers.deleted_at')
+            ->value('accepted_solutions.answer_id');
 
-        $query = $post->answers()->visible()->with('author')->withCount([
-            'likes',
-            'comments' => fn (Builder $comments) => $comments->whereNull('comments.hidden_at'),
-        ]);
+        $query = $post->answers()->visible()
+            ->with(['author' => fn ($author) => $author->select(User::CARD_COLUMNS)])
+            ->withCount([
+                'likes',
+                'visibleComments as comments_count',
+            ]);
         if ($user !== null) {
             $query->withExists(['likes as liked' => fn (Builder $likes) => $likes->whereKey($user->id)]);
         }
@@ -188,11 +197,19 @@ class AnswersSection extends Component
             ? $query->whereKey($this->focusId)->get()
             : $query->oldest()->orderBy('id')->paginate(15, pageName: 'respuestas');
 
+        $answerIds = $answers instanceof Collection ? $answers->modelKeys() : $answers->getCollection()->modelKeys();
+        $reportedAnswerIds = $user !== null && $answerIds !== []
+            ? DB::table('reports')->where('reporter_id', $user->id)
+                ->where('target_type', 'answer')->where('status', 'pending')->whereIn('target_id', $answerIds)
+                ->pluck('target_id')->map(fn ($id) => (int) $id)->all()
+            : [];
+
         return view('livewire.answers-section', [
             'post' => $post,
             'answers' => $answers,
-            'accepted' => $accepted,
+            'accepted' => $accepted !== null ? (int) $accepted : null,
             'focused' => $this->focusId !== null,
+            'reportedAnswerIds' => $reportedAnswerIds,
             'canAnswer' => $user !== null && Gate::forUser($user)->allows('answer', $post),
         ]);
     }

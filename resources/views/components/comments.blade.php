@@ -9,7 +9,7 @@
                 @csrf
                 <div>
                     <label for="comment-body">Tu comentario</label>
-                    <textarea name="body" id="comment-body" maxlength="1000" rows="3" required>{{ old('body') }}</textarea>
+                    <textarea name="body" id="comment-body" maxlength="1000" rows="3" required data-autosize>{{ old('body') }}</textarea>
                     <small>Hasta 1 000 caracteres. Admite enlaces y <code>`código`</code>.</small>
                 </div>
                 <button type="submit" class="primary icon-label"><x-ui-icon name="send" /> Publicar comentario</button>

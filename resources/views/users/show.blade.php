@@ -11,6 +11,12 @@
                 </ul>
             @endif
             <p class="profile-joined muted icon-label"><x-ui-icon name="calendar" /> En Red404 desde {{ $user->created_at?->format('d/m/Y') }}</p>
+            @if($isOwnProfile)
+                <form action="{{ route('logout') }}" method="post" class="profile-logout">
+                    @csrf
+                    <button class="icon-label" type="submit"><x-ui-icon name="logout" /> Cerrar sesión</button>
+                </form>
+            @endif
         </aside>
         <section>
             <div class="profile-heading">
@@ -34,11 +40,11 @@
                 <x-post-list :posts="$items" />
             @else
                 <ul class="post-list">
-                    @forelse($items as $answer)
+                    @forelse($items as $comment)
                         <li>
-                            <h3><a href="{{ route('answers.show', [$answer->post_id, $answer->id]) }}">{{ $answer->post?->title }}</a></h3>
-                            <p>{{ \Illuminate\Support\Str::limit($answer->body_text, 160) }}</p>
-                            <time class="muted" datetime="{{ $answer->created_at?->toAtomString() }}">{{ $answer->created_at?->format('d/m/Y') }}</time>
+                            <h3><a href="{{ route('posts.show', $comment->post_id) }}#comment-{{ $comment->id }}">{{ $comment->post?->title }}</a></h3>
+                            <p>{{ \Illuminate\Support\Str::limit($comment->body, 160) }}</p>
+                            <time class="muted" datetime="{{ $comment->created_at?->toAtomString() }}">{{ $comment->created_at?->format('d/m/Y') }}</time>
                         </li>
                     @empty
                         <li class="muted">Todavía no hay actividad pública.</li>

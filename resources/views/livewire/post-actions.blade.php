@@ -27,5 +27,5 @@
     <button class="discussion-action icon-label" type="button" data-copy-link="{{ route('posts.show', $post) }}">
         <x-ui-icon name="link" /> <span data-copy-label>Copiar enlace</span>
     </button>
-    <livewire:report-button :kind="'post'" :target="$post->id" wire:key="report-post-{{ $post->id }}" />
+    <livewire:report-button :kind="'post'" :target="$post->id" :reported="$reported" wire:key="report-post-{{ $post->id }}" />
 </div>

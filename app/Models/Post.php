@@ -80,6 +80,18 @@ class Post extends Model
         return $this->hasMany(Comment::class);
     }
 
+    /** @return HasMany<Comment, $this> */
+    public function visibleThreadComments(): HasMany
+    {
+        return $this->threadComments()->visible();
+    }
+
+    /** @return HasMany<Comment, $this> */
+    public function markedComments(): HasMany
+    {
+        return $this->threadComments()->where('comments.is_answer', true)->visible();
+    }
+
     /** @return BelongsToMany<Answer, $this> */
     public function acceptedAnswers(): BelongsToMany
     {

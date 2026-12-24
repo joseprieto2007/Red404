@@ -1,23 +1,17 @@
 @props(['posts'])
 <ul {{ $attributes->class('post-list publication-list') }}>
     @forelse($posts as $post)
-        @php($isResolved = $post->accepted_answers_exists ?? false)
+        @php($isResolved = ($post->answers_count ?? 0) > 0)
         <li class="post-row">
             <div class="post-stats" aria-label="Actividad de la publicación">
-                <div @class(['post-stat', 'is-resolved' => $isResolved])>
+                <div @class(['post-stat', 'is-resolved' => ($post->answers_count ?? 0) > 0])>
                     <strong>{{ $post->answers_count ?? 0 }}</strong>
                     <span>{{ ($post->answers_count ?? 0) === 1 ? 'respuesta' : 'respuestas' }}</span>
                 </div>
-                @php($canLike = auth()->user()?->mayParticipate('like') && auth()->id() !== $post->author_id)
-                <livewire:post-like :post-id="$post->id" :count="$post->likes_count ?? 0"
-                    :liked="(bool) ($post->liked ?? false)" :can-like="$canLike"
-                    wire:key="post-like-{{ $post->id }}" />
-                @if($post->type === \App\Models\Post::CONTRIBUTION)
-                    <div class="post-stat">
-                        <strong>{{ $post->comments_count ?? 0 }}</strong>
-                        <span>{{ ($post->comments_count ?? 0) === 1 ? 'comentario' : 'comentarios' }}</span>
-                    </div>
-                @endif
+                <div class="post-stat">
+                    <strong>{{ $post->likes_count ?? 0 }}</strong>
+                    <span>Me gusta</span>
+                </div>
             </div>
             <div class="post-row-content">
                 <div class="post-row-kicker">

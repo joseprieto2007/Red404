@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureAccountEmails();
 
-        View::composer(['components.layout', 'account.edit'], function (\Illuminate\View\View $view): void {
+        View::composer('account.edit', function (\Illuminate\View\View $view): void {
             $user = request()->user();
             $view->with('unreadNotifications', $user ? app(ForumNotifications::class)->visible($user)->whereNull('read_at')->count() : 0);
         });

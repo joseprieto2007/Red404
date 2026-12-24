@@ -1,8 +1,11 @@
 <?php
 
+use App\Livewire\CommentsSection;
 use App\Models\Answer;
+use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
+use Livewire\Livewire;
 
 test('a second user answers and the author receives a private notification', function () {
     $post = Post::factory()->create();
@@ -19,22 +22,23 @@ test('a second user answers and the author receives a private notification', fun
     $this->actingAs($author)->get(route('notifications.index'))->assertOk()->assertSee('Tu pregunta recibió una respuesta.');
 });
 
-test('the question author can accept, replace and withdraw a solution including a self-answer', function () {
+test('the post author can mark several comments as answers including their own', function () {
     $post = Post::factory()->create();
     $author = $post->author;
-    $other = Answer::factory()->for($post)->create();
-    $self = Answer::factory()->for($post)->for($author, 'author')->create();
-    $url = route('posts.solution', $post);
+    $other = Comment::factory()->for($post)->create();
+    $self = Comment::factory()->for($post)->for($author, 'author')->create();
+    $this->actingAs($author);
 
-    $this->actingAs($author)->put($url, ['answer_id' => $other->id])->assertRedirect();
-    $this->get(route('posts.show', $post))->assertOk()->assertSeeInOrder(['Solución aceptada', $other->body_text, $self->body_text]);
-    $this->put($url, ['answer_id' => $self->id])->assertRedirect();
+    Livewire::test(CommentsSection::class, ['postId' => $post->id])
+        ->call('toggleAnswer', $other->id)
+        ->call('toggleAnswer', $self->id)
+        ->assertHasNoErrors();
 
-    $this->assertDatabaseHas('accepted_solutions', ['post_id' => $post->id, 'answer_id' => $self->id]);
-    $this->assertDatabaseCount('accepted_solutions', 1);
-    $this->delete($url)->assertRedirect();
-    $this->assertDatabaseCount('accepted_solutions', 0);
-    expect($author->notifications()->exists())->toBeFalse();
+    expect($other->fresh()->is_answer)->toBeTrue()
+        ->and($self->fresh()->is_answer)->toBeTrue()
+        ->and($author->notifications()->where('type', 'comment-answer')->exists())->toBeFalse();
+
+    $this->get(route('posts.show', $post))->assertOk()->assertSee('Respuesta');
 });
 
 test('the solution endpoint rejects an answer from a different question', function () {
@@ -59,33 +63,31 @@ test('contributions reject formal answers and closed questions reject comments',
 });
 
 test('comments render escaped inline code and safe links', function () {
-    $answer = Answer::factory()->create();
+    $post = Post::factory()->create();
     $visitor = User::factory()->create();
 
-    $this->actingAs($visitor)->post(route('answers.comments.store', [$answer->post_id, $answer]), [
+    $this->actingAs($visitor)->post(route('comments.store', $post), [
         'body' => 'Comprueba `<etiqueta>` en https://example.test/docs.',
     ])->assertRedirect();
 
-    $this->get(route('answers.show', [$answer->post_id, $answer]))->assertOk()
+    $this->get(route('posts.show', $post))->assertOk()
         ->assertSee('<code>&lt;etiqueta&gt;</code>', escape: false)
         ->assertSee('href="https://example.test/docs"', escape: false)
         ->assertDontSee('<etiqueta>', escape: false);
 });
 
-test('each post shows a single unified response area', function () {
+test('each post shows a single unified discussion area', function () {
     $question = Post::factory()->create();
     $answer = Answer::factory()->for($question)->create();
     $contribution = Post::factory()->contribution()->create();
 
     $this->get(route('posts.show', $question))->assertOk()
-        ->assertSee('id="respuestas"', escape: false)
-        ->assertDontSee('id="comentarios"', escape: false);
+        ->assertSee('id="comentarios"', escape: false)
+        ->assertDontSee('id="respuestas"', escape: false);
     $this->get(route('posts.show', $contribution))->assertOk()
         ->assertSee('id="comentarios"', escape: false)
         ->assertDontSee('id="respuestas"', escape: false);
-    $this->get(route('answers.show', [$question, $answer]))->assertOk()
-        ->assertSee('id="respuestas"', escape: false)
-        ->assertSee('id="comentarios"', escape: false);
+    $this->get(route('answers.show', [$question, $answer]))->assertRedirect(route('posts.show', $question).'#comentarios');
 });
 
 test('likes and bookmarks are idempotent and bookmarks hide unavailable posts', function () {

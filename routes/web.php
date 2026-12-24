@@ -112,3 +112,5 @@ Route::prefix('admin')->name('admin.')->middleware([
         });
     });
 });
+
+Route::fallback(fn () => abort(404));

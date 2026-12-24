@@ -9,7 +9,7 @@ Red404 is a Spanish-language programming forum built with Laravel, Blade, and Vi
 - [x] Shared layout and persisted themes
 - [x] Profile activity, publication listings, and search
 - [x] Rich-text publishing and image storage for questions and contributions
-- [x] Answers, comments, and accepted solutions
+- [x] Unified discussion comments and marked answers
 - [x] Likes, bookmarks, and private notifications
 - [x] Reports and review workflow
 - [x] Administration and moderation
@@ -30,7 +30,7 @@ Unique keys are enforced in the database. Usernames and tag keys use normalized 
 | `post_tag` | Unique pair `(post_id, tag_id)`, no timestamps. Hard-deleting either parent removes attachments; the application deactivates tags to retain existing classifications. |
 | `answers` | `post_id` (cascade), nullable `author_id` (null on account deletion), JSON `document`, long text `body_text`, optional `edited_at`, `hidden_at`, and `deleted_at` timestamps. Unique `(post_id, id)` supports composite references. Indexed on `(author_id, created_at)`. |
 | `accepted_solutions` | `post_id` primary key (cascade), `answer_id` with a cascading composite reference to `answers(post_id, id)`, no timestamps. Visibility and ancestry are checked before serving a solution; accepting, editing thread state, deleting, and hiding replies serialize on the post row. |
-| `comments` | `post_id` (cascade), optional `answer_id` with a cascading composite reference to `answers(post_id, id)`, nullable `author_id` (null on account deletion), `body` (1,000), and optional `edited_at`, `hidden_at`, `deleted_at` timestamps. Indexed on `(post_id, answer_id, created_at)`. |
+| `comments` | `post_id` (cascade), optional `answer_id` with a cascading composite reference to `answers(post_id, id)` for legacy data, optional `parent_id` self-reference (cascade) to the thread root for replies, optional `reply_to_id` self-reference (null on delete) recording the exact comment or reply each reply answers, nullable `author_id` (null on account deletion), `body` (1,000), `is_answer` boolean (default false) for comments marked as answers, and optional `edited_at`, `hidden_at`, `deleted_at` timestamps. Indexed on `(post_id, answer_id, created_at)`, `(post_id, is_answer)`, `(parent_id, created_at)` and `reply_to_id`. Replies to replies are nested under the targeted reply. Post creators and administrators can mark multiple visible comments as answers; post lists count only these marked answers alongside likes. |
 | `post_likes`, `answer_likes`, `bookmarks` | Composite primary key of `(user_id, post_id)` or `(user_id, answer_id)`, cascading on either parent, no timestamps. |
 | `media_uploads` | Unique UUID `id` primary key, optional owner `user_id` (null on deletion), unique generated `path` (255), optional `post_id` / `answer_id` (cascade), timestamps. Both content references are null for temporary media; at most one is populated when attached. Access depends on ownership for temporary media and on content visibility for attached media. |
 | `reports` | Nullable `reporter_id` and `reviewer_id` (null on account deletion), `target_type` (20), `target_id`, `reason` (30), optional `detail` and `resolution` (text), `status` (20, default `pending`), nullable boolean `pending_slot` defaulting to true, optional `reviewed_at` timestamp. Unique `(reporter_id, target_type, target_id, pending_slot)` limits each user to a single pending report while allowing historic reports. Indexed on `(status, created_at)`. |

@@ -78,7 +78,8 @@
                     <button type="button" class="discussion-action icon-label" data-copy-link="{{ route('answers.show', [$post, $answer]) }}">
                         <x-ui-icon name="link" /> <span data-copy-label>Copiar enlace</span>
                     </button>
-                    <livewire:report-button :kind="'answer'" :target="$answer->id" wire:key="report-answer-{{ $answer->id }}" />
+                    <livewire:report-button :kind="'answer'" :target="$answer->id"
+                        :reported="in_array($answer->id, $reportedAnswerIds, true)" wire:key="report-answer-{{ $answer->id }}" />
                 </div>
                 @if($focused || isset($openComments[$answer->id]))
                     <livewire:comments-section :post-id="$post->id" :answer-id="$answer->id" :nested="true"

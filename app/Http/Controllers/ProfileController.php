@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Answer;
+use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,26 +31,29 @@ class ProfileController extends Controller
         $isOwnProfile = $request->user()?->is($user) ?? false;
         abort_if($tab === 'saved' && ! $isOwnProfile, 404);
 
-        $posts = Post::visible()->whereBelongsTo($user, 'author');
-        $answers = Answer::visible()->whereBelongsTo($user, 'author');
-        $solutions = (clone $answers)->whereExists(function ($query): void {
-            $query->selectRaw('1')->from('accepted_solutions')->whereColumn('accepted_solutions.answer_id', 'answers.id');
-        });
-        $counts = ['posts' => $posts->count(), 'answers' => $answers->count(), 'solutions' => $solutions->count()];
-        if ($tab === 'posts' || $tab === 'saved') {
-            $postList = $tab === 'saved'
-                ? Post::visible()->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
-                : $posts;
-            $items = $postList->with(['author', 'category', 'tags'])->withExists('acceptedAnswers')->withCount([
-                'likes', 'answers' => fn (Builder $query) => $query->whereNull('answers.hidden_at'),
-                'comments' => fn (Builder $query) => $query->whereNull('comments.hidden_at'),
-            ]);
-            if ($viewerId = $request->user()?->id) {
-                $items->withExists(['likes as liked' => fn (Builder $query) => $query->whereKey($viewerId)]);
-            }
-            $items = $items->latest()->orderByDesc('id')->paginate($tab === 'saved' ? 20 : 15)->withQueryString();
+        $counts = [
+            'posts' => Post::visible()->where('author_id', $user->id)->count(),
+            'answers' => Comment::visible()->where('author_id', $user->id)->count(),
+            'solutions' => Comment::visible()->where('author_id', $user->id)->where('is_answer', true)->count(),
+        ];
+
+        if ($tab === 'posts') {
+            $items = Post::visible()->whereBelongsTo($user, 'author')
+                ->with($this->postRelations())
+                ->withCount(['likes', 'markedComments as answers_count'])
+                ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+        } elseif ($tab === 'saved') {
+            $items = Post::visible()->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
+                ->with($this->postRelations())
+                ->withCount(['likes', 'markedComments as answers_count'])
+                ->latest()->orderByDesc('id')->paginate(20)->withQueryString();
         } else {
-            $items = ($tab === 'solutions' ? $solutions : $answers)->with('post')->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+            $commentQuery = Comment::visible()->where('author_id', $user->id)
+                ->with(['post' => fn ($post) => $post->select(['id', 'title'])]);
+            if ($tab === 'solutions') {
+                $commentQuery->where('is_answer', true);
+            }
+            $items = $commentQuery->latest()->orderByDesc('id')->paginate(15)->withQueryString();
         }
 
         return view('users.show', [
@@ -60,6 +63,16 @@ class ProfileController extends Controller
             'items' => $items,
             'isOwnProfile' => $isOwnProfile,
         ]);
+    }
+
+    /** @return array<string, \Closure> */
+    private function postRelations(): array
+    {
+        return [
+            'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+            'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
+            'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
+        ];
     }
 
     public function avatar(User $user): StreamedResponse

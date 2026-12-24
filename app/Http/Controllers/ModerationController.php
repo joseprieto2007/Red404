@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\Tag;
+use App\Models\User;
 use App\Support\CommentText;
 use App\Support\RichDocument;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,7 +52,10 @@ class ModerationController extends Controller
             'q' => ['nullable', 'string', 'max:120'],
             'visibility' => ['nullable', Rule::in(['visible', 'hidden', 'deleted'])],
         ]);
-        $posts = Post::withTrashed()->with(['author', 'category']);
+        $posts = Post::withTrashed()->with([
+            'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+            'category' => fn ($category) => $category->select(['id', 'name']),
+        ]);
         if (isset($input['q'])) {
             $term = '%'.$input['q'].'%';
             $posts->where(fn (Builder $query) => $query->whereLike('title', $term)->orWhereLike('body_text', $term));

@@ -8,7 +8,7 @@
                 <div class="post-kicker">
                     <span class="post-type">{{ \App\Models\Post::TYPE_LABELS[$post->type] }}</span>
                     <a href="{{ route('home', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>
-                    @if($post->acceptedAnswers->isNotEmpty())<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
+                    @if(($post->answers_count ?? 0) > 0)<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
                     @if($post->closed_at)<span>Cerrada</span>@endif
                 </div>
                 <h1>{{ $post->title }}</h1>
@@ -30,11 +30,6 @@
                 <livewire:post-actions :post-id="$post->id" />
             </footer>
         </article>
-        @if($post->type === \App\Models\Post::QUESTION || $focus)
-            <livewire:answers-section :post-id="$post->id" :focus-id="$focus?->id" />
-        @endif
-        @if(! $focus && $post->type === \App\Models\Post::CONTRIBUTION)
-            <livewire:comments-section :post-id="$post->id" />
-        @endif
+        <livewire:comments-section :post-id="$post->id" />
     </div>
 </x-layout>

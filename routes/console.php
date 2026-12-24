@@ -1,7 +1,9 @@
 <?php
 
 use App\Actions\ModerationLog;
+use App\Models\Category;
 use App\Models\MediaUpload;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -48,3 +50,39 @@ Artisan::command('forum:prune-media', function (): void {
 })->purpose('Delete expired temporary editor images');
 
 Schedule::command('forum:prune-media')->hourly()->withoutOverlapping();
+
+Artisan::command('forum:prune-categories', function (): void {
+    $cutoff = now()->subDays(Category::INACTIVE_RETENTION_DAYS);
+    $deleted = 0;
+
+    Category::query()
+        ->where('is_active', false)
+        ->where('updated_at', '<=', $cutoff)
+        ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('posts')
+            ->whereColumn('posts.category_id', 'categories.id'))
+        ->chunkById(100, function ($categories) use ($cutoff, &$deleted): void {
+            foreach ($categories as $category) {
+                DB::transaction(function () use ($category, $cutoff, &$deleted): void {
+                    $locked = Category::whereKey($category->id)->lockForUpdate()->first();
+                    if (! $locked || $locked->is_active || $locked->updated_at === null || $locked->updated_at->greaterThan($cutoff)
+                        || Post::withTrashed()->where('category_id', $locked->id)->exists()) {
+                        return;
+                    }
+
+                    $locked->delete();
+                    app(ModerationLog::class)->record(
+                        null,
+                        'categories',
+                        $locked->id,
+                        'remove',
+                        'Eliminación automática tras '.Category::INACTIVE_RETENTION_DAYS.' días inactiva.',
+                    );
+                    $deleted++;
+                }, 3);
+            }
+        });
+
+    $this->info("Se eliminaron {$deleted} categorías inactivas.");
+})->purpose('Delete inactive categories without posts after their retention period');
+
+Schedule::command('forum:prune-categories')->hourly()->withoutOverlapping();

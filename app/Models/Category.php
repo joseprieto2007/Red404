@@ -19,6 +19,8 @@ class Category extends Model
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
+    public const INACTIVE_RETENTION_DAYS = 7;
+
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];

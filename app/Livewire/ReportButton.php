@@ -21,14 +21,22 @@ class ReportButton extends Component
 
     public bool $open = false;
 
+    public bool $reported = false;
+
     public string $reason = '';
 
     public string $detail = '';
 
-    public function mount(string $kind, int $target): void
+    public function mount(string $kind, int $target, ?bool $reported = null): void
     {
         $this->kind = $kind;
         $this->target = $target;
+        $this->reported = $reported ?? (Auth::check() && DB::table('reports')
+            ->where('reporter_id', Auth::id())
+            ->where('target_type', $kind)
+            ->where('target_id', $target)
+            ->where('status', 'pending')
+            ->exists());
     }
 
     public function submit(ModerateContent $content): void
@@ -56,22 +64,15 @@ class ReportButton extends Component
             'updated_at' => now(),
         ]);
 
+        $this->reported = true;
         $this->reset(['open', 'reason', 'detail']);
     }
 
     public function render(): View
     {
-        $user = Auth::user();
-        $reported = $user !== null && DB::table('reports')
-            ->where('reporter_id', $user->id)
-            ->where('target_type', $this->kind)
-            ->where('target_id', $this->target)
-            ->where('status', 'pending')
-            ->exists();
-
         return view('livewire.report-button', [
-            'reported' => $reported,
-            'canReport' => $user?->mayParticipate('report') ?? false,
+            'reported' => $this->reported,
+            'canReport' => Auth::user()?->mayParticipate('report') ?? false,
             'reasons' => ReportController::REASONS,
         ]);
     }

@@ -2,6 +2,7 @@
 
 use App\Models\Answer;
 use App\Models\Category;
+use App\Models\Comment;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
@@ -132,20 +133,19 @@ test('catalog removal requires reassignment and moderators can correct classific
     $this->assertDatabaseHas('post_tag', ['post_id' => $post->id, 'tag_id' => $tag->id]);
 });
 
-test('moderators can close and reopen a published question without losing its solution', function () {
-    $answer = Answer::factory()->create();
-    $post = $answer->post;
+test('moderators can close and reopen a published question without losing its marked answers', function () {
+    $post = Post::factory()->create();
+    $comment = Comment::factory()->for($post)->create(['is_answer' => true]);
     $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
     $url = route('admin.target.change', ['post', $post->id]);
-    $this->actingAs($post->author)->put(route('posts.solution', $post), ['answer_id' => $answer->id])->assertRedirect();
     $this->actingAs($moderator)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
 
     $this->patch($url, ['action' => 'close', 'reason' => 'Se cerró el hilo.'])->assertRedirect();
-    $this->get(route('posts.show', $post))->assertOk()->assertSee('Cerrada')->assertSee('Solución aceptada');
+    $this->get(route('posts.show', $post))->assertOk()->assertSee('Cerrada')->assertSee('Respuesta');
     $this->patch($url, ['action' => 'reopen', 'reason' => 'Se reabrió el hilo.'])->assertRedirect();
 
     $this->assertDatabaseHas('posts', ['id' => $post->id, 'closed_at' => null]);
-    $this->assertDatabaseHas('accepted_solutions', ['post_id' => $post->id, 'answer_id' => $answer->id]);
+    $this->assertDatabaseHas('comments', ['id' => $comment->id, 'is_answer' => true]);
 });
 
 test('administrators can revoke and restore an individual participation permission without changing the role', function () {

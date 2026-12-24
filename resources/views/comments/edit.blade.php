@@ -6,7 +6,7 @@
             @csrf @method('PATCH')
             <div>
                 <label for="comment-body">Tu comentario</label>
-                <textarea name="body" id="comment-body" maxlength="1000" rows="4" required>{{ old('body', $comment->body) }}</textarea>
+                <textarea name="body" id="comment-body" maxlength="1000" rows="4" required data-autosize>{{ old('body', $comment->body) }}</textarea>
             </div>
             <button class="primary" type="submit">Guardar comentario</button>
         </form>

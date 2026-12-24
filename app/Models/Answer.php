@@ -52,6 +52,12 @@ class Answer extends Model
         return $this->hasMany(Comment::class);
     }
 
+    /** @return HasMany<Comment, $this> */
+    public function visibleComments(): HasMany
+    {
+        return $this->comments()->visible();
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function likes(): BelongsToMany
     {

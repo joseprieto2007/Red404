@@ -39,6 +39,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const CARD_COLUMNS = ['id', 'name', 'username', 'role', 'avatar_path'];
+
     public const ROLE_USER = 'user';
 
     public const ROLE_MODERATOR = 'moderator';
@@ -55,7 +57,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'publish' => 'Crear y gestionar publicaciones propias',
         'answer' => 'Crear y gestionar respuestas propias',
         'comment' => 'Crear y gestionar comentarios propios',
-        'solution' => 'Elegir soluciones en preguntas propias',
+        'solution' => 'Marcar respuestas en publicaciones propias',
         'like' => 'Dar o quitar Me gusta',
         'bookmark' => 'Guardar o quitar publicaciones',
         'report' => 'Enviar reportes',

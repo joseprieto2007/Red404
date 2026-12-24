@@ -18,23 +18,41 @@ class CommentController extends Controller
     public function store(SaveCommentRequest $request, Post $post, ?int $answer = null): RedirectResponse
     {
         $actor = $request->user();
+        $answerId = $answer === null ? null : $answer;
+        $parentId = $request->filled('parent_id') ? $request->integer('parent_id') : null;
 
-        $comment = $this->threads->change($post, function (Post $locked) use ($request, $answer, $actor): Comment {
+        $comment = $this->threads->change($post, function (Post $locked) use ($request, $answerId, $parentId, $actor): Comment {
             Gate::authorize('reply', $locked);
-            $target = $answer === null ? null : $this->threads->answer($locked, $answer);
+            $target = $answerId === null ? null : $this->threads->answer($locked, $answerId);
+            $replyTarget = $parentId === null ? null : $this->threads->comment($locked, $parentId);
+            if ($replyTarget !== null) {
+                $replyAnswerId = $replyTarget->answer_id === null ? null : (int) $replyTarget->answer_id;
+                abort_unless($replyAnswerId === $answerId, 404);
+            }
+            $parent = $replyTarget === null ? null : ($replyTarget->parent_id === null
+                ? $replyTarget
+                : $this->threads->comment($locked, $replyTarget->parent_id));
             $comment = $locked->threadComments()->make($request->safe()->only(['body']));
             $comment->answer()->associate($target);
+            $comment->parent()->associate($parent);
+            if ($replyTarget !== null) {
+                $comment->replyTo()->associate($replyTarget);
+            }
             $comment->author()->associate($actor);
             $comment->save();
 
-            $this->notifications->send(
-                $target ? $target->author : $locked->author,
-                $actor,
-                $target ? 'answer-comment' : 'comment',
-                $locked,
-                $target,
-                $comment,
-            );
+            if ($replyTarget !== null) {
+                $this->notifications->send($replyTarget->author, $actor, 'comment-reply', $locked, $target, $comment);
+            } else {
+                $this->notifications->send(
+                    $target ? $target->author : $locked->author,
+                    $actor,
+                    $target ? 'answer-comment' : 'comment',
+                    $locked,
+                    $target,
+                    $comment,
+                );
+            }
 
             return $comment;
         });

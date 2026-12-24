@@ -207,6 +207,9 @@ test('reporting through Livewire marks the content as reported and stays pending
     ]);
 
     Livewire::test(ReportButton::class, ['kind' => 'post', 'target' => $post->id])
+        ->assertSee('Reportado');
+
+    Livewire::test(ReportButton::class, ['kind' => 'post', 'target' => $post->id])
         ->set('reason', 'spam')
         ->call('submit')
         ->assertHasNoErrors()
@@ -242,29 +245,35 @@ test('answer comments open inline through Livewire without navigating away', fun
         ->assertSee('id="comentarios-'.$other->id.'"', escape: false);
 });
 
-test('comments are nested under the focused answer without a separate section heading', function () {
+test('question posts use the unified comments section', function () {
     $question = Post::factory()->create();
-    $answer = Answer::factory()->for($question)->create();
-    Comment::factory()->for($question)->for($answer->author, 'author')->create(['answer_id' => $answer->id, 'body' => 'Comentario anidado']);
+    $comment = Comment::factory()->for($question)->create([
+        'is_answer' => true,
+        'body' => 'Comentario marcado como respuesta.',
+    ]);
 
-    $this->get(route('answers.show', [$question, $answer]))->assertOk()
-        ->assertDontSee('Comentarios sobre la respuesta')
-        ->assertSee('class="reading answer-comments"', escape: false)
+    $this->get(route('posts.show', $question))->assertOk()
         ->assertSee('id="comentarios"', escape: false)
-        ->assertSeeInOrder(['answer-'.$answer->id, 'Comentario anidado'], escape: false);
+        ->assertDontSee('id="respuestas"', escape: false)
+        ->assertSee('Comentario marcado como respuesta.')
+        ->assertSee('Respuesta')
+        ->assertSeeInOrder(['id="comment-'.$comment->id.'"', 'Respuesta'], escape: false);
 });
 
-test('home list keeps the green box only for resolved posts and offers an inline like button', function () {
-    $answered = Post::factory()->create();
-    Answer::factory()->for($answered)->create();
-    $resolved = Post::factory()->create();
-    $answer = Answer::factory()->for($resolved)->create();
-    DB::table('accepted_solutions')->insert(['post_id' => $resolved->id, 'answer_id' => $answer->id]);
+test('home list marks the answers box green only for posts with marked answers and offers no inline like control', function () {
+    $marked = Post::factory()->create();
+    Comment::factory()->for($marked)->create(['is_answer' => true]);
+    $unmarked = Post::factory()->create();
+    Comment::factory()->for($unmarked)->create();
     $viewer = User::factory()->create();
 
     $this->actingAs($viewer)->get(route('home'))
         ->assertOk()
         ->assertSee('is-resolved', escape: false)
         ->assertDontSee('is-answered', escape: false)
-        ->assertSee('wire:click="toggle"', escape: false);
+        ->assertDontSee('post-list-like', escape: false)
+        ->assertDontSee('wire:click="toggle"', escape: false);
+
+    $this->get(route('posts.show', $marked))->assertOk()
+        ->assertSee('wire:click="toggleLike"', escape: false);
 });

@@ -16,6 +16,8 @@ class ForumNotifications
         'answer' => 'Tu pregunta recibió una respuesta.',
         'comment' => 'Tu publicación recibió un comentario.',
         'answer-comment' => 'Tu respuesta recibió un comentario.',
+        'comment-reply' => 'Alguien respondió a tu comentario.',
+        'comment-answer' => 'Tu comentario fue marcado como respuesta.',
         'accepted' => 'Tu respuesta fue marcada como solución.',
         'removal' => 'Un miembro del equipo retiró contenido que publicaste.',
         'suspension' => 'Tu participación ha sido suspendida temporalmente.',

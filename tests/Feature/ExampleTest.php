@@ -43,11 +43,14 @@ test('an own profile links to account settings with an edit button', function ()
     $this->actingAs($user)->get(route('users.show', $user->username))
         ->assertOk()
         ->assertSeeText('Editar perfil')
+        ->assertSeeText('Cerrar sesión')
+        ->assertSee('action="'.route('logout').'"', escape: false)
         ->assertSee('href="'.route('account.edit').'"', escape: false);
 
     $this->actingAs($user)->get(route('users.show', $other->username))
         ->assertOk()
-        ->assertDontSeeText('Editar perfil');
+        ->assertDontSeeText('Editar perfil')
+        ->assertDontSeeText('Cerrar sesión');
 });
 
 test('status messages render as a floating auto-dismissing toast', function () {
@@ -60,9 +63,11 @@ test('status messages render as a floating auto-dismissing toast', function () {
 });
 
 test('unknown routes show the branded page with a link home', function () {
-    $this->get('/pagina-inexistente-red404')
-        ->assertNotFound()
-        ->assertSeeText('Página no encontrada')
-        ->assertSeeText('Volver al inicio')
-        ->assertSee('href="'.route('home').'"', escape: false);
+    foreach (['/pagina-inexistente-red404', '/foro/test', '/test', '/up'] as $path) {
+        $this->get($path)
+            ->assertNotFound()
+            ->assertSeeText('Página no encontrada')
+            ->assertSeeText('Volver al inicio')
+            ->assertSee('href="'.route('home').'"', escape: false);
+    }
 });

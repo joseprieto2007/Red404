@@ -55,13 +55,25 @@ class PostActions extends Component
 
     public function render(): View
     {
-        $post = Post::visible()->with(['author', 'category'])->withCount('likes')->findOrFail($this->postId);
         $user = Auth::user();
+        $post = Post::visible()->withCount('likes')
+            ->when($user !== null, fn ($query) => $query->withExists([
+                'likes as liked' => fn ($likes) => $likes->whereKey($user->id),
+                'bookmarks as saved' => fn ($bookmarks) => $bookmarks->whereKey($user->id),
+            ]))
+            ->findOrFail($this->postId);
+        $reported = $user !== null && DB::table('reports')
+            ->where('reporter_id', $user->id)
+            ->where('target_type', 'post')
+            ->where('target_id', $post->id)
+            ->where('status', 'pending')
+            ->exists();
 
         return view('livewire.post-actions', [
             'post' => $post,
-            'liked' => $user !== null && $post->likes()->whereKey($user->id)->exists(),
-            'saved' => $user !== null && $post->bookmarks()->whereKey($user->id)->exists(),
+            'liked' => (bool) ($post->liked ?? false),
+            'saved' => (bool) ($post->saved ?? false),
+            'reported' => $reported,
             'canLike' => $user?->mayParticipate('like') ?? false,
             'canBookmark' => $user?->mayParticipate('bookmark') ?? false,
         ]);

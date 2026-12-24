@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Actions\ClassifyPost;
 use App\Actions\Thread;
 use App\Http\Requests\SavePostRequest;
-use App\Models\Answer;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
+use App\Models\User;
 use App\Support\RichDocument;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -40,21 +40,25 @@ class PostController extends Controller
         return $this->discussion($post, $documents);
     }
 
-    public function answer(Post $post, int $answer, RichDocument $documents, Thread $threads): View
+    public function answer(Post $post, int $answer, Thread $threads): RedirectResponse
     {
         abort_unless($post->isVisible(), 404);
+        $threads->answer($post, $answer);
 
-        return $this->discussion($post, $documents, $threads->answer($post, $answer));
+        return redirect()->to(route('posts.show', $post).'#comentarios');
     }
 
-    private function discussion(Post $post, RichDocument $documents, ?Answer $focus = null): View
+    private function discussion(Post $post, RichDocument $documents): View
     {
-        $post->load(['author', 'category', 'tags', 'acceptedAnswers']);
+        $post->load([
+            'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+            'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
+            'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
+        ])->loadCount(['markedComments as answers_count']);
 
         return view('posts.show', [
             'post' => $post,
             'rendered' => $documents->render($post->document),
-            'focus' => $focus,
         ]);
     }
 
@@ -144,8 +148,8 @@ class PostController extends Controller
 
         return view('posts.form', [
             'post' => $post,
-            'categories' => Category::where('is_active', true)->orWhere('id', $post->category_id)->orderBy('name')->get(),
-            'tags' => Tag::where('is_active', true)->orWhereIn('id', $selected)->orderBy('name')->get(),
+            'categories' => Category::where('is_active', true)->orWhere('id', $post->category_id)->orderBy('name')->get(['id', 'name']),
+            'tags' => Tag::where('is_active', true)->orWhereIn('id', $selected)->orderBy('name')->get(['id', 'name']),
             'selectedTags' => $selected,
         ]);
     }
