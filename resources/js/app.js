@@ -2,39 +2,24 @@ import './rich-text.js';
 
 if (document.querySelector('[data-editor]')) import('./editor.js');
 
-const themeSelect = document.querySelector('[data-theme-control]');
+const themeButton = document.querySelector('[data-theme-control]');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+const page = document.documentElement;
+const applyTheme = () => {
+    const theme = page.dataset.preference;
+    page.dataset.theme =
+        theme === 'dark' || (theme === 'system' && systemTheme.matches) ? 'dark' : 'light';
+};
+systemTheme.addEventListener('change', applyTheme);
+applyTheme();
 
-if (themeSelect) {
-    const page = document.documentElement;
-    themeSelect.value = page.dataset.preference;
-    const applyTheme = () => {
-        const theme = page.dataset.preference;
-        page.dataset.theme =
-            theme === 'dark' || (theme === 'system' && systemTheme.matches) ? 'dark' : 'light';
-    };
-    themeSelect.addEventListener('change', () => {
-        const theme = themeSelect.value;
+if (themeButton) {
+    const themes = ['light', 'dark', 'system'];
+    themeButton.addEventListener('click', () => {
+        const theme = themes[(themes.indexOf(page.dataset.preference) + 1) % themes.length];
         page.dataset.preference = theme;
         try { localStorage.setItem('red404-theme', theme); } catch {}
         applyTheme();
-    });
-    systemTheme.addEventListener('change', applyTheme);
-    applyTheme();
-}
-
-const headerDisclosure = document.querySelector('[data-header-disclosure]');
-if (headerDisclosure) {
-    const closeOnExit = (event) => {
-        if (!headerDisclosure.contains(event.target)) headerDisclosure.open = false;
-    };
-    document.addEventListener('click', closeOnExit);
-    document.addEventListener('focusin', closeOnExit);
-    headerDisclosure.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || !headerDisclosure.open) return;
-        event.preventDefault();
-        headerDisclosure.open = false;
-        headerDisclosure.querySelector('summary').focus();
     });
 }
 
