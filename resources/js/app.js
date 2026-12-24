@@ -61,7 +61,33 @@ const initToasts = () => {
     document.querySelectorAll('[data-toast]').forEach(scheduleToast);
 };
 
-const showToast = (message) => {
+const createToastIcon = (type) => {
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('class', 'ui-icon');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'currentColor');
+    icon.setAttribute('stroke-width', '1.75');
+    icon.setAttribute('stroke-linecap', 'round');
+    icon.setAttribute('stroke-linejoin', 'round');
+    icon.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    if (type === 'error') {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '12');
+        circle.setAttribute('cy', '12');
+        circle.setAttribute('r', '9');
+        path.setAttribute('d', 'M12 7.5V13m0 3.5h.01');
+        icon.append(circle, path);
+    } else {
+        path.setAttribute('d', 'm5 12 5 5L20 7');
+        icon.append(path);
+    }
+
+    return icon;
+};
+
+const showToast = (message, type = 'success') => {
     let region = document.querySelector('.toast-region');
     if (!region) {
         region = document.createElement('div');
@@ -69,10 +95,12 @@ const showToast = (message) => {
         document.body.append(region);
     }
     const toast = document.createElement('p');
-    toast.className = 'notice toast';
-    toast.setAttribute('role', 'status');
+    toast.className = `toast toast-${type}`;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
     toast.dataset.toast = '';
-    toast.textContent = message;
+    const text = document.createElement('span');
+    text.textContent = message;
+    toast.append(createToastIcon(type), text);
     region.append(toast);
     scheduleToast(toast);
 };

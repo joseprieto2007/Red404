@@ -27,6 +27,12 @@
     --like-subtle: #356a99;
     --saved: #9a6700;
     --report: #146637;
+    --toast-success-bg: #e9f7ef;
+    --toast-success-border: #8cc9a3;
+    --toast-success-ink: #146637;
+    --toast-error-bg: #fdf0f0;
+    --toast-error-border: #e2a3a6;
+    --toast-error-ink: #9f1f27;
     color-scheme: light;
 }
 
@@ -45,6 +51,12 @@
     --like-subtle: #8bb8e8;
     --saved: #e3b341;
     --report: #79d990;
+    --toast-success-bg: #12261a;
+    --toast-success-border: #2f6f47;
+    --toast-success-ink: #79d990;
+    --toast-error-bg: #2e1517;
+    --toast-error-border: #79343a;
+    --toast-error-ink: #ff938e;
     color-scheme: dark;
 }
 
@@ -163,16 +175,41 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     padding-inline: 1rem;
     pointer-events: none;
 }
-.notice.toast {
+.toast {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
     max-width: min(100%, 36rem);
     max-height: calc(100vh - 1.7rem);
     margin: 0;
+    padding: .45rem .9rem;
     overflow: auto;
-    box-shadow: 0 12px 32px rgb(31 35 40 / .22);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.4;
     pointer-events: auto;
     animation: toast-in .25s ease-out both;
 }
-.notice.toast.is-leaving { animation: toast-out .25s ease-in both; }
+.toast > .ui-icon { width: 1rem; height: 1rem; flex: none; }
+.toast-success {
+    border-color: var(--toast-success-border);
+    background: var(--toast-success-bg);
+    color: var(--toast-success-ink);
+}
+.toast-error {
+    align-items: flex-start;
+    padding-block: .55rem;
+    border-color: var(--toast-error-border);
+    border-radius: 1.25rem;
+    background: var(--toast-error-bg);
+    color: var(--toast-error-ink);
+}
+.toast-error > .ui-icon { margin-top: .15rem; }
+.toast-error strong { font-weight: 600; }
+.toast-error ul { margin: .2rem 0 0; padding-inline-start: 1.25rem; list-style: disc; }
+.toast.is-leaving { animation: toast-out .25s ease-in both; }
 @keyframes toast-in {
     from { opacity: 0; transform: translateY(-1rem); }
     to { opacity: 1; transform: translateY(0); }
@@ -181,7 +218,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     to { opacity: 0; transform: translateY(-.75rem); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .notice.toast, .notice.toast.is-leaving { animation: none; }
+    .toast, .toast.is-leaving { animation: none; }
 }
 .field-error { margin: .2rem 0 0; color: var(--danger); font-size: .82rem; }
 .auth-panel { margin-block: 1rem 2rem; }
