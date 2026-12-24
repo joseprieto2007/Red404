@@ -13,7 +13,12 @@
             <p class="profile-joined muted icon-label"><x-ui-icon name="calendar" /> En Red404 desde {{ $user->created_at?->format('d/m/Y') }}</p>
         </aside>
         <section>
-            <h1>Actividad <span class="sr-only">de {{ $user->name }}</span></h1>
+            <div class="profile-heading">
+                <h1>Actividad <span class="sr-only">de {{ $user->name }}</span></h1>
+                @if($isOwnProfile)
+                    <a class="button primary icon-label" href="{{ route('account.edit') }}"><x-ui-icon name="edit" /> Editar perfil</a>
+                @endif
+            </div>
             <nav class="profile-tabs" aria-label="Actividad del perfil">
                 @foreach(['posts' => 'Publicaciones', 'answers' => 'Respuestas', 'solutions' => 'Soluciones'] as $key => $label)
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>

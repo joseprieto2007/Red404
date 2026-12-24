@@ -2,27 +2,52 @@
 
 use App\Models\User;
 
-test('returns a successful response', function () {
-    $response = $this->get('/');
-
-    $response->assertOk()
+test('home renders a transparent header with guest links', function () {
+    $this->get('/')
+        ->assertOk()
         ->assertSeeText('Bienvenido a Red404')
-        ->assertDontSee('class="site-header"', escape: false);
+        ->assertSee('site-header-home', escape: false)
+        ->assertSeeText('Entrar')
+        ->assertSeeText('Registrarme')
+        ->assertDontSee('data-theme-control', escape: false)
+        ->assertDontSee('header-notifications', escape: false);
 });
 
-test('greets the signed-in user by name on the home screen', function () {
+test('home greets the signed-in user and shows only their avatar in the header', function () {
     $user = User::factory()->create(['name' => 'Alejandra Rivera']);
 
     $this->actingAs($user)->get(route('home'))
         ->assertOk()
         ->assertSeeText('¡Bienvenido de regreso, Alejandra Rivera!')
-        ->assertDontSee('class="site-header"', escape: false);
+        ->assertSee('site-header-home', escape: false)
+        ->assertSee('href="'.route('users.show', $user->username).'"', escape: false)
+        ->assertDontSeeText('Entrar')
+        ->assertDontSeeText('Registrarme')
+        ->assertDontSee('data-theme-control', escape: false)
+        ->assertDontSee('header-notifications', escape: false);
 });
 
 test('other screens keep the site header', function () {
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('class="site-header"', escape: false);
+        ->assertSee('site-header', escape: false)
+        ->assertDontSee('site-header-home', escape: false)
+        ->assertSeeText('Entrar')
+        ->assertSeeText('Registrarme');
+});
+
+test('an own profile links to account settings with an edit button', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+
+    $this->actingAs($user)->get(route('users.show', $user->username))
+        ->assertOk()
+        ->assertSeeText('Editar perfil')
+        ->assertSee('href="'.route('account.edit').'"', escape: false);
+
+    $this->actingAs($user)->get(route('users.show', $other->username))
+        ->assertOk()
+        ->assertDontSeeText('Editar perfil');
 });
 
 test('unknown routes show the branded page with a link home', function () {

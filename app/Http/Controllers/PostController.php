@@ -42,7 +42,7 @@ class PostController extends Controller
         $filter = $filters['filter'] ?? 'recent';
 
         $query = Post::visible()->select([
-            'id', 'author_id', 'category_id', 'type', 'title', 'closed_at', 'created_at',
+            'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'closed_at', 'created_at',
         ])->with(['author', 'category', 'tags'])
             ->withExists(['acceptedAnswers'])
             ->withCount(['likes', 'answers' => fn (Builder $answers) => $answers->whereNull('answers.hidden_at'),
