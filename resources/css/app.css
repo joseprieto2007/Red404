@@ -309,6 +309,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     padding-bottom: .75rem;
     border-bottom: 1px solid var(--divider);
 }
+.profile-role.role-administrator { color: var(--danger); }
 .profile-links { display: grid; gap: .35rem; margin-block: .8rem; }
 .profile-bio { margin-block: .5rem; color: var(--muted); font-size: .875rem; }
 .profile-bio-toggle { margin-top: .15rem; padding: 0; border: 0; background: transparent; color: var(--link); font-size: .8rem; }
@@ -339,9 +340,11 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     .profile-sidebar { padding: 0 1.25rem 0 0; border-bottom: 0; border-inline-end: 1px solid var(--divider); }
 }
 .author { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; }
-.author > a { color: var(--ink); overflow-wrap: anywhere; }
+.author > a { color: var(--ink); overflow-wrap: anywhere; text-decoration: none; }
 .author.role-administrator > a { color: var(--danger); }
 .author.role-moderator > a { color: var(--success); }
+.post-meta .author > a,
+.post-row-meta .author > a { text-decoration: underline; }
 .author-large { flex-direction: column; align-items: flex-start; font-weight: 600; font-size: 1.25rem; }
 .avatar { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--subtle); border: 1px solid var(--divider); font-size: .68rem; object-fit: cover; }
 .author-large .avatar { width: 6rem; height: 6rem; font-size: 2rem; }
@@ -410,8 +413,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .5rem; margin: 0 0 0 auto; color: var(--muted); font-size: .78rem; }
 .post-row-meta .author { gap: .3rem; }
 .post-row-meta .avatar { width: 1.35rem; height: 1.35rem; font-size: .58rem; }
-.post-row-meta .author > a { color: var(--muted); }
-.post-row-meta .author > a:hover { color: var(--link); }
+.post-row-meta .author:not(.role-administrator) > a { color: var(--muted); }
+.post-row-meta .author:not(.role-administrator) > a:hover { color: var(--link); }
 @media (max-width: 35.99rem) {
     .publication-list > .post-row { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .post-stats { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .3rem; }

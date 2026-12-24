@@ -98,6 +98,21 @@ test('other screens keep the site header', function () {
         ->assertSeeText('Registrarme');
 });
 
+test('profiles highlight administrator roles and keep regular roles neutral', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $member = User::factory()->create();
+
+    $this->get(route('users.show', $administrator->username))
+        ->assertOk()
+        ->assertSee('class="profile-role role-administrator"', false)
+        ->assertSeeText('Administrador');
+
+    $this->get(route('users.show', $member->username))
+        ->assertOk()
+        ->assertSee('class="profile-role"', false)
+        ->assertSeeText('Usuario');
+});
+
 test('an own profile links to account settings with an edit button', function () {
     $user = User::factory()->create();
     $other = User::factory()->create();
