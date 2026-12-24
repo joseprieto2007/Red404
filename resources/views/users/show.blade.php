@@ -20,8 +20,8 @@
             @endif
             @if($user->github_url || $user->website_url)
                 <ul class="profile-links">
-                    @if($user->github_url)<li><a class="icon-label" href="{{ $user->github_url }}" rel="nofollow ugc"><x-ui-icon name="code" /> GitHub</a></li>@endif
-                    @if($user->website_url)<li><a class="icon-label" href="{{ $user->website_url }}" rel="nofollow ugc"><x-ui-icon name="link" /> Sitio web</a></li>@endif
+                    @if($user->github_url)<li><a class="profile-link icon-label" href="{{ $user->github_url }}" rel="nofollow ugc"><x-ui-icon name="github" /> GitHub</a></li>@endif
+                    @if($user->website_url)<li><a class="profile-link icon-label" href="{{ $user->website_url }}" rel="nofollow ugc"><x-ui-icon name="link" /> Sitio web</a></li>@endif
                 </ul>
             @endif
             <p class="profile-joined muted icon-label"><x-ui-icon name="calendar" /> En Red404 desde {{ $user->created_at?->format('d/m/Y') }}</p>

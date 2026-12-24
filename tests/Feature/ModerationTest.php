@@ -67,6 +67,23 @@ test('moderation requires a staff role and a recent password confirmation', func
     $this->get(route('admin.reports'))->assertOk();
 });
 
+test('moderation navigation uses the shared tab style and marks the current section', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.reports'))
+        ->assertOk()
+        ->assertSee('class="admin-nav profile-tabs"', false)
+        ->assertSee('aria-current="page"', false);
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.catalog.index', 'categories'))
+        ->assertOk()
+        ->assertSee('Categorías</a>', false)
+        ->assertSee('aria-current="page"', false);
+});
+
 test('a moderator can temporarily suspend a regular user but cannot grant roles or sanction peers', function () {
     $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
     $peer = User::factory()->create(['role' => User::ROLE_MODERATOR]);

@@ -310,7 +310,10 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     border-bottom: 1px solid var(--divider);
 }
 .profile-role.role-administrator { color: var(--danger); }
-.profile-links { display: grid; gap: .35rem; margin-block: .8rem; }
+.profile-sidebar .author.role-administrator > a { color: var(--ink); }
+.profile-links { display: grid; gap: .2rem; margin-block: .55rem; font-size: .875rem; line-height: 1.35; }
+.profile-link { gap: .3rem; }
+.profile-link .ui-icon { width: .9rem; height: .9rem; }
 .profile-bio { margin-block: .5rem; color: var(--muted); font-size: .875rem; }
 .profile-bio-toggle { margin-top: .15rem; padding: 0; border: 0; background: transparent; color: var(--link); font-size: .8rem; }
 .profile-bio-toggle:hover { border-color: transparent; background: transparent; text-decoration: underline; }
@@ -437,11 +440,13 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-heading .post-meta { margin: 0; }
 .post-body { padding-block: 1.15rem .4rem; }
 .post-body > :first-child { margin-top: 0; }
-.post-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; padding-block: .85rem; border-top: 1px solid var(--divider); }
-.post-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.post-footer { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; min-width: 0; padding-block: .85rem; border-top: 1px solid var(--divider); }
+.post-tags { display: flex; flex: 1 1 auto; flex-wrap: nowrap; gap: .35rem; min-width: 0; overflow: hidden; white-space: nowrap; }
+.post-tags li { flex: none; min-width: 0; max-width: 100%; }
+.post-tags li a { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .post-tags .tag { padding: .12rem .45rem; border-color: transparent; background: var(--subtle); color: var(--ink); font-size: .8rem; text-decoration: none; }
 .post-tags .tag:hover { color: var(--link); }
-.post-footer .discussion-actions { margin-inline-start: auto; }
+.post-footer .discussion-actions { flex: none; margin-inline-start: auto; }
 .responses-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; margin-bottom: .5rem; }
 .responses-heading h2 { margin: 0; }
 .composer-header { border-bottom: 1px solid var(--divider); padding-bottom: .85rem; }
@@ -520,6 +525,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .comment-list .discussion-actions { gap: .2rem .65rem; }
 .comment-list .discussion-action, .comment-list .discussion-count { font-size: .82rem; }
 .discussion-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; }
+.post-footer .discussion-actions { align-content: flex-start; }
 .discussion-action, .discussion-count {
     display: inline-flex;
     align-items: center;
@@ -608,14 +614,15 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 }
 .comment-composer, .report-menu > form { max-width: 35rem; }
 textarea[data-autosize] { resize: none; overflow-y: hidden; }
-.report-menu.is-open { flex: 1 0 100%; min-width: 0; }
+.report-menu.is-open { display: contents; }
+.report-menu.is-open > button { order: 0; }
+.report-menu.is-open > form { flex: 1 0 100%; order: 99; width: 100%; max-width: none; min-width: 0; }
 .report-menu select { width: 100%; }
 .report-menu > form { padding: .75rem; border: 1px solid var(--divider); border-radius: 6px; }
 .report-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .report-form-actions > button { justify-self: auto; }
 summary { color: var(--link); cursor: pointer; }
-.admin-nav { border-bottom: 1px solid var(--divider); padding-bottom: .6rem; margin-bottom: 1rem; font-size: .875rem; }
-.admin-nav [aria-current="page"] { font-weight: 600; }
+.admin-nav { margin-bottom: 1rem; font-size: .875rem; }
 .table-region { position: relative; overflow-x: auto; margin-block: 1rem; border: 1px solid var(--divider); border-radius: 7px; background: var(--surface); }
 .table-region table { width: 100%; text-align: start; font-size: .875rem; }
 .table-region thead { background: var(--subtle); }

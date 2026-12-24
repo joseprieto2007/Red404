@@ -218,6 +218,21 @@ test('a public profile links to its fixed username without exposing the email', 
         ->assertDontSee('Grace <Hopper>', escape: false);
 });
 
+test('a public profile renders compact external links with the GitHub mark', function () {
+    $user = User::factory()->create([
+        'github_url' => 'https://github.com/grace',
+        'website_url' => 'https://example.test/grace',
+    ]);
+
+    $this->get(route('users.show', $user->username))
+        ->assertOk()
+        ->assertSee('class="profile-link icon-label" href="https://github.com/grace"', false)
+        ->assertSee('class="profile-link icon-label" href="https://example.test/grace"', false)
+        ->assertSee('<g transform="scale(1.5)" fill="currentColor" stroke="none">', false)
+        ->assertSeeText('GitHub')
+        ->assertSeeText('Sitio web');
+});
+
 test('the final active administrator cannot delete their account', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
 
