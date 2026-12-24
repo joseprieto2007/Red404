@@ -15,7 +15,7 @@
                 <tr><th scope="col">Contenido</th><th scope="col">Motivo y detalle</th><th scope="col">Reportó</th><th scope="col">Fecha (UTC)</th><th scope="col">Revisión</th></tr>
             </thead>
             <tbody>
-                @forelse($reports as $report)
+                @foreach($reports as $report)
                     <tr>
                         <td><a href="{{ route('admin.target', [$report->target_type, $report->target_id]) }}">{{ $kinds[$report->target_type] }} #{{ $report->target_id }}</a></td>
                         <td>{{ $reasons[$report->reason] }} @if($report->detail)<p>{{ $report->detail }}</p>@endif</td>
@@ -45,11 +45,12 @@
                             @endif
                         </td>
                     </tr>
-                @empty
-                    <tr><td colspan="5" class="muted">No hay reportes para esta búsqueda.</td></tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
+        @if($reports->isEmpty())
+            <x-table-empty>No hay reportes para esta búsqueda.</x-table-empty>
+        @endif
     </div>
     {{ $reports->links() }}
 </x-admin-layout>

@@ -16,7 +16,7 @@
                 <tr><th scope="col">Publicación</th><th scope="col">Autoría</th><th scope="col">Categoría</th><th scope="col">Visibilidad</th><th scope="col">Participación</th><th scope="col">Acción</th></tr>
             </thead>
             <tbody>
-                @forelse($posts as $post)
+                @foreach($posts as $post)
                     <tr>
                         <td>{{ $post->title }} <small>· {{ \App\Models\Post::TYPE_LABELS[$post->type] }}</small></td>
                         <td><x-author :user="$post->author" /></td>
@@ -25,11 +25,12 @@
                         <td>{{ $post->closed_at ? 'Cerrada' : 'Abierta' }}</td>
                         <td><a href="{{ route('admin.target', ['post', $post->id]) }}">Gestionar</a></td>
                     </tr>
-                @empty
-                    <tr><td colspan="6" class="muted">No hay publicaciones para esta búsqueda.</td></tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
+        @if($posts->isEmpty())
+            <x-table-empty>No hay publicaciones para esta búsqueda.</x-table-empty>
+        @endif
     </div>
     {{ $posts->links() }}
 </x-admin-layout>

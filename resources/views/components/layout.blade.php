@@ -57,7 +57,7 @@
             @endauth
         </nav>
     </header>
-    <main id="contenido" class="shell py-6">
+    <main id="contenido" class="shell pt-6 pb-3">
         @if(session('status'))
             <p class="notice mb-4" role="status">{{ session('status') }}</p>
         @endif
