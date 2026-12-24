@@ -28,7 +28,7 @@ test('publishes a question with ordered rich text and privately stored media', f
         'title' => 'Una pregunta sobre código PHP',
         'type' => Post::QUESTION,
         'category_id' => $category->id,
-        'tags' => [$tag->id],
+        'tag_names' => [$tag->name],
         'document' => json_encode($document),
     ])->assertRedirectToRoute('posts.show', $post = Post::sole());
 
@@ -48,7 +48,7 @@ test('rejects a formatting-only post and leaves no publication behind', function
         'title' => 'Pregunta sin texto sustancial',
         'type' => Post::QUESTION,
         'category_id' => $category->id,
-        'tags' => [$tag->id],
+        'tag_names' => [$tag->name],
         'document' => '{"type":"doc","content":[{"type":"paragraph"}]}',
     ])->assertUnprocessable()->assertJsonValidationErrors('document');
 
@@ -64,8 +64,7 @@ test('an author can add a category and tags while reusing an existing tag', func
         'title' => $draft->title,
         'type' => Post::QUESTION,
         'category_name' => 'Sistemas embebidos',
-        'tags' => [$tag->id],
-        'tag_names' => 'c++,  Microcontroladores, C#',
+        'tag_names' => ['c++', '  Microcontroladores  ', 'C#'],
         'document' => json_encode($draft->document),
     ])->assertRedirectToRoute('posts.show', $post = Post::sole());
 
@@ -78,21 +77,23 @@ test('an author can add a category and tags while reusing an existing tag', func
 test('authors reuse a closely matching category when editing a post', function (string $categoryName) {
     $category = Category::factory()->create(['name' => 'Programación web', 'slug' => 'programacion-web']);
     $post = Post::factory()->for($category)->create();
-    $tag = Tag::factory()->create();
+    $tag = Tag::factory()->create(['name' => 'Laravel', 'key' => 'laravel']);
+    $post->tags()->attach($tag);
 
     $this->actingAs($post->author)->patch(route('posts.update', $post), [
         'title' => $post->title,
         'category_name' => $categoryName,
-        'tags' => [$tag->id],
+        'tag_names' => ['Laravel'],
         'document' => json_encode($post->document),
     ])->assertRedirectToRoute('posts.show', $post)
         ->assertSessionHas('status', 'Se guardó la publicación. Categoría seleccionada: Programación web.');
 
-    expect($post->fresh()->category_id)->toBe($category->id);
+    expect($post->fresh()->category_id)->toBe($category->id)
+        ->and($post->fresh()->tags->pluck('name')->all())->toBe(['Laravel']);
     $this->assertDatabaseCount('categories', 1);
 })->with(['PROGRAMACION WEB', 'Programacion we']);
 
-test('adding more than five distinct tags does not leave new catalog entries behind', function () {
+test('adding more than five tags does not leave new tag entries behind', function () {
     $author = User::factory()->create();
     $tag = Tag::factory()->create(['name' => 'PHP', 'key' => 'php']);
     $draft = Post::factory()->make(['category_id' => null, 'author_id' => $author->id]);
@@ -101,16 +102,42 @@ test('adding more than five distinct tags does not leave new catalog entries beh
         'title' => $draft->title,
         'type' => Post::QUESTION,
         'category_name' => 'Computación gráfica',
-        'tags' => [$tag->id],
-        'tag_names' => 'Vectores, GLSL, Ray tracing, Vulkan, OpenGL',
+        'tag_names' => ['Vectores', 'GLSL', 'Ray tracing', 'Vulkan', 'OpenGL', 'DirectX'],
         'document' => json_encode($draft->document),
     ])->assertUnprocessable()->assertJsonValidationErrors([
-        'tags' => 'Selecciona o añade entre una y cinco etiquetas distintas.',
+        'tag_names' => 'Puedes añadir hasta cinco etiquetas por publicación.',
     ]);
 
     $this->assertDatabaseCount('categories', 0);
     $this->assertDatabaseCount('posts', 0);
     $this->assertDatabaseCount('tags', 1);
+});
+
+test('the post editor uses an Enter-to-add tag field without a catalog', function () {
+    $author = User::factory()->create();
+    Tag::factory()->create(['name' => 'Laravel']);
+
+    $this->actingAs($author)->get(route('posts.create'))
+        ->assertOk()
+        ->assertSee('data-tag-input', escape: false)
+        ->assertSee('data-tag-entry', escape: false)
+        ->assertSee('Hasta cinco etiquetas. Pulsa Enter para añadir cada una.')
+        ->assertDontSee('Elegir del catálogo')
+        ->assertDontSee('composer-tag-catalog', escape: false)
+        ->assertDontSee('separadas por comas');
+});
+
+test('editing a post loads its tags as removable tag entries', function () {
+    $post = Post::factory()->create();
+    $tag = Tag::factory()->create(['name' => 'Laravel', 'key' => 'laravel']);
+    $post->tags()->attach($tag);
+
+    $this->actingAs($post->author)->get(route('posts.edit', $post))
+        ->assertOk()
+        ->assertSee('data-tag-name="Laravel"', escape: false)
+        ->assertSee('name="tag_names[]" value="Laravel"', escape: false)
+        ->assertSee('Quitar Laravel')
+        ->assertDontSee('Elegir del catálogo');
 });
 
 test('search uses body text without revealing hidden publications', function () {

@@ -7,7 +7,6 @@ use App\Actions\Thread;
 use App\Http\Requests\SavePostRequest;
 use App\Models\Category;
 use App\Models\Post;
-use App\Models\Tag;
 use App\Models\User;
 use App\Support\RichDocument;
 use Illuminate\Http\RedirectResponse;
@@ -110,7 +109,7 @@ class PostController extends Controller
             $category = isset($input['category_name'])
                 ? $this->classification->categoryForPublication($input['category_name'])->id
                 : (int) $input['category_id'];
-            $tags = $this->classification->tagsForPublication($input['tags'] ?? [], $input['tag_names'] ?? '');
+            $tags = $this->classification->tagsForPublication($input['tag_names'] ?? []);
             $this->classification->check($record, $category, $tags);
             $previousTags = $record->exists ? $record->tags()->pluck('tags.id')->all() : [];
 
@@ -143,14 +142,11 @@ class PostController extends Controller
 
     private function form(Post $post): View
     {
-        $post->loadMissing('category');
-        $selected = $post->exists ? $post->tags()->pluck('tags.id')->all() : [];
+        $post->loadMissing(['category', 'tags']);
 
         return view('posts.form', [
             'post' => $post,
             'categories' => Category::where('is_active', true)->orWhere('id', $post->category_id)->orderBy('name')->get(['id', 'name']),
-            'tags' => Tag::where('is_active', true)->orWhereIn('id', $selected)->orderBy('name')->get(['id', 'name']),
-            'selectedTags' => $selected,
         ]);
     }
 }
