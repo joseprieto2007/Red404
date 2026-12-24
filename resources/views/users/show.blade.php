@@ -2,7 +2,7 @@
     <div class="profile-layout">
         <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
-            <p class="muted">{{ '@'.$user->username }} · {{ $user->roleLabel() }}</p>
+            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator()])>{{ $user->roleLabel() }}</span></p>
             @if($user->bio)
                 @php
                     $bio = $user->bio;
