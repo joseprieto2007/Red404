@@ -440,7 +440,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-heading .post-meta { margin: 0; }
 .post-body { padding-block: 1.15rem .4rem; }
 .post-body > :first-child { margin-top: 0; }
-.post-footer { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; min-width: 0; padding-block: .85rem; border-top: 1px solid var(--divider); }
+.post-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; min-width: 0; padding-block: .85rem; border-top: 1px solid var(--divider); }
+.post-actions-layout { display: contents; }
 .post-tags { display: flex; flex: 1 1 auto; flex-wrap: nowrap; gap: .35rem; min-width: 0; overflow: hidden; white-space: nowrap; }
 .post-tags li { flex: none; min-width: 0; max-width: 100%; }
 .post-tags li a { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
