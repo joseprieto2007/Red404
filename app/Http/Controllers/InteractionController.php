@@ -5,12 +5,10 @@ namespace App\Http\Controllers;
 use App\Actions\ForumNotifications;
 use App\Actions\Thread;
 use App\Models\Post;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 class InteractionController extends Controller
 {
@@ -66,17 +64,6 @@ class InteractionController extends Controller
         });
 
         return back()->with('status', $request->isMethod('PUT') ? 'Publicación guardada.' : 'Publicación quitada de guardados.');
-    }
-
-    public function saved(Request $request): View
-    {
-        $posts = Post::visible()->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($request->user()->id))
-            ->with(['author', 'category', 'tags'])->withExists('acceptedAnswers')->withCount([
-                'likes', 'answers' => fn (Builder $query) => $query->whereNull('answers.hidden_at'),
-                'comments' => fn (Builder $query) => $query->whereNull('comments.hidden_at'),
-            ])->latest()->orderByDesc('id')->paginate(20);
-
-        return view('posts.saved', ['posts' => $posts]);
     }
 
     /** @param array<string, int> $keys */

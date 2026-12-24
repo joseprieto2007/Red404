@@ -79,6 +79,29 @@ test('a disabled account is signed out when it next uses the web session', funct
     $this->assertGuest();
 });
 
+test('account settings show only the form for the selected section', function () {
+    $this->actingAs(User::factory()->create());
+    $sections = [
+        'perfil' => 'account.profile',
+        'correo' => 'account.email',
+        'contrasena' => 'account.password',
+        'sesiones' => 'account.sessions',
+        'eliminar-cuenta' => 'account.destroy',
+    ];
+
+    foreach ($sections as $section => $action) {
+        $url = $section === 'perfil' ? route('account.edit') : route('account.edit', ['section' => $section]);
+        $response = $this->get($url)->assertOk()
+            ->assertSee('action="'.route($action).'"', escape: false);
+
+        foreach (array_diff($sections, [$action]) as $otherAction) {
+            $response->assertDontSee('action="'.route($otherAction).'"', escape: false);
+        }
+    }
+
+    $this->get(route('account.edit', ['section' => 'desconocida']))->assertNotFound();
+});
+
 test('a public profile links to its fixed username without exposing the email', function () {
     $user = User::factory()->create(['username' => 'grace', 'name' => 'Grace <Hopper>']);
 

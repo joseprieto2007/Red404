@@ -7,9 +7,6 @@
                 <x-ui-icon name="back" /> {{ $post->exists ? 'Volver a la publicación' : 'Volver al inicio' }}
             </a>
             <h1>{{ $title }}</h1>
-            @unless($post->exists)
-                <p class="muted">Haz una pregunta concreta o comparte un aporte con la comunidad.</p>
-            @endunless
         </header>
         <form action="{{ $post->exists ? route('posts.update', $post) : route('posts.store') }}" method="post" class="composer-form">
             @csrf
@@ -49,23 +46,24 @@
             <div class="composer-workspace">
                 <section class="min-w-0" aria-labelledby="composer-content">
                     <h2 id="composer-content">Contenido</h2>
-                    <p class="muted">Incluye contexto y, si ayuda, añade un fragmento de código o una imagen.</p>
                     <x-editor :document="$post->document ?? null" :post-id="$post->id ?? null" />
                 </section>
                 <aside class="composer-tags" aria-labelledby="composer-tags">
                     <h2 id="composer-tags">Etiquetas</h2>
-                    <label for="tag_names">Añadir etiquetas</label>
+                    <label class="sr-only" for="tag_names">Añadir etiquetas</label>
                     <input type="text" id="tag_names" name="tag_names" maxlength="420" value="{{ old('tag_names') }}"
                         placeholder="Ej.: Laravel, API" aria-describedby="tag-names-help">
-                    <p class="muted" id="tag-names-help">Separa los nombres con comas. Si ya existen, se reutilizan.</p>
-                    <fieldset>
-                        <legend class="muted">O elige del catálogo. Máximo 5 en total.</legend>
-                        <div class="tag-options">
-                            @foreach($tags as $tag)
-                                <label><input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $checkedTags))> {{ $tag->name }}</label>
-                            @endforeach
-                        </div>
-                    </fieldset>
+                    <p class="muted" id="tag-names-help">Hasta cinco etiquetas, separadas por comas.</p>
+                    @if($tags->isNotEmpty())
+                        <details class="composer-tag-catalog" @if($checkedTags !== []) open @endif>
+                            <summary>Elegir del catálogo</summary>
+                            <div class="tag-options" role="group" aria-label="Etiquetas del catálogo">
+                                @foreach($tags as $tag)
+                                    <label><input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $checkedTags))> {{ $tag->name }}</label>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endif
                 </aside>
             </div>
             <div class="composer-actions">

@@ -18,14 +18,19 @@ use Throwable;
 
 class AccountController extends Controller
 {
-    public function edit(Request $request): View
+    public function edit(Request $request, string $section = 'perfil'): View
     {
         $user = $request->user();
-        $sessions = config('session.driver') === 'database'
+        $sessions = $section === 'sesiones' && config('session.driver') === 'database'
             ? DB::table('sessions')->where('user_id', $user->id)->latest('last_activity')->get()
             : collect();
 
-        return view('account.edit', ['user' => $user, 'sessions' => $sessions, 'currentSession' => $request->session()->getId()]);
+        return view('account.edit', [
+            'section' => $section,
+            'user' => $user,
+            'sessions' => $sessions,
+            'currentSession' => $request->session()->getId(),
+        ]);
     }
 
     public function update(UpdateProfileRequest $request): RedirectResponse
