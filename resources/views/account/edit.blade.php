@@ -1,10 +1,6 @@
 <x-layout title="Mi cuenta">
     <header class="account-heading">
         <h1>Mi cuenta</h1>
-        <form action="{{ route('logout') }}" method="post">
-            @csrf
-            <button class="icon-label" type="submit"><x-ui-icon name="logout" /> Cerrar sesión</button>
-        </form>
     </header>
     <div class="account-layout">
         <nav class="account-nav" aria-label="Configuración de la cuenta">
@@ -53,15 +49,29 @@
             @case('perfil')
             <section class="account-section" aria-labelledby="account-section-title">
                 <h2 id="account-section-title">Perfil público</h2>
-                <div class="account-profile-links">
-                    <a class="icon-label" href="{{ route('users.show', $user->username) }}"><x-ui-icon name="user" /> Ver perfil</a>
-                    <a class="icon-label" href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}"><x-ui-icon name="bookmark" /> Guardados</a>
-                </div>
-                <form action="{{ route('account.profile') }}" method="post" enctype="multipart/form-data" class="form-stack">
+                <form action="{{ route('account.avatar') }}" method="post" enctype="multipart/form-data" class="avatar-form" data-avatar-form data-avatar-base="{{ route('users.avatar', $user->username) }}">
+                    @csrf @method('PATCH')
+                    <label class="avatar-picker" for="avatar">
+                        <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-avatar-input>
+                        <span class="avatar avatar-picker-preview" data-avatar-preview>
+                            @if($user->avatar_path)
+                                <img src="{{ route('users.avatar', $user->username) }}" alt="">
+                            @else
+                                {{ $user->initials() }}
+                            @endif
+                        </span>
+                        <span class="avatar-picker-edit" aria-hidden="true"><x-ui-icon name="edit" /></span>
+                        <span class="sr-only">Cambiar foto de perfil</span>
+                    </label>
+                    <div class="avatar-form-copy">
+                        <p>Foto de perfil</p>
+                        <small class="muted" data-avatar-status>JPEG, PNG o WebP hasta 2 MB. Se guarda automáticamente al elegir una imagen.</small>
+                    </div>
+                </form>
+                <form action="{{ route('account.profile') }}" method="post" class="form-stack">
                     @csrf @method('PATCH')
                     <div><label for="name">Nombre visible</label><input id="name" name="name" maxlength="80" value="{{ old('name', $user->name) }}" required></div>
-                    <div><label for="avatar">Avatar (JPEG, PNG o WebP; hasta 2 MB)</label><input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></div>
-                    <div class="form-wide"><label for="bio">Biografía</label><textarea id="bio" name="bio" maxlength="1000" rows="3">{{ old('bio', $user->bio) }}</textarea></div>
+                    <div class="form-wide"><label for="bio">Biografía</label><textarea id="bio" name="bio" maxlength="1000" rows="3" data-autosize>{{ old('bio', $user->bio) }}</textarea></div>
                     <div><label for="github_url">Perfil de GitHub</label><input id="github_url" name="github_url" type="url" value="{{ old('github_url', $user->github_url) }}"></div>
                     <div><label for="website_url">Sitio web</label><input id="website_url" name="website_url" type="url" value="{{ old('website_url', $user->website_url) }}"></div>
                     <button class="primary" type="submit">Guardar perfil</button>

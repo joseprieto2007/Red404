@@ -5,12 +5,15 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 test('registration assigns the default role and sends verification', function () {
     Notification::fake();
@@ -100,6 +103,96 @@ test('account settings show only the form for the selected section', function ()
     }
 
     $this->get(route('account.edit', ['section' => 'desconocida']))->assertNotFound();
+});
+
+test('the profile photo picker shows initials and saves the chosen image automatically', function () {
+    Storage::fake('local');
+    $user = User::factory()->create(['name' => 'Grace Hopper']);
+
+    $this->actingAs($user)->get(route('account.edit'))
+        ->assertOk()
+        ->assertSee('action="'.route('account.avatar').'"', escape: false)
+        ->assertSee('data-avatar-form', escape: false)
+        ->assertSee('data-avatar-input', escape: false)
+        ->assertSee('data-avatar-preview', escape: false)
+        ->assertSeeText($user->initials())
+        ->assertSee('data-autosize', escape: false);
+
+    $this->actingAs($user)->patchJson(route('account.avatar'), [
+        'avatar' => UploadedFile::fake()->image('retrato.png', 256, 256),
+    ])->assertOk()->assertJsonStructure(['url']);
+
+    $user->refresh();
+    $path = $user->avatar_path;
+    expect($path)->not->toBeNull();
+    Storage::disk('local')->assertExists($path);
+
+    $this->actingAs($user)->get(route('account.edit'))
+        ->assertOk()
+        ->assertSee(route('users.avatar', $user->username), escape: false)
+        ->assertDontSeeText($user->initials());
+});
+
+test('changing the profile photo replaces the previous file and rejects invalid images', function () {
+    Storage::fake('local');
+    $user = User::factory()->create(['avatar_path' => 'avatars/anterior.png']);
+    Storage::disk('local')->put('avatars/anterior.png', 'anterior');
+
+    $this->actingAs($user)->patchJson(route('account.avatar'), [
+        'avatar' => UploadedFile::fake()->create('nota.txt', 1, 'text/plain'),
+    ])->assertUnprocessable()->assertJsonValidationErrors('avatar');
+
+    expect($user->fresh()->avatar_path)->toBe('avatars/anterior.png');
+
+    $this->actingAs($user)->patchJson(route('account.avatar'), [
+        'avatar' => UploadedFile::fake()->image('nueva.png', 200, 200),
+    ])->assertOk();
+
+    expect($user->fresh()->avatar_path)->not->toBe('avatars/anterior.png');
+    Storage::disk('local')->assertMissing('avatars/anterior.png');
+    Storage::disk('local')->assertExists($user->fresh()->avatar_path);
+});
+
+test('guests cannot change the profile photo', function () {
+    $this->patchJson(route('account.avatar'), ['avatar' => 'archivo'])->assertUnauthorized();
+});
+
+test('the account bio is a plain auto-resizing textarea like post comments', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('account.edit'))
+        ->assertOk()
+        ->assertSee('<textarea id="bio" name="bio" maxlength="1000" rows="3" data-autosize>', escape: false);
+});
+
+test('account settings omit logout and profile links from the edit section', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('account.edit'))
+        ->assertOk()
+        ->assertDontSee('action="'.route('logout').'"', false)
+        ->assertDontSeeText('Cerrar sesión')
+        ->assertDontSeeText('Ver perfil')
+        ->assertDontSeeText('Guardados');
+});
+
+test('the profile bio is secondary text and collapses long descriptions behind read more', function () {
+    $short = User::factory()->create(['bio' => 'Descripción breve.']);
+    $this->get(route('users.show', $short->username))
+        ->assertOk()
+        ->assertSee('class="profile-bio whitespace-pre-line"', false)
+        ->assertSee('Descripción breve.')
+        ->assertDontSee('Leer más');
+
+    $longBio = str_repeat('palabra ', 40);
+    $long = User::factory()->create(['bio' => $longBio]);
+    $collapsed = Str::limit($longBio, 160);
+    $this->get(route('users.show', $long->username))
+        ->assertOk()
+        ->assertSee('data-bio-toggle', false)
+        ->assertSee('Leer más')
+        ->assertSee($collapsed)
+        ->assertSee('data-full="'.e($longBio).'"', false);
 });
 
 test('account settings include appearance options for the interface theme', function () {

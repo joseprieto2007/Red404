@@ -37,6 +37,12 @@ class ProfileController extends Controller
             'solutions' => Comment::visible()->where('author_id', $user->id)->where('is_answer', true)->count(),
         ];
 
+        if ($isOwnProfile) {
+            $counts['saved'] = Post::visible()
+                ->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
+                ->count();
+        }
+
         if ($tab === 'posts') {
             $items = Post::visible()->whereBelongsTo($user, 'author')
                 ->with($this->postRelations())

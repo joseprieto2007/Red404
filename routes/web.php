@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/notifications', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
     Route::patch('/account/profile', [AccountController::class, 'update'])->middleware('throttle:15,1,profile')->name('account.profile');
+    Route::patch('/account/avatar', [AccountController::class, 'avatar'])->middleware('throttle:15,1,avatar')->name('account.avatar');
     Route::middleware('throttle:6,1,account')->group(function (): void {
         Route::patch('/account/email', [AccountController::class, 'email'])->name('account.email');
         Route::patch('/account/password', [AccountController::class, 'password'])->name('account.password');

@@ -3,7 +3,21 @@
         <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
             <p class="muted">{{ '@'.$user->username }} · {{ $user->roleLabel() }}</p>
-            @if($user->bio)<p class="whitespace-pre-line">{{ $user->bio }}</p>@endif
+            @if($user->bio)
+                @php
+                    $bio = $user->bio;
+                    $bioIsLong = \Illuminate\Support\Str::length($bio) > 160;
+                    $bioCollapsed = \Illuminate\Support\Str::limit($bio, 160);
+                @endphp
+                @if($bioIsLong)
+                    <div class="profile-bio" data-bio>
+                        <p class="whitespace-pre-line" data-bio-text data-collapsed="{{ $bioCollapsed }}" data-full="{{ $bio }}" data-expanded="false">{{ $bioCollapsed }}</p>
+                        <button type="button" class="profile-bio-toggle" data-bio-toggle aria-expanded="false">Leer más</button>
+                    </div>
+                @else
+                    <p class="profile-bio whitespace-pre-line">{{ $bio }}</p>
+                @endif
+            @endif
             @if($user->github_url || $user->website_url)
                 <ul class="profile-links">
                     @if($user->github_url)<li><a class="icon-label" href="{{ $user->github_url }}" rel="nofollow ugc"><x-ui-icon name="code" /> GitHub</a></li>@endif
@@ -30,11 +44,10 @@
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
                 @endforeach
                 @if($isOwnProfile)
-                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}" @if($tab === 'saved') aria-current="page" @endif>Guardados</a>
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}" @if($tab === 'saved') aria-current="page" @endif>Guardados <span>{{ $counts['saved'] }}</span></a>
                 @endif
             </nav>
             @if($tab === 'saved')
-                <p class="muted">Solo tú puedes ver esta lista.</p>
                 <x-post-list :posts="$items" />
             @elseif($tab === 'posts')
                 <x-post-list :posts="$items" />

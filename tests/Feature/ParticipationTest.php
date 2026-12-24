@@ -121,8 +121,8 @@ test('saved publications are a private tab on the owner profile', function () {
     $this->actingAs($otherUser)->get($profile)->assertOk()->assertDontSee('Guardados');
     $this->get($saved)->assertNotFound();
 
-    $this->actingAs($owner)->get($profile)->assertOk()->assertSee($saved);
-    $this->get($saved)->assertOk()->assertSee('Solo tú puedes ver esta lista.')->assertSee($post->title);
+    $this->actingAs($owner)->get($profile)->assertOk()->assertSee($saved)->assertSee('Guardados <span>1</span>', escape: false);
+    $this->get($saved)->assertOk()->assertSee($post->title)->assertDontSee('Solo tú puedes ver esta lista.');
 });
 
 test('activity notifications become inaccessible after their answer is hidden', function () {
