@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\ProtectAdministrators;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,43 @@ class AccountController extends Controller
             'sessions' => $sessions,
             'currentSession' => $request->session()->getId(),
         ]);
+    }
+
+    public function avatar(Request $request): JsonResponse|RedirectResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=2000,max_height=2000'],
+        ]);
+
+        $user = $request->user();
+        $path = $request->file('avatar')?->store('avatars', 'local');
+        abort_if($path === false || $path === null, 503, 'No se pudo guardar el avatar.');
+
+        try {
+            $previousAvatar = DB::transaction(function () use ($user, $path): ?string {
+                $locked = User::lockForUpdate()->findOrFail($user->id);
+                $original = $locked->avatar_path;
+                $locked->avatar_path = $path;
+                $locked->save();
+
+                return $original;
+            }, 3);
+        } catch (Throwable $exception) {
+            Storage::disk('local')->delete($path);
+            throw $exception;
+        }
+
+        if ($previousAvatar !== null) {
+            Storage::disk('local')->delete($previousAvatar);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'url' => route('users.avatar', $user->username).'?v='.now()->timestamp,
+            ]);
+        }
+
+        return back()->with('status', 'Tu foto de perfil se ha actualizado.');
     }
 
     public function update(UpdateProfileRequest $request): RedirectResponse

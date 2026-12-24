@@ -39,27 +39,134 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     });
 });
 
+const scheduleToast = (toast) => {
+    if (toast.dataset.toastReady) return;
+    toast.dataset.toastReady = 'true';
+    window.setTimeout(() => {
+        toast.classList.add('is-leaving');
+        let removed = false;
+        const remove = () => {
+            if (removed) return;
+            removed = true;
+            const region = toast.closest('.toast-region');
+            if (region) region.remove(); else toast.remove();
+        };
+        toast.addEventListener('animationend', remove, { once: true });
+        window.setTimeout(remove, 500);
+    }, 4000);
+};
+
 const initToasts = () => {
-    document.querySelectorAll('[data-toast]').forEach((toast) => {
-        if (toast.dataset.toastReady) return;
-        toast.dataset.toastReady = 'true';
-        window.setTimeout(() => {
-            toast.classList.add('is-leaving');
-            let removed = false;
-            const remove = () => {
-                if (removed) return;
-                removed = true;
-                const region = toast.closest('.toast-region');
-                if (region) region.remove(); else toast.remove();
-            };
-            toast.addEventListener('animationend', remove, { once: true });
-            window.setTimeout(remove, 500);
-        }, 4000);
-    });
+    document.querySelectorAll('[data-toast]').forEach(scheduleToast);
+};
+
+const showToast = (message) => {
+    let region = document.querySelector('.toast-region');
+    if (!region) {
+        region = document.createElement('div');
+        region.className = 'toast-region';
+        document.body.append(region);
+    }
+    const toast = document.createElement('p');
+    toast.className = 'notice toast';
+    toast.setAttribute('role', 'status');
+    toast.dataset.toast = '';
+    toast.textContent = message;
+    region.append(toast);
+    scheduleToast(toast);
 };
 
 initToasts();
 document.addEventListener('livewire:navigated', initToasts);
+
+const avatarPath = (url) => {
+    try { return new URL(url, window.location.origin).pathname; } catch { return ''; }
+};
+
+const setAvatarPreview = (preview, src) => {
+    let image = preview.querySelector('img');
+    if (!image) {
+        preview.textContent = '';
+        image = document.createElement('img');
+        image.alt = '';
+        preview.append(image);
+    }
+    image.src = src;
+};
+
+const initAvatarPickers = () => {
+    document.querySelectorAll('[data-avatar-form]').forEach((form) => {
+        if (form.dataset.avatarReady) return;
+        form.dataset.avatarReady = 'true';
+        const input = form.querySelector('[data-avatar-input]');
+        const preview = form.querySelector('[data-avatar-preview]');
+        const status = form.querySelector('[data-avatar-status]');
+        if (!input || !preview || !status) return;
+
+        input.addEventListener('change', async () => {
+            const file = input.files?.[0];
+            if (!file) return;
+            const previousMarkup = preview.innerHTML;
+            const localUrl = URL.createObjectURL(file);
+            setAvatarPreview(preview, localUrl);
+            const data = new FormData(form);
+            status.textContent = 'Guardando foto…';
+            input.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: data,
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) {
+                    const payload = await response.json().catch(() => null);
+                    throw new Error(payload?.errors?.avatar?.[0] ?? payload?.message ?? 'No se pudo guardar la foto.');
+                }
+                const payload = await response.json();
+                setAvatarPreview(preview, payload.url);
+                const base = avatarPath(form.dataset.avatarBase ?? '');
+                if (base) {
+                    document.querySelectorAll('img.avatar').forEach((image) => {
+                        if (avatarPath(image.src) === base) image.src = payload.url;
+                    });
+                }
+                status.textContent = 'Foto de perfil actualizada.';
+                showToast('Tu foto de perfil se ha actualizado.');
+            } catch (error) {
+                preview.innerHTML = previousMarkup;
+                status.textContent = error instanceof Error ? error.message : 'No se pudo guardar la foto.';
+            } finally {
+                URL.revokeObjectURL(localUrl);
+                input.disabled = false;
+                input.value = '';
+            }
+        });
+    });
+};
+
+initAvatarPickers();
+document.addEventListener('livewire:navigated', initAvatarPickers);
+
+const initBioToggles = () => {
+    document.querySelectorAll('[data-bio-toggle]').forEach((button) => {
+        if (button.dataset.bioReady) return;
+        button.dataset.bioReady = 'true';
+        button.addEventListener('click', () => {
+            const text = button.closest('[data-bio]')?.querySelector('[data-bio-text]');
+            if (!text) return;
+            const expanded = text.dataset.expanded === 'true';
+            text.textContent = expanded ? text.dataset.collapsed : text.dataset.full;
+            text.dataset.expanded = expanded ? 'false' : 'true';
+            button.textContent = expanded ? 'Leer más' : 'Leer menos';
+            button.setAttribute('aria-expanded', String(!expanded));
+        });
+    });
+};
+
+initBioToggles();
+document.addEventListener('livewire:navigated', initBioToggles);
 
 const resizeComment = (textarea) => {
     if (!(textarea instanceof HTMLTextAreaElement) || !textarea.matches('textarea[data-autosize]')) return;
