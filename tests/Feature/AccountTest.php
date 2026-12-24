@@ -102,6 +102,18 @@ test('account settings show only the form for the selected section', function ()
     $this->get(route('account.edit', ['section' => 'desconocida']))->assertNotFound();
 });
 
+test('account settings include appearance options for the interface theme', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('account.edit', ['section' => 'apariencia']))
+        ->assertOk()
+        ->assertSeeText('Apariencia')
+        ->assertSee('data-theme-option', escape: false)
+        ->assertSee('value="light"', escape: false)
+        ->assertSee('value="dark"', escape: false)
+        ->assertSee('value="system"', escape: false)
+        ->assertDontSee('action="'.route('account.profile').'"', escape: false);
+});
+
 test('a public profile links to its fixed username without exposing the email', function () {
     $user = User::factory()->create(['username' => 'grace', 'name' => 'Grace <Hopper>']);
 

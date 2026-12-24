@@ -72,6 +72,22 @@ test('comments render escaped inline code and safe links', function () {
         ->assertDontSee('<etiqueta>', escape: false);
 });
 
+test('each post shows a single unified response area', function () {
+    $question = Post::factory()->create();
+    $answer = Answer::factory()->for($question)->create();
+    $contribution = Post::factory()->contribution()->create();
+
+    $this->get(route('posts.show', $question))->assertOk()
+        ->assertSee('id="respuestas"', escape: false)
+        ->assertDontSee('id="comentarios"', escape: false);
+    $this->get(route('posts.show', $contribution))->assertOk()
+        ->assertSee('id="comentarios"', escape: false)
+        ->assertDontSee('id="respuestas"', escape: false);
+    $this->get(route('answers.show', [$question, $answer]))->assertOk()
+        ->assertSee('id="respuestas"', escape: false)
+        ->assertSee('id="comentarios"', escape: false);
+});
+
 test('likes and bookmarks are idempotent and bookmarks hide unavailable posts', function () {
     $post = Post::factory()->create();
     $visitor = User::factory()->create();

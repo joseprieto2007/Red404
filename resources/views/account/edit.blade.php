@@ -12,6 +12,7 @@
             <ul>
                 @foreach([
                     'perfil' => ['user', 'Perfil público'],
+                    'apariencia' => ['light', 'Apariencia'],
                     'correo' => ['mail', 'Correo electrónico'],
                     'contrasena' => ['lock', 'Contraseña'],
                     'sesiones' => ['devices', 'Sesiones'],
@@ -23,12 +24,18 @@
                     </li>
                 @endforeach
             </ul>
-            @can('moderate', \App\Models\User::class)
-                <p class="sidebar-label">Accesos</p>
-                <ul>
+            <p class="sidebar-label">Accesos</p>
+            <ul>
+                <li>
+                    <a class="icon-label" href="{{ route('notifications.index') }}">
+                        <x-ui-icon name="bell" /> Notificaciones
+                        @if($unreadNotifications > 0)<span class="sidebar-count" aria-label="{{ $unreadNotifications }} sin leer">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>@endif
+                    </a>
+                </li>
+                @can('moderate', \App\Models\User::class)
                     <li><a class="icon-label" href="{{ route('admin.reports') }}"><x-ui-icon name="shield" /> Moderación</a></li>
-                </ul>
-            @endcan
+                @endcan
+            </ul>
         </nav>
         <div class="reading min-w-0">
             @unless($user->hasVerifiedEmail())
@@ -59,6 +66,22 @@
                     <div><label for="website_url">Sitio web</label><input id="website_url" name="website_url" type="url" value="{{ old('website_url', $user->website_url) }}"></div>
                     <button class="primary" type="submit">Guardar perfil</button>
                 </form>
+            </section>
+            @break
+            @case('apariencia')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">Apariencia</h2>
+                <p class="muted">Elige cómo quieres ver Red404 en este dispositivo.</p>
+                <fieldset class="theme-options">
+                    <legend class="sr-only">Tema de la interfaz</legend>
+                    @foreach(['light' => ['Claro', 'light'], 'dark' => ['Oscuro', 'dark'], 'system' => ['Automático', 'system']] as $value => [$label, $icon])
+                        <label class="theme-option">
+                            <input type="radio" name="theme" value="{{ $value }}" data-theme-option>
+                            <span class="icon-label"><x-ui-icon :name="$icon" /> {{ $label }}</span>
+                        </label>
+                    @endforeach
+                </fieldset>
+                <small>El tema se guarda en este dispositivo.</small>
             </section>
             @break
             @case('correo')

@@ -1,32 +1,50 @@
 @props(['posts'])
-<ul class="post-list publication-list">
+<ul {{ $attributes->class('post-list publication-list') }}>
     @forelse($posts as $post)
+        @php($isResolved = $post->accepted_answers_exists ?? false)
         <li class="post-row">
-            <div class="post-row-content">
-                <h3><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h3>
-                <div class="post-meta post-row-meta">
-                    <span>{{ \App\Models\Post::TYPE_LABELS[$post->type] }}</span>
-                    <a href="{{ route('home', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>
-                    <x-author :user="$post->author" />
-                    <time datetime="{{ $post->created_at?->toAtomString() }}">{{ $post->created_at?->format('d/m/Y') }}</time>
+            <div class="post-stats" aria-label="Actividad de la publicación">
+                <div @class(['post-stat', 'is-resolved' => $isResolved, 'is-answered' => ! $isResolved && ($post->answers_count ?? 0) > 0])>
+                    <strong>{{ $post->answers_count ?? 0 }}</strong>
+                    <span>{{ ($post->answers_count ?? 0) === 1 ? 'respuesta' : 'respuestas' }}</span>
                 </div>
-                @if($post->tags->isNotEmpty())
-                    <ul class="post-row-tags" aria-label="Etiquetas">
-                        @foreach($post->tags as $tag)
-                            <li><a href="{{ route('home', ['tag' => $tag->key]) }}">{{ $tag->name }}</a></li>
-                        @endforeach
-                    </ul>
+                <div class="post-stat">
+                    <strong>{{ $post->likes_count ?? 0 }}</strong>
+                    <span>Me gusta</span>
+                </div>
+                @if($post->type === \App\Models\Post::CONTRIBUTION)
+                    <div class="post-stat">
+                        <strong>{{ $post->comments_count ?? 0 }}</strong>
+                        <span>{{ ($post->comments_count ?? 0) === 1 ? 'comentario' : 'comentarios' }}</span>
+                    </div>
                 @endif
             </div>
-            @if($post->closed_at || ($post->accepted_answers_exists ?? false) || ($post->answers_count ?? 0) || ($post->likes_count ?? 0) || ($post->comments_count ?? 0))
-                <div class="post-row-activity">
-                    @if($post->accepted_answers_exists ?? false)<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
+            <div class="post-row-content">
+                <div class="post-row-kicker">
+                    <span>{{ \App\Models\Post::TYPE_LABELS[$post->type] }}</span>
+                    <a href="{{ route('home', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>
+                    @if($isResolved)<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
                     @if($post->closed_at)<span>Cerrada</span>@endif
-                    @if($post->answers_count ?? 0)<span class="icon-label"><x-ui-icon name="reply" /> {{ $post->answers_count }} {{ $post->answers_count == 1 ? 'respuesta' : 'respuestas' }}</span>@endif
-                    @if($post->comments_count ?? 0)<span class="icon-label"><x-ui-icon name="comment" /> {{ $post->comments_count }} {{ $post->comments_count == 1 ? 'comentario' : 'comentarios' }}</span>@endif
-                    @if($post->likes_count ?? 0)<span class="icon-label"><x-ui-icon name="heart" /> {{ $post->likes_count }} Me gusta</span>@endif
                 </div>
-            @endif
+                <h3><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h3>
+                @php($excerpt = \Illuminate\Support\Str::squish((string) ($post->body_text ?? '')))
+                @if($excerpt !== '')
+                    <p class="post-excerpt">{{ \Illuminate\Support\Str::limit($excerpt, 210) }}</p>
+                @endif
+                <div class="post-row-footer">
+                    @if($post->tags->isNotEmpty())
+                        <ul class="post-row-tags" aria-label="Etiquetas">
+                            @foreach($post->tags as $tag)
+                                <li><a href="{{ route('home', ['tag' => $tag->key]) }}">{{ $tag->name }}</a></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    <div class="post-row-meta">
+                        <x-author :user="$post->author" />
+                        <time datetime="{{ $post->created_at?->toAtomString() }}">{{ $post->created_at?->format('d/m/Y') }}</time>
+                    </div>
+                </div>
+            </div>
         </li>
     @empty
         <li class="muted">No hay publicaciones para mostrar.</li>
