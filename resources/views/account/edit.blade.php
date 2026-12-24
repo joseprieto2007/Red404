@@ -10,19 +10,25 @@
         <nav class="account-nav" aria-label="Configuración de la cuenta">
             <p class="sidebar-label">Configuración</p>
             <ul>
-                <li><a class="icon-label" href="#perfil"><x-ui-icon name="user" /> Perfil público</a></li>
-                <li><a class="icon-label" href="#correo"><x-ui-icon name="mail" /> Correo electrónico</a></li>
-                <li><a class="icon-label" href="#contrasena"><x-ui-icon name="lock" /> Contraseña</a></li>
-                <li><a class="icon-label" href="#sesiones"><x-ui-icon name="devices" /> Sesiones</a></li>
-                <li class="account-nav-danger"><a class="icon-label" href="#eliminar-cuenta"><x-ui-icon name="trash" /> Eliminar mi cuenta</a></li>
+                @foreach([
+                    'perfil' => ['user', 'Perfil público'],
+                    'correo' => ['mail', 'Correo electrónico'],
+                    'contrasena' => ['lock', 'Contraseña'],
+                    'sesiones' => ['devices', 'Sesiones'],
+                    'eliminar-cuenta' => ['trash', 'Eliminar mi cuenta'],
+                ] as $key => [$icon, $label])
+                    <li @class(['account-nav-danger' => $key === 'eliminar-cuenta'])>
+                        <a class="icon-label" href="{{ $key === 'perfil' ? route('account.edit') : route('account.edit', ['section' => $key]) }}"
+                            @if($section === $key) aria-current="page" @endif><x-ui-icon :name="$icon" /> {{ $label }}</a>
+                    </li>
+                @endforeach
             </ul>
-            <p class="sidebar-label">Accesos</p>
-            <ul>
-                <li><a class="icon-label" href="{{ route('posts.saved') }}"><x-ui-icon name="bookmark" /> Guardados</a></li>
-                @can('moderate', \App\Models\User::class)
+            @can('moderate', \App\Models\User::class)
+                <p class="sidebar-label">Accesos</p>
+                <ul>
                     <li><a class="icon-label" href="{{ route('admin.reports') }}"><x-ui-icon name="shield" /> Moderación</a></li>
-                @endcan
-            </ul>
+                </ul>
+            @endcan
         </nav>
         <div class="reading min-w-0">
             @unless($user->hasVerifiedEmail())
@@ -36,21 +42,28 @@
                     {{ implode(', ', array_intersect_key(\App\Models\User::PARTICIPATION_PERMISSIONS, array_flip($user->denied_permissions))) }}.
                 </p>
             @endif
-            <section class="section-rule" id="perfil" tabindex="-1">
-                <h2>Perfil público</h2>
-                <p><a href="{{ route('users.show', $user->username) }}">{{ '@'.$user->username }}</a></p>
+            @switch($section)
+            @case('perfil')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">Perfil público</h2>
+                <div class="account-profile-links">
+                    <a class="icon-label" href="{{ route('users.show', $user->username) }}"><x-ui-icon name="user" /> Ver perfil</a>
+                    <a class="icon-label" href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}"><x-ui-icon name="bookmark" /> Guardados</a>
+                </div>
                 <form action="{{ route('account.profile') }}" method="post" enctype="multipart/form-data" class="form-stack">
                     @csrf @method('PATCH')
                     <div><label for="name">Nombre visible</label><input id="name" name="name" maxlength="80" value="{{ old('name', $user->name) }}" required></div>
-                    <div><label for="bio">Biografía</label><textarea id="bio" name="bio" maxlength="1000" rows="3">{{ old('bio', $user->bio) }}</textarea></div>
+                    <div><label for="avatar">Avatar (JPEG, PNG o WebP; hasta 2 MB)</label><input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></div>
+                    <div class="form-wide"><label for="bio">Biografía</label><textarea id="bio" name="bio" maxlength="1000" rows="3">{{ old('bio', $user->bio) }}</textarea></div>
                     <div><label for="github_url">Perfil de GitHub</label><input id="github_url" name="github_url" type="url" value="{{ old('github_url', $user->github_url) }}"></div>
                     <div><label for="website_url">Sitio web</label><input id="website_url" name="website_url" type="url" value="{{ old('website_url', $user->website_url) }}"></div>
-                    <div><label for="avatar">Avatar (JPEG, PNG o WebP; hasta 2 MB)</label><input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></div>
                     <button class="primary" type="submit">Guardar perfil</button>
                 </form>
             </section>
-            <section class="section-rule" id="correo" tabindex="-1">
-                <h2>Correo electrónico privado</h2>
+            @break
+            @case('correo')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">Correo electrónico privado</h2>
                 <form action="{{ route('account.email') }}" method="post" class="form-stack">
                     @csrf @method('PATCH')
                     <div><label for="account-email">Correo electrónico</label><input type="email" id="account-email" name="email" value="{{ old('email', $user->email) }}" required></div>
@@ -58,8 +71,10 @@
                     <button type="submit">Cambiar correo</button>
                 </form>
             </section>
-            <section class="section-rule" id="contrasena" tabindex="-1">
-                <h2>Contraseña</h2>
+            @break
+            @case('contrasena')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">Contraseña</h2>
                 <form action="{{ route('account.password') }}" method="post" class="form-stack">
                     @csrf @method('PATCH')
                     <x-password-field name="current_password" label="Contraseña actual" />
@@ -68,8 +83,10 @@
                     <button type="submit">Cambiar contraseña</button>
                 </form>
             </section>
-            <section class="section-rule" id="sesiones" tabindex="-1">
-                <h2>Sesiones</h2>
+            @break
+            @case('sesiones')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">Sesiones</h2>
                 @if($sessions->isNotEmpty())
                     <ul class="session-list">
                         @foreach($sessions as $connection)
@@ -87,8 +104,10 @@
                     <button type="submit">Cerrar las otras sesiones</button>
                 </form>
             </section>
-            <section class="section-rule" id="eliminar-cuenta" tabindex="-1">
-                <h2>Eliminar mi cuenta</h2>
+            @break
+            @case('eliminar-cuenta')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">Eliminar mi cuenta</h2>
                 <p>Se eliminarán tus datos privados y se conservarán tus aportaciones públicas sin asociarlas a tu cuenta.</p>
                 <form action="{{ route('account.destroy') }}" method="post" class="form-stack">
                     @csrf @method('DELETE')
@@ -96,6 +115,8 @@
                     <button class="danger" type="submit">Eliminar mi cuenta permanentemente</button>
                 </form>
             </section>
+            @break
+            @endswitch
         </div>
     </div>
 </x-layout>

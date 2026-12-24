@@ -90,6 +90,23 @@ test('likes and bookmarks are idempotent and bookmarks hide unavailable posts', 
     $this->get(route('posts.saved'))->assertOk()->assertDontSee($post->title);
 });
 
+test('saved publications are a private tab on the owner profile', function () {
+    $owner = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $post = Post::factory()->create();
+    $post->bookmarks()->attach($owner);
+    $profile = route('users.show', $owner->username);
+    $saved = route('users.show', ['user' => $owner->username, 'tab' => 'saved']);
+
+    $this->get($profile)->assertOk()->assertDontSee('Guardados');
+    $this->get($saved)->assertNotFound();
+    $this->actingAs($otherUser)->get($profile)->assertOk()->assertDontSee('Guardados');
+    $this->get($saved)->assertNotFound();
+
+    $this->actingAs($owner)->get($profile)->assertOk()->assertSee($saved);
+    $this->get($saved)->assertOk()->assertSee('Solo tú puedes ver esta lista.')->assertSee($post->title);
+});
+
 test('activity notifications become inaccessible after their answer is hidden', function () {
     $post = Post::factory()->create();
     $draft = Answer::factory()->make();

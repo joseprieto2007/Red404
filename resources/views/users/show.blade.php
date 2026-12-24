@@ -13,14 +13,19 @@
             <p class="profile-joined muted icon-label"><x-ui-icon name="calendar" /> En Red404 desde {{ $user->created_at?->format('d/m/Y') }}</p>
         </aside>
         <section>
-            <h1>Perfil de {{ $user->name }}</h1>
-            <h2 class="section-rule">Participación</h2>
-            <nav class="profile-tabs" aria-label="Actividad pública">
+            <h1>Actividad <span class="sr-only">de {{ $user->name }}</span></h1>
+            <nav class="profile-tabs" aria-label="Actividad del perfil">
                 @foreach(['posts' => 'Publicaciones', 'answers' => 'Respuestas', 'solutions' => 'Soluciones'] as $key => $label)
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
                 @endforeach
+                @if($isOwnProfile)
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}" @if($tab === 'saved') aria-current="page" @endif>Guardados</a>
+                @endif
             </nav>
-            @if($tab === 'posts')
+            @if($tab === 'saved')
+                <p class="muted">Solo tú puedes ver esta lista.</p>
+                <x-post-list :posts="$items" />
+            @elseif($tab === 'posts')
                 <x-post-list :posts="$items" />
             @else
                 <ul class="post-list">

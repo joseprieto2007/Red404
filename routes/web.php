@@ -43,8 +43,9 @@ Route::middleware('auth')->group(function (): void {
     Route::view('/confirm-password', 'auth.form', ['mode' => 'confirm'])->name('password.confirm');
     Route::post('/confirm-password', [AuthController::class, 'confirm'])->middleware('throttle:5,1,confirm');
 
-    Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
-    Route::get('/saved', [InteractionController::class, 'saved'])->name('posts.saved');
+    Route::get('/account/{section?}', [AccountController::class, 'edit'])
+        ->whereIn('section', ['perfil', 'correo', 'contrasena', 'sesiones', 'eliminar-cuenta'])->name('account.edit');
+    Route::get('/saved', [ProfileController::class, 'saved'])->name('posts.saved');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
