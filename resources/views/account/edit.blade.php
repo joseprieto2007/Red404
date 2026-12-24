@@ -1,5 +1,11 @@
 <x-layout title="Mi cuenta">
-    <h1>Mi cuenta</h1>
+    <header class="account-heading">
+        <h1>Mi cuenta</h1>
+        <form action="{{ route('logout') }}" method="post">
+            @csrf
+            <button class="icon-label" type="submit"><x-ui-icon name="logout" /> Cerrar sesión</button>
+        </form>
+    </header>
     <div class="account-layout">
         <nav class="account-nav" aria-label="Configuración de la cuenta">
             <p class="sidebar-label">Configuración</p>
@@ -9,6 +15,13 @@
                 <li><a class="icon-label" href="#contrasena"><x-ui-icon name="lock" /> Contraseña</a></li>
                 <li><a class="icon-label" href="#sesiones"><x-ui-icon name="devices" /> Sesiones</a></li>
                 <li class="account-nav-danger"><a class="icon-label" href="#eliminar-cuenta"><x-ui-icon name="trash" /> Eliminar mi cuenta</a></li>
+            </ul>
+            <p class="sidebar-label">Accesos</p>
+            <ul>
+                <li><a class="icon-label" href="{{ route('posts.saved') }}"><x-ui-icon name="bookmark" /> Guardados</a></li>
+                @can('moderate', \App\Models\User::class)
+                    <li><a class="icon-label" href="{{ route('admin.reports') }}"><x-ui-icon name="shield" /> Moderación</a></li>
+                @endcan
             </ul>
         </nav>
         <div class="reading min-w-0">

@@ -24,11 +24,24 @@
 <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
-        <nav class="shell flex flex-wrap items-center gap-x-4 gap-y-2 py-3" aria-label="Navegación principal">
+        <nav class="shell flex flex-wrap items-center gap-x-3 gap-y-2 py-3" aria-label="Navegación principal">
             <a href="{{ route('home') }}" aria-label="Red404, inicio" @if(request()->routeIs('home')) aria-current="page" @endif><x-logo class="w-14" /></a>
             <span class="grow"></span>
+            @guest
+                <a href="{{ route('login') }}">Entrar</a>
+                <a href="{{ route('register') }}">Registrarme</a>
+            @endguest
+            <button class="header-icon-button" type="button" data-theme-control title="Cambiar tema">
+                <span class="sr-only">Cambiar tema. Tema actual:</span>
+                @foreach(['light' => 'Claro', 'dark' => 'Oscuro', 'system' => 'Automático'] as $mode => $label)
+                    <span data-theme-mode="{{ $mode }}">
+                        <x-ui-icon :name="$mode" />
+                        <span class="sr-only">{{ $label }}</span>
+                    </span>
+                @endforeach
+            </button>
             @auth
-                <a class="header-trigger header-notifications" href="{{ route('notifications.index') }}"
+                <a class="header-icon-button header-notifications" href="{{ route('notifications.index') }}"
                     aria-label="Notificaciones{{ $unreadNotifications > 0 ? ': '.$unreadNotifications.' sin leer' : '' }}"
                     title="Notificaciones">
                     <x-ui-icon name="bell" />
@@ -36,11 +49,12 @@
                         <span class="header-notification-count" aria-hidden="true">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>
                     @endif
                 </a>
-            @else
-                <a href="{{ route('login') }}">Entrar</a>
-                <a href="{{ route('register') }}">Registrarme</a>
+                <a class="header-profile-trigger" href="{{ route('account.edit') }}"
+                    aria-label="Mi cuenta: {{ auth()->user()->name }}"
+                    @if(request()->routeIs('account.edit')) aria-current="page" @endif>
+                    <x-avatar :user="auth()->user()" />
+                </a>
             @endauth
-            <x-header-menu />
         </nav>
     </header>
     <main id="contenido" class="shell py-6">
