@@ -627,6 +627,14 @@ textarea[data-autosize] { resize: none; overflow-y: hidden; }
 .report-form-actions > button { justify-self: auto; }
 summary { color: var(--link); cursor: pointer; }
 .admin-nav { margin-bottom: 1rem; font-size: .875rem; }
+.admin-target-layout { width: 100%; }
+.admin-target-title { margin: .5rem 0 .65rem; font-size: clamp(1.45rem, 2.5vw, 2rem); text-wrap: balance; }
+.admin-target-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.admin-target-actions { min-width: 0; }
+@media (min-width: 48rem) {
+    .admin-target-grid { grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem); gap: 2rem; }
+    .admin-target-actions { position: sticky; top: 1rem; align-self: start; }
+}
 .table-region { position: relative; overflow-x: auto; margin-block: 1rem; border: 1px solid var(--divider); border-radius: 7px; background: var(--surface); }
 .table-region table { width: 100%; text-align: start; font-size: .875rem; }
 .table-region thead { background: var(--subtle); }
