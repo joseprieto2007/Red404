@@ -54,6 +54,9 @@ function uploadImage(url, file, onProgress) {
 }
 
 function activateEditor(root) {
+    if (root.dataset.editorReady === 'true') return;
+    root.dataset.editorReady = 'true';
+
     const form = root.closest('form');
     const source = root.querySelector('[data-editor-value]');
     const surface = root.querySelector('[data-editor-surface]');
@@ -110,6 +113,7 @@ function activateEditor(root) {
 
     function synchronise(instance) {
         source.value = JSON.stringify(instance.getJSON());
+        source.dispatchEvent(new Event('input', { bubbles: true }));
         for (const button of buttons) {
             const { command } = button.dataset;
             if (['undo', 'redo'].includes(command)) {
@@ -256,3 +260,13 @@ function activateEditor(root) {
 }
 
 document.querySelectorAll('[data-editor]').forEach(activateEditor);
+
+new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+            if (!(node instanceof Element)) continue;
+            if (node.matches('[data-editor]')) activateEditor(node);
+            node.querySelectorAll('[data-editor]').forEach(activateEditor);
+        }
+    }
+}).observe(document.body, { childList: true, subtree: true });

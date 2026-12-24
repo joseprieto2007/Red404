@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Actions\ForumNotifications;
+use App\Actions\Thread;
+use App\Models\Post;
+use App\Support\RichDocument;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class AnswersSection extends Component
+{
+    use WithPagination;
+
+    #[Locked]
+    public int $postId;
+
+    #[Locked]
+    public ?int $focusId = null;
+
+    public bool $composerOpen = false;
+
+    public string $document = '';
+
+    /** @var array<int, bool> */
+    public array $openComments = [];
+
+    public ?int $composerAnswerId = null;
+
+    public function mount(int $postId, ?int $focusId = null): void
+    {
+        $this->postId = $postId;
+        $this->focusId = $focusId;
+        $this->composerOpen = old('document') !== null;
+    }
+
+    public function publishAnswer(RichDocument $documents, ForumNotifications $notifications, Thread $threads): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->mayParticipate('answer'), 403, 'Tu cuenta no dispone de este permiso de participación.');
+        $post = Post::visible()->findOrFail($this->postId);
+        Gate::forUser($user)->authorize('answer', $post);
+
+        $this->validate([
+            'document' => ['required', 'string', 'max:1200000'],
+        ]);
+
+        $body = $documents->parse($this->document);
+
+        $threads->change($post, function (Post $locked) use ($body, $documents, $notifications, $user): void {
+            Gate::forUser($user)->authorize('answer', $locked);
+            $answer = $locked->answers()->make(['document' => $body['document'], 'body_text' => $body['text']]);
+            $answer->author()->associate($user);
+            $answer->save();
+            $documents->validateMedia($body['media'], $user, $answer, attach: true);
+            $notifications->send($locked->author, $user, 'answer', $locked, $answer);
+        });
+
+        $this->reset('document');
+        $this->composerOpen = false;
+        $this->resetPage('respuestas');
+    }
+
+    public function toggleAnswerLike(int $answerId, Thread $threads): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->mayParticipate('like'), 403, 'Tu cuenta no dispone de este permiso de participación.');
+
+        $post = Post::visible()->findOrFail($this->postId);
+
+        $threads->change($post, function (Post $locked) use ($answerId, $threads, $user): void {
+            $answer = $threads->answer($locked, $answerId);
+            abort_if($answer->author_id === $user->id, 403, 'No puedes marcar tu propio contenido con Me gusta.');
+            $this->toggleMembership('answer_likes', ['answer_id' => $answer->id, 'user_id' => $user->id]);
+        });
+    }
+
+    public function toggleSolution(int $answerId, ForumNotifications $notifications, Thread $threads): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
+
+        $post = Post::visible()->findOrFail($this->postId);
+
+        $threads->change($post, function (Post $locked) use ($answerId, $notifications, $threads, $user): void {
+            Gate::forUser($user)->authorize('solve', $locked);
+            $answer = $threads->answer($locked, $answerId);
+            $selection = DB::table('accepted_solutions');
+            $current = $selection->where('post_id', $locked->id)->value('answer_id');
+
+            if ((int) $current === $answer->id) {
+                $selection->where('post_id', $locked->id)->delete();
+
+                return;
+            }
+
+            DB::table('accepted_solutions')->updateOrInsert(['post_id' => $locked->id], ['answer_id' => $answer->id]);
+            $notifications->send($answer->author, $user, 'accepted', $locked, $answer);
+        });
+    }
+
+    public function deleteAnswer(int $answerId, Thread $threads): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
+
+        $post = Post::visible()->findOrFail($this->postId);
+
+        $threads->change($post, function (Post $locked) use ($answerId, $threads, $user): void {
+            $answer = $threads->answer($locked, $answerId);
+            Gate::forUser($user)->authorize('delete', [$answer, $locked]);
+            DB::table('accepted_solutions')->where('post_id', $locked->id)->where('answer_id', $answer->id)->delete();
+            $answer->delete();
+        });
+
+        $this->redirectRoute('posts.show', ['post' => $this->postId]);
+    }
+
+    public function toggleComments(int $answerId): void
+    {
+        $open = $this->openComments;
+
+        if (isset($open[$answerId])) {
+            unset($open[$answerId]);
+            $this->openComments = $open;
+            if ($this->composerAnswerId === $answerId) {
+                $this->composerAnswerId = null;
+            }
+
+            return;
+        }
+
+        $open[$answerId] = true;
+        $this->openComments = $open;
+
+        $hasComments = Post::visible()->findOrFail($this->postId)
+            ->answers()->visible()->whereKey($answerId)
+            ->whereHas('comments', fn (Builder $comments) => $comments->visible())
+            ->exists();
+
+        $this->composerAnswerId = $hasComments ? null : $answerId;
+    }
+
+    #[On('comment-changed')]
+    public function refreshCommentCount(): void
+    {
+        $this->composerAnswerId = null;
+    }
+
+    /** @param array<string, int> $keys */
+    private function toggleMembership(string $table, array $keys): void
+    {
+        if (DB::table($table)->where($keys)->exists()) {
+            DB::table($table)->where($keys)->delete();
+
+            return;
+        }
+
+        DB::table($table)->insertOrIgnore($keys);
+    }
+
+    public function render(): View
+    {
+        $post = Post::visible()->with(['author', 'acceptedAnswers'])->findOrFail($this->postId);
+        $user = Auth::user();
+        $accepted = $post->acceptedAnswers->first()?->id;
+
+        $query = $post->answers()->visible()->with('author')->withCount([
+            'likes',
+            'comments' => fn (Builder $comments) => $comments->whereNull('comments.hidden_at'),
+        ]);
+        if ($user !== null) {
+            $query->withExists(['likes as liked' => fn (Builder $likes) => $likes->whereKey($user->id)]);
+        }
+        if ($accepted !== null) {
+            $query->orderByRaw('CASE WHEN answers.id = ? THEN 0 ELSE 1 END', [$accepted]);
+        }
+
+        $answers = $this->focusId !== null
+            ? $query->whereKey($this->focusId)->get()
+            : $query->oldest()->orderBy('id')->paginate(15, pageName: 'respuestas');
+
+        return view('livewire.answers-section', [
+            'post' => $post,
+            'answers' => $answers,
+            'accepted' => $accepted,
+            'focused' => $this->focusId !== null,
+            'canAnswer' => $user !== null && Gate::forUser($user)->allows('answer', $post),
+        ]);
+    }
+}

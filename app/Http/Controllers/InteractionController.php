@@ -38,7 +38,7 @@ class InteractionController extends Controller
             }
         });
 
-        return back()->with('status', $accepting ? 'Se guardó la solución.' : 'Se retiró la solución.');
+        return back();
     }
 
     public function like(Request $request, Post $post, ?int $answer = null): RedirectResponse
@@ -54,7 +54,7 @@ class InteractionController extends Controller
             );
         });
 
-        return back()->with('status', $request->isMethod('PUT') ? 'Se añadió Me gusta.' : 'Se quitó Me gusta.');
+        return back();
     }
 
     public function bookmark(Request $request, Post $post): RedirectResponse
@@ -63,7 +63,7 @@ class InteractionController extends Controller
             $this->setMembership($request, 'bookmarks', ['post_id' => $locked->id, 'user_id' => $request->user()->id]);
         });
 
-        return back()->with('status', $request->isMethod('PUT') ? 'Publicación guardada.' : 'Publicación quitada de guardados.');
+        return back();
     }
 
     /** @param array<string, int> $keys */
