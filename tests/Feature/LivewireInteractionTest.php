@@ -190,6 +190,11 @@ test('reporting through Livewire marks the content as reported and stays pending
 
     Livewire::test(ReportButton::class, ['kind' => 'post', 'target' => $post->id])
         ->set('open', true)
+        ->assertSee('Reportar')
+        ->assertSee('report-form');
+
+    Livewire::test(ReportButton::class, ['kind' => 'post', 'target' => $post->id])
+        ->set('open', true)
         ->set('reason', 'spam')
         ->set('detail', 'Parece publicidad repetida.')
         ->call('submit')

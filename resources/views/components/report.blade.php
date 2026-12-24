@@ -21,7 +21,7 @@
             </div>
             <div>
                 <label for="detail-{{ $kind }}-{{ $target }}">Detalle (opcional)</label>
-                <textarea id="detail-{{ $kind }}-{{ $target }}" name="detail" rows="2" maxlength="2000">{{ $isPreviousReport && is_string(old('detail')) ? old('detail') : '' }}</textarea>
+                <textarea id="detail-{{ $kind }}-{{ $target }}" name="detail" rows="2" maxlength="2000" data-autosize>{{ $isPreviousReport && is_string(old('detail')) ? old('detail') : '' }}</textarea>
             </div>
             <small>Solo el equipo de moderación verá quién envió el reporte.</small>
             <button type="submit">Enviar reporte</button>
