@@ -34,6 +34,7 @@ test('login and register use the compact auth layout without the site header', f
         ->assertSee('auth-card', false)
         ->assertDontSee('auth-aside', false)
         ->assertDontSee('site-header', false)
+        ->assertDontSee('auth-social', false)
         ->assertSeeText('Iniciar sesión')
         ->assertSeeText('Entra para comentar')
         ->assertSeeText('Crear una cuenta');
@@ -42,12 +43,40 @@ test('login and register use the compact auth layout without the site header', f
         ->assertOk()
         ->assertSee('auth-shell', false)
         ->assertSee('auth-card', false)
-        ->assertDontSee('auth-aside', false)
+        ->assertSee('auth-register-form', false)
+        ->assertSee('auth-field-wide', false)
+        ->assertDontSee('auth-shell-wide', false)
         ->assertDontSee('site-header', false)
+        ->assertDontSee('auth-social', false)
         ->assertSeeText('Crear una cuenta')
-        ->assertSeeText('Crea tu cuenta para preguntar')
+        ->assertSeeText('Pregunta, responde y forma parte de la comunidad')
+        ->assertSeeText('¿Ya tienes una cuenta?')
         ->assertSeeText('Iniciar sesión')
         ->assertSee('name="password_confirmation"', false);
+});
+
+test('the email verification notice stays inside the auth card with only a message', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)->get(route('verification.notice'))
+        ->assertOk()
+        ->assertSee('auth-shell', false)
+        ->assertSee('auth-card', false)
+        ->assertDontSee('auth-form', false)
+        ->assertDontSee('<form', false)
+        ->assertDontSee('<input', false)
+        ->assertDontSee('site-header', false)
+        ->assertSeeText('Verifica tu correo electrónico')
+        ->assertSeeText('Abre el enlace que enviamos a tu correo');
+
+    $user->forceFill(['email_verified_at' => now()])->save();
+
+    $this->actingAs($user)->get(route('verification.notice'))
+        ->assertOk()
+        ->assertSee('auth-card', false)
+        ->assertDontSee('<form', false)
+        ->assertDontSee('<input', false)
+        ->assertSeeText('Tu correo ya está verificado');
 });
 
 test('guest recovery screens also omit the site header', function () {

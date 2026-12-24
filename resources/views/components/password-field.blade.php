@@ -1,5 +1,5 @@
 @props(['name' => 'password', 'label' => 'Contraseña', 'autocomplete' => 'current-password', 'prefix' => ''])
-<div>
+<div {{ $attributes }}>
     <label for="{{ $prefix.$name }}">{{ $label }}</label>
     <div class="flex items-center gap-2">
         <input class="min-w-0 grow" type="password" id="{{ $prefix.$name }}" name="{{ $name }}" autocomplete="{{ $autocomplete }}" required>

@@ -18,30 +18,30 @@
                 @if($mode === 'login')
                     <p class="muted">Entra para comentar, guardar tus hilos favoritos y seguir participando.</p>
                 @elseif($mode === 'register')
-                    <p class="muted">Crea tu cuenta para preguntar, responder y formar parte de la comunidad.</p>
+                    <p class="muted">Pregunta, responde y forma parte de la comunidad.</p>
                 @elseif($mode === 'confirm')
                     <p class="muted">Confirma tu contraseña para continuar con esta acción.</p>
                 @elseif($mode === 'forgot')
                     <p class="muted">Escribe tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
                 @endif
             </header>
-            <form action="{{ route($action) }}" method="post" class="form-stack auth-form">
+            <form action="{{ route($action) }}" method="post" @class(['form-stack', 'auth-form', 'auth-register-form' => $mode === 'register'])>
                 @csrf
                 @if($mode === 'reset')
                     <input type="hidden" name="token" value="{{ request()->route('token') }}">
                 @endif
                 @if($mode === 'register')
-                    <div><label for="username">Nombre de usuario</label><input id="username" name="username" value="{{ old('username') }}" autocomplete="username" minlength="3" maxlength="40" required><small>No se puede cambiar después.</small></div>
-                    <div><label for="name">Nombre visible</label><input id="name" name="name" value="{{ old('name') }}" autocomplete="nickname" maxlength="80" required></div>
+                    <div class="auth-field"><label for="username">Nombre de usuario</label><input id="username" name="username" value="{{ old('username') }}" autocomplete="username" minlength="3" maxlength="40" required></div>
+                    <div class="auth-field"><label for="name">Nombre visible</label><input id="name" name="name" value="{{ old('name') }}" autocomplete="nickname" maxlength="80" required></div>
                 @endif
                 @if($mode !== 'confirm')
-                    <div><label for="email">Correo electrónico</label><input type="email" id="email" name="email" value="{{ old('email', $mode === 'reset' ? request()->string('email') : '') }}" autocomplete="{{ $mode === 'login' ? 'username' : 'email' }}" maxlength="255" required></div>
+                    <div @class(['auth-field', 'auth-field-wide' => $mode === 'register'])><label for="email">Correo electrónico</label><input type="email" id="email" name="email" value="{{ old('email', $mode === 'reset' ? request()->string('email') : '') }}" autocomplete="{{ $mode === 'login' ? 'username' : 'email' }}" maxlength="255" required></div>
                 @endif
                 @if($mode !== 'forgot')
-                    <x-password-field :autocomplete="in_array($mode, ['register', 'reset']) ? 'new-password' : 'current-password'" />
+                    <x-password-field class="auth-field auth-field-wide" :autocomplete="in_array($mode, ['register', 'reset']) ? 'new-password' : 'current-password'" />
                 @endif
                 @if(in_array($mode, ['register', 'reset']))
-                    <x-password-field name="password_confirmation" label="Repite la contraseña" autocomplete="new-password" />
+                    <x-password-field class="auth-field auth-field-wide" name="password_confirmation" label="Repite la contraseña" autocomplete="new-password" />
                 @endif
                 @if($mode === 'login')
                     <label><input type="checkbox" name="remember" value="1"> Recordarme</label>
