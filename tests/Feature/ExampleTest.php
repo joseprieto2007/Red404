@@ -27,31 +27,41 @@ test('home greets the signed-in user and shows only their avatar in the header',
         ->assertDontSee('header-notifications', escape: false);
 });
 
-test('login and register share the redesigned account access layout', function () {
+test('login and register use the compact auth layout without the site header', function () {
     $this->get(route('login'))
         ->assertOk()
         ->assertSee('auth-shell', false)
-        ->assertSee('has-aside', false)
         ->assertSee('auth-card', false)
-        ->assertSee('auth-aside', false)
-        ->assertSeeText('Bienvenido de nuevo')
+        ->assertDontSee('auth-aside', false)
+        ->assertDontSee('site-header', false)
+        ->assertSeeText('Iniciar sesión')
+        ->assertSeeText('Entra para comentar')
         ->assertSeeText('Crear una cuenta');
 
     $this->get(route('register'))
         ->assertOk()
         ->assertSee('auth-shell', false)
         ->assertSee('auth-card', false)
-        ->assertSee('auth-aside', false)
-        ->assertSeeText('Únete a la comunidad')
+        ->assertDontSee('auth-aside', false)
+        ->assertDontSee('site-header', false)
+        ->assertSeeText('Crear una cuenta')
+        ->assertSeeText('Crea tu cuenta para preguntar')
         ->assertSeeText('Iniciar sesión')
         ->assertSee('name="password_confirmation"', false);
 });
 
+test('guest recovery screens also omit the site header', function () {
+    $this->get(route('password.request'))
+        ->assertOk()
+        ->assertDontSee('site-header', false)
+        ->assertSee('auth-card', false);
+});
+
 test('other screens keep the site header', function () {
-    $this->get(route('login'))
+    $this->get(route('home'))
         ->assertOk()
         ->assertSee('site-header', escape: false)
-        ->assertDontSee('site-header-home', escape: false)
+        ->assertSee('site-header-home', escape: false)
         ->assertSeeText('Entrar')
         ->assertSeeText('Registrarme');
 });
