@@ -6,6 +6,10 @@
             <x-ui-icon name="heart" /> Me gusta @if($count)<span>{{ $count }}</span>@endif
         </button>
     </form>
+@elseif(auth()->guest())
+    <a class="discussion-action action-like icon-label" href="{{ route('login') }}" aria-label="Inicia sesión para dar Me gusta">
+        <x-ui-icon name="heart" /> Me gusta @if($count)<span class="action-count">{{ $count }}</span>@endif
+    </a>
 @elseif($count)
     <span class="discussion-count icon-label"><x-ui-icon name="heart" /> {{ $count }} Me gusta</span>
 @endif

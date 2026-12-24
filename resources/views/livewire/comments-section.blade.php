@@ -22,6 +22,12 @@
                     </form>
                 @endif
             </div>
+        @elseif(auth()->guest())
+            <div class="discussion-compose">
+                <a class="discussion-action icon-label" href="{{ route('login') }}" aria-label="Inicia sesión para comentar">
+                    <x-ui-icon name="comment" /> Comentar
+                </a>
+            </div>
         @endif
         @if($comments->isNotEmpty() || ! $nested)
             <ul class="comment-list">
