@@ -6,37 +6,23 @@
         'reset' => ['Restablecer contraseña', 'password.update'],
         'confirm' => ['Confirmar contraseña', 'password.confirm'],
     };
-    $hasAside = in_array($mode, ['login', 'register'], true);
 @endphp
-<x-layout :title="$title">
-    <div @class(['auth-shell', 'has-aside' => $hasAside])>
+<x-layout :title="$title" :header="auth()->check()">
+    <div class="auth-shell">
         <section class="auth-card" aria-labelledby="auth-title">
             <a class="auth-brand" href="{{ route('home') }}" aria-label="Volver al inicio de Red404">
                 <x-logo />
             </a>
             <header class="auth-heading">
-                <p class="auth-eyebrow">
-                    @if($mode === 'login')
-                        Bienvenido de nuevo
-                    @elseif($mode === 'register')
-                        Únete a la comunidad
-                    @elseif($mode === 'forgot')
-                        Recupera tu acceso
-                    @elseif($mode === 'reset')
-                        Nueva contraseña
-                    @else
-                        Confirma tu identidad
-                    @endif
-                </p>
                 <h1 id="auth-title">{{ $title }}</h1>
                 @if($mode === 'login')
-                    <p>Entra para comentar, guardar tus hilos favoritos y seguir participando.</p>
+                    <p class="muted">Entra para comentar, guardar tus hilos favoritos y seguir participando.</p>
                 @elseif($mode === 'register')
-                    <p>Crea tu cuenta para preguntar, responder y formar parte de la comunidad.</p>
+                    <p class="muted">Crea tu cuenta para preguntar, responder y formar parte de la comunidad.</p>
                 @elseif($mode === 'confirm')
-                    <p>Confirma tu contraseña para continuar con esta acción.</p>
+                    <p class="muted">Confirma tu contraseña para continuar con esta acción.</p>
                 @elseif($mode === 'forgot')
-                    <p>Escribe tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
+                    <p class="muted">Escribe tu correo y te enviaremos un enlace para restablecer tu contraseña.</p>
                 @endif
             </header>
             <form action="{{ route($action) }}" method="post" class="form-stack auth-form">
@@ -79,26 +65,5 @@
                 </footer>
             @endif
         </section>
-        @if($hasAside)
-            <aside class="auth-aside" aria-label="Qué puedes hacer en Red404">
-                <p class="auth-aside-kicker">Comunidad de programación</p>
-                <h2>Pregunta sin miedo. Aprende en compañía.</h2>
-                <ul class="auth-perks">
-                    <li>
-                        <span class="auth-perk-icon"><x-ui-icon name="comment" /></span>
-                        <div><strong>Resuelve tus dudas</strong><span>Publica preguntas y marca las respuestas que te ayudaron.</span></div>
-                    </li>
-                    <li>
-                        <span class="auth-perk-icon"><x-ui-icon name="bookmark" /></span>
-                        <div><strong>Guarda lo importante</strong><span>Ten a mano tus hilos y aportes favoritos.</span></div>
-                    </li>
-                    <li>
-                        <span class="auth-perk-icon"><x-ui-icon name="heart" /></span>
-                        <div><strong>Comparte lo que sabes</strong><span>Comenta, responde y reconoce las mejores soluciones.</span></div>
-                    </li>
-                </ul>
-                <p class="auth-aside-note"><x-ui-icon name="code" /> Hecho para quienes escriben código.</p>
-            </aside>
-        @endif
     </div>
 </x-layout>

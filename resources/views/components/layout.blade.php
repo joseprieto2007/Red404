@@ -1,4 +1,4 @@
-@props(['title' => 'Foro de programación'])
+@props(['title' => 'Foro de programación', 'header' => true])
 <!doctype html>
 <html lang="es">
 <head>
@@ -23,25 +23,27 @@
 </head>
 <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <header @class(['site-header', 'site-header-home' => request()->routeIs('home')])>
-        <nav class="shell flex flex-wrap items-center gap-x-3 gap-y-2 py-3" aria-label="Navegación principal">
-            @unless(request()->routeIs('home'))
-                <a href="{{ route('home') }}" aria-label="Red404, inicio"><x-logo class="w-14" /></a>
-            @endunless
-            <span class="grow"></span>
-            @guest
-                <a href="{{ route('login') }}">Entrar</a>
-                <a href="{{ route('register') }}">Registrarme</a>
-            @endguest
-            @auth
-                <a class="header-profile-trigger" href="{{ route('users.show', auth()->user()->username) }}"
-                    aria-label="Mi perfil: {{ auth()->user()->name }}"
-                    @if(request()->routeIs('users.show') && request()->route('user')?->is(auth()->user())) aria-current="page" @endif>
-                    <x-avatar :user="auth()->user()" />
-                </a>
-            @endauth
-        </nav>
-    </header>
+    @if($header)
+        <header @class(['site-header', 'site-header-home' => request()->routeIs('home')])>
+            <nav class="shell flex flex-wrap items-center gap-x-3 gap-y-2 py-3" aria-label="Navegación principal">
+                @unless(request()->routeIs('home'))
+                    <a href="{{ route('home') }}" aria-label="Red404, inicio"><x-logo class="w-14" /></a>
+                @endunless
+                <span class="grow"></span>
+                @guest
+                    <a href="{{ route('login') }}">Entrar</a>
+                    <a href="{{ route('register') }}">Registrarme</a>
+                @endguest
+                @auth
+                    <a class="header-profile-trigger" href="{{ route('users.show', auth()->user()->username) }}"
+                        aria-label="Mi perfil: {{ auth()->user()->name }}"
+                        @if(request()->routeIs('users.show') && request()->route('user')?->is(auth()->user())) aria-current="page" @endif>
+                        <x-avatar :user="auth()->user()" />
+                    </a>
+                @endauth
+            </nav>
+        </header>
+    @endif
     @if(session('status'))
         <div class="toast-region">
             <p class="notice toast" role="status" data-toast>{{ session('status') }}</p>
