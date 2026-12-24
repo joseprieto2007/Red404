@@ -47,16 +47,22 @@
     @if(session('status') || (isset($errors) && $errors->any()))
         <div class="toast-region">
             @if(session('status'))
-                <p class="notice toast" role="status" data-toast>{{ session('status') }}</p>
+                <p class="toast toast-success" role="status" data-toast>
+                    <x-ui-icon name="check" />
+                    <span>{{ session('status') }}</span>
+                </p>
             @endif
             @if(isset($errors) && $errors->any())
-                <div class="notice error toast" role="alert" data-toast>
-                    <strong>Revisa los siguientes datos:</strong>
-                    <ul>
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div class="toast toast-error" role="alert" data-toast>
+                    <x-ui-icon name="alert" />
+                    <div>
+                        <strong>Revisa los siguientes datos:</strong>
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </div>
             @endif
         </div>

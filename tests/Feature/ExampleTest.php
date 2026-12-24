@@ -120,7 +120,7 @@ test('status messages render as a floating auto-dismissing toast', function () {
         ->get(route('home'))
         ->assertOk()
         ->assertSee('class="toast-region"', escape: false)
-        ->assertSee('class="notice toast"', escape: false)
+        ->assertSee('class="toast toast-success"', escape: false)
         ->assertSee('data-toast', escape: false)
         ->assertSee('Se retiró la publicación.');
 });
@@ -131,7 +131,7 @@ test('validation messages render as a floating auto-dismissing toast', function 
         ->post(route('login'), ['email' => 'persona@example.test', 'password' => 'incorrecta'])
         ->assertOk()
         ->assertSee('class="toast-region"', escape: false)
-        ->assertSee('notice error toast', escape: false)
+        ->assertSee('class="toast toast-error"', escape: false)
         ->assertSee('data-toast', escape: false)
         ->assertSeeText('Revisa los siguientes datos:');
 });
