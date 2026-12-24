@@ -198,7 +198,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 }
 .auth-brand {
     position: fixed;
-    inset-block-start: .9rem;
+    inset-block-start: clamp(1rem, 2vw, 2rem);
     inset-inline-start: clamp(1rem, 2vw, 2rem);
     z-index: 50;
     display: inline-flex;
