@@ -157,13 +157,17 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     inset-inline: 0;
     z-index: 100;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
     padding-inline: 1rem;
     pointer-events: none;
 }
 .notice.toast {
     max-width: min(100%, 36rem);
+    max-height: calc(100vh - 1.7rem);
     margin: 0;
+    overflow: auto;
     box-shadow: 0 12px 32px rgb(31 35 40 / .22);
     pointer-events: auto;
     animation: toast-in .25s ease-out both;

@@ -36,7 +36,7 @@ test('login and register use the compact auth layout without the site header', f
         ->assertDontSee('site-header', false)
         ->assertDontSee('auth-social', false)
         ->assertSeeText('Iniciar sesión')
-        ->assertSeeText('Entra para comentar')
+        ->assertDontSeeText('Entra para comentar')
         ->assertSeeText('Crear una cuenta');
 
     $this->get(route('register'))
@@ -49,7 +49,7 @@ test('login and register use the compact auth layout without the site header', f
         ->assertDontSee('site-header', false)
         ->assertDontSee('auth-social', false)
         ->assertSeeText('Crear una cuenta')
-        ->assertSeeText('Pregunta, responde y forma parte de la comunidad')
+        ->assertDontSeeText('Pregunta, responde y forma parte de la comunidad')
         ->assertSeeText('¿Ya tienes una cuenta?')
         ->assertSeeText('Iniciar sesión')
         ->assertSee('name="password_confirmation"', false);
@@ -117,8 +117,20 @@ test('status messages render as a floating auto-dismissing toast', function () {
         ->get(route('home'))
         ->assertOk()
         ->assertSee('class="toast-region"', escape: false)
+        ->assertSee('class="notice toast"', escape: false)
         ->assertSee('data-toast', escape: false)
         ->assertSee('Se retiró la publicación.');
+});
+
+test('validation messages render as a floating auto-dismissing toast', function () {
+    $this->followingRedirects()
+        ->from(route('login'))
+        ->post(route('login'), ['email' => 'persona@example.test', 'password' => 'incorrecta'])
+        ->assertOk()
+        ->assertSee('class="toast-region"', escape: false)
+        ->assertSee('notice error toast', escape: false)
+        ->assertSee('data-toast', escape: false)
+        ->assertSeeText('Revisa los siguientes datos:');
 });
 
 test('unknown routes show the branded page with a link home', function () {

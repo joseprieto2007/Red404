@@ -44,22 +44,24 @@
             </nav>
         </header>
     @endif
-    @if(session('status'))
+    @if(session('status') || (isset($errors) && $errors->any()))
         <div class="toast-region">
-            <p class="notice toast" role="status" data-toast>{{ session('status') }}</p>
+            @if(session('status'))
+                <p class="notice toast" role="status" data-toast>{{ session('status') }}</p>
+            @endif
+            @if(isset($errors) && $errors->any())
+                <div class="notice error toast" role="alert" data-toast>
+                    <strong>Revisa los siguientes datos:</strong>
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </div>
     @endif
     <main id="contenido" class="shell pt-6 pb-3">
-        @if(isset($errors) && $errors->any())
-            <div class="notice error mb-4" role="alert">
-                <strong>Revisa los siguientes datos:</strong>
-                <ul>
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
         {{ $slot }}
     </main>
     <footer class="shell site-footer">Red404 · Foro de programación</footer>
