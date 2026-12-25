@@ -20,6 +20,7 @@ class PostController extends Controller
     public function __construct(private ClassifyPost $classification, private ForumNotifications $notifications) {}
 
     public const FILTERS = [
+        'all' => 'Todos',
         'recent' => 'Recientes',
         'liked' => 'Más valoradas',
         'unresolved' => 'Sin resolver',

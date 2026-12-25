@@ -141,10 +141,12 @@ class HomeFeed extends Component
             default => $query,
         };
 
+        if ($filter === 'all') {
+            $query->orderByRaw('CASE WHEN pinned_until > ? THEN 0 ELSE 1 END', [now()]);
+        }
+
         return view('livewire.home-feed', [
-            'posts' => $query
-                ->orderByRaw('CASE WHEN pinned_until > ? THEN 0 ELSE 1 END', [now()])
-                ->latest()->orderByDesc('id')->paginate(25),
+            'posts' => $query->latest()->orderByDesc('id')->paginate(25),
             'categories' => Category::query()
                 ->where('is_active', true)
                 ->withCount(['posts' => fn (Builder $posts) => $posts

@@ -58,6 +58,25 @@ test('the home feed shows category badges with visible post counts', function ()
         ->assertSet('category', '');
 });
 
+test('pinned posts are prioritized only in the all feed view', function () {
+    $pinned = Post::factory()->create([
+        'title' => 'Publicación fijada',
+        'created_at' => now()->subDay(),
+        'pinned_until' => now()->addDay(),
+    ]);
+    $recent = Post::factory()->create([
+        'title' => 'Publicación reciente',
+        'created_at' => now(),
+    ]);
+
+    Livewire::test(HomeFeed::class)
+        ->set('filter', 'recent')
+        ->assertDontSee('Fijada')
+        ->set('filter', 'all')
+        ->assertSee($pinned->title)
+        ->assertSee($recent->title);
+});
+
 test('a category becomes visible after three published posts use it', function () {
     $category = Category::factory()->create(['name' => 'Inteligencia artificial', 'slug' => 'inteligencia-artificial']);
     Post::factory()->count(3)->for($category)->create();

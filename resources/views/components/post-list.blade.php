@@ -1,5 +1,5 @@
-@props(['posts'])
-@php($canPinPosts = request()->routeIs('home') && auth()->user()?->isAdministrator())
+@props(['posts', 'showPins' => false])
+@php($canPinPosts = $showPins && request()->routeIs('home') && auth()->user()?->isAdministrator())
 <ul {{ $attributes->class('post-list publication-list') }}>
     @forelse($posts as $post)
         @php($isResolved = ($post->answers_count ?? 0) > 0)

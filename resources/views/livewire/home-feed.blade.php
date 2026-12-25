@@ -14,6 +14,7 @@
     ];
     $categoryHues = ['programacion-general' => 215];
     $filterIcons = [
+        'all' => 'table',
         'recent' => 'calendar',
         'liked' => 'heart',
         'unresolved' => 'alert',
@@ -98,7 +99,7 @@
                     @endfor
                 </div>
                 <div class="home-post-content" wire:loading.remove>
-                    <x-post-list :posts="$posts" />
+                     <x-post-list :posts="$posts" :show-pins="$filter === 'all'" />
                 </div>
             </div>
         </section>
