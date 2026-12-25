@@ -45,8 +45,10 @@
                             <form method="post" action="{{ route('users.follow-notifications', $user) }}">
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="enabled" value="{{ $followNotificationsEnabled ? '0' : '1' }}">
-                                <button class="button primary icon-label" type="submit" aria-label="{{ $followNotificationsEnabled ? 'Desactivar notificaciones' : 'Activar notificaciones' }}">
-                                    <x-ui-icon name="bell" /> {{ $followNotificationsEnabled ? 'Notificaciones activadas' : 'Activar notificaciones' }}
+                                <button class="button primary profile-notification-toggle" type="submit"
+                                    aria-label="{{ $followNotificationsEnabled ? 'Desactivar notificaciones' : 'Activar notificaciones' }}"
+                                    title="{{ $followNotificationsEnabled ? 'Desactivar notificaciones' : 'Activar notificaciones' }}">
+                                    <x-ui-icon name="{{ $followNotificationsEnabled ? 'bell' : 'bell-off' }}" />
                                 </button>
                             </form>
                         @else

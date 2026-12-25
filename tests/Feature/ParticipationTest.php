@@ -183,7 +183,7 @@ test('users can follow profiles and receive new publication notifications', func
         ->assertRedirect()->assertSessionHas('status', 'Ahora sigues a @'.$author->username.'.');
 
     $this->actingAs($follower)->get(route('users.show', $author->username))
-        ->assertOk()->assertSeeText('Dejar de seguir')->assertSeeText('Notificaciones activadas')->assertSeeText('1 seguidor');
+        ->assertOk()->assertSeeText('Dejar de seguir')->assertSee('aria-label="Desactivar notificaciones"', false)->assertSeeText('1 seguidor');
 
     $this->actingAs($follower)->patch(route('users.follow-notifications', $author), ['enabled' => '0'])
         ->assertRedirect()->assertSessionHas('status', 'Desactivaste las notificaciones de @'.$author->username.'.');
