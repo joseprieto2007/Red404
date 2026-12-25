@@ -3,7 +3,7 @@
 <div class="editor" data-editor data-preview="{{ route('editor.preview') }}" data-upload="{{ route('media.store') }}" @if($postId) data-post="{{ $postId }}" @endif @if($answerId) data-answer="{{ $answerId }}" @endif>
     <div class="editor-toolbar" role="group" aria-label="Herramientas del editor">
         @foreach([
-            'Texto' => ['paragraph' => 'Párrafo', 'heading' => 'Encabezado', 'bold' => 'Negrita', 'italic' => 'Cursiva', 'highlight' => 'Resaltar'],
+            'Texto' => ['paragraph' => 'Párrafo', 'heading' => 'Encabezado', 'bold' => 'Negrita', 'italic' => 'Cursiva', 'highlight' => 'Resaltar', 'align-left' => 'Alinear a la izquierda', 'align-center' => 'Centrar', 'align-right' => 'Alinear a la derecha'],
             'Estructura' => ['bulletList' => 'Viñetas', 'orderedList' => 'Numeración', 'link' => 'Enlace', 'blockquote' => 'Cita'],
             'Código' => ['code' => 'Código en línea', 'codeBlock' => 'Bloque de código'],
             'Edición' => ['image' => 'Insertar imagen', 'undo' => 'Deshacer', 'redo' => 'Rehacer'],

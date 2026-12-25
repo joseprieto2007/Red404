@@ -29,6 +29,34 @@ const localImages = Image.extend({
     },
 });
 
+const textAlign = Extension.create({
+    name: 'textAlign',
+    addGlobalAttributes() {
+        return [{
+            types: ['paragraph', 'heading', 'blockquote'],
+            attributes: {
+                textAlign: {
+                    default: null,
+                    parseHTML: (element) => element.style.textAlign || null,
+                    renderHTML: (attributes) => attributes.textAlign
+                        ? { style: `text-align: ${attributes.textAlign}` }
+                        : {},
+                },
+            },
+        }];
+    },
+    addCommands() {
+        return {
+            setTextAlign: (alignment) => ({ commands }) => {
+                if (!['left', 'center', 'right'].includes(alignment)) return false;
+                return commands.updateAttributes('paragraph', { textAlign: alignment })
+                    || commands.updateAttributes('heading', { textAlign: alignment })
+                    || commands.updateAttributes('blockquote', { textAlign: alignment });
+            },
+        };
+    },
+});
+
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -83,7 +111,7 @@ function activateEditor(root) {
                 heading: { levels: [2, 3, 4] },
                 link: { openOnClick: false, autolink: false, linkOnPaste: false },
             }),
-            localImages, Highlight, uploadPosition,
+            localImages, Highlight, uploadPosition, textAlign,
         ],
         editorProps: {
             attributes: { role: 'textbox', 'aria-label': 'Contenido de la publicación', 'aria-multiline': 'true' },
@@ -120,6 +148,10 @@ function activateEditor(root) {
                 button.disabled = !preview.hidden || !instance.can()[command]();
             } else if (['paragraph', 'heading', 'bold', 'italic', 'bulletList', 'orderedList', 'link', 'blockquote', 'code', 'codeBlock', 'highlight'].includes(command)) {
                 button.setAttribute('aria-pressed', String(instance.isActive(command)));
+            } else if (command.startsWith('align-')) {
+                button.setAttribute('aria-pressed', String(instance.getAttributes('paragraph').textAlign === command.slice(6)
+                    || instance.getAttributes('heading').textAlign === command.slice(6)
+                    || instance.getAttributes('blockquote').textAlign === command.slice(6)));
             }
             if (command !== 'preview') button.disabled ||= !preview.hidden;
         }
@@ -220,6 +252,9 @@ function activateEditor(root) {
         code: (chain) => chain.toggleCode(),
         codeBlock: (chain) => chain.toggleCodeBlock({ language: language.value }),
         highlight: (chain) => chain.toggleHighlight(),
+        'align-left': (chain) => chain.setTextAlign('left'),
+        'align-center': (chain) => chain.setTextAlign('center'),
+        'align-right': (chain) => chain.setTextAlign('right'),
         undo: (chain) => chain.undo(),
         redo: (chain) => chain.redo(),
     };

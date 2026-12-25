@@ -87,7 +87,9 @@ class RichDocument
         }
 
         match ($type) {
-            'heading' => $this->attrs($attrs, ['level'], in_array($attrs['level'] ?? null, [2, 3, 4], true)),
+            'paragraph', 'heading', 'blockquote' => $this->attrs($attrs, $type === 'heading' ? ['level', 'textAlign'] : ['textAlign'],
+                ($type !== 'heading' || in_array($attrs['level'] ?? null, [2, 3, 4], true))
+                && in_array($attrs['textAlign'] ?? null, [null, 'left', 'center', 'right'], true)),
             'orderedList' => $this->attrs($attrs, ['start', 'type'], is_int($attrs['start'] ?? 1) && ($attrs['start'] ?? 1) >= 1
                 && ($attrs['start'] ?? 1) <= 1000000 && in_array($attrs['type'] ?? null, [null, 'a', 'A', 'i', 'I', '1'], true)),
             'codeBlock' => $this->attrs($attrs, ['language'], is_string($attrs['language'] ?? 'plaintext')
@@ -227,7 +229,9 @@ class RichDocument
         return match ($type) {
             'doc' => $inner,
             'text' => $this->renderText($node['text'], $node['marks'] ?? []),
-            'heading' => "<h{$attrs['level']}>{$inner}</h{$attrs['level']}>",
+            'heading' => $this->renderBlock("<h{$attrs['level']}", $attrs, $inner, 'h'.$attrs['level']),
+            'paragraph' => $this->renderBlock('<p', $attrs, $inner, 'p'),
+            'blockquote' => $this->renderBlock('<blockquote', $attrs, $inner, 'blockquote'),
             'hardBreak' => '<br>',
             'horizontalRule' => '<hr>',
             'orderedList' => '<ol start="'.(int) ($attrs['start'] ?? 1).'" type="'.e($attrs['type'] ?? '1').'">'.$inner.'</ol>',
@@ -235,6 +239,14 @@ class RichDocument
             'codeBlock' => $this->renderCode($inner, $attrs['language'] ?? 'plaintext'),
             default => isset(self::TAGS[$type]) ? '<'.self::TAGS[$type].'>'.$inner.'</'.self::TAGS[$type].'>' : '',
         };
+    }
+
+    /** @param array<string, mixed> $attrs */
+    private function renderBlock(string $openingTag, array $attrs, string $inner, string $tag): string
+    {
+        $style = isset($attrs['textAlign']) ? ' style="text-align: '.$attrs['textAlign'].'"' : '';
+
+        return $openingTag.$style.'>'.$inner.'</'.$tag.'>';
     }
 
     /** @param list<array{type: string, attrs?: array{href?: string}}> $marks */

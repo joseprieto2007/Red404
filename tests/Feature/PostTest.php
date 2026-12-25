@@ -17,11 +17,11 @@ test('publishes a question with ordered rich text and privately stored media', f
         'image' => UploadedFile::fake()->image('diagrama.png'),
     ])->assertCreated()->json('src');
     $document = ['type' => 'doc', 'content' => [
-        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Primer párrafo con texto para la publicación.']]],
+        ['type' => 'paragraph', 'attrs' => ['textAlign' => 'center'], 'content' => [['type' => 'text', 'text' => 'Primer párrafo con texto para la publicación.']]],
         ['type' => 'codeBlock', 'attrs' => ['language' => 'php'], 'content' => [['type' => 'text', 'text' => "    echo '<p>';"]]],
         ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Párrafo intermedio.']]],
         ['type' => 'image', 'attrs' => ['src' => $image, 'alt' => 'Diagrama']],
-        ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => 'Conclusión']]],
+        ['type' => 'heading', 'attrs' => ['level' => 2, 'textAlign' => 'right'], 'content' => [['type' => 'text', 'text' => 'Conclusión']]],
     ]];
 
     $this->post(route('posts.store'), [
@@ -35,6 +35,8 @@ test('publishes a question with ordered rich text and privately stored media', f
     expect($post->document)->toEqual($document);
     $this->get(route('posts.show', $post))->assertOk()
         ->assertSeeInOrder(['Primer párrafo', '    echo', 'Párrafo intermedio', 'Diagrama', 'Conclusión'])
+        ->assertSeeHtml('<p style="text-align: center">')
+        ->assertSeeHtml('<h2 style="text-align: right">')
         ->assertDontSee('data-editor-toolbar', escape: false);
     $this->get($image)->assertOk();
 });
@@ -87,6 +89,26 @@ test('rejects a formatting-only post and leaves no publication behind', function
         'category_id' => $category->id,
         'tag_names' => [$tag->name],
         'document' => '{"type":"doc","content":[{"type":"paragraph"}]}',
+    ])->assertUnprocessable()->assertJsonValidationErrors('document');
+
+    $this->assertDatabaseCount('posts', 0);
+});
+
+test('rejects unsupported text alignment in rich content', function () {
+    $author = User::factory()->create();
+    $category = Category::factory()->create();
+    $document = ['type' => 'doc', 'content' => [
+        ['type' => 'paragraph', 'attrs' => ['textAlign' => 'justify'], 'content' => [
+            ['type' => 'text', 'text' => 'Contenido suficientemente extenso para probar la validación de alineación.'],
+        ]],
+    ]];
+
+    $this->actingAs($author)->postJson(route('posts.store'), [
+        'title' => 'Alineación no permitida',
+        'type' => Post::QUESTION,
+        'category_id' => $category->id,
+        'tag_names' => ['prueba'],
+        'document' => json_encode($document),
     ])->assertUnprocessable()->assertJsonValidationErrors('document');
 
     $this->assertDatabaseCount('posts', 0);

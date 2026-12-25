@@ -3,6 +3,9 @@
     @switch($name)
         @case('paragraph') <path d="M12 20V4H9a4 4 0 0 0 0 8h3m5 8V4H9" /> @break
         @case('heading') <path d="M5 5v14m14-14v14M5 12h14" /> @break
+        @case('align-left') <path d="M4 6h16M4 10h11M4 14h16M4 18h11" /> @break
+        @case('align-center') <path d="M4 6h16M7 10h10M4 14h16M7 18h10" /> @break
+        @case('align-right') <path d="M4 6h16M9 10h11M4 14h16M9 18h11" /> @break
         @case('bold') <path d="M7 12h7a4 4 0 0 1 0 8H7V4h6a4 4 0 0 1 0 8" /> @break
         @case('italic') <path d="M10 4h8M6 20h8m2-16L8 20" /> @break
         @case('bulletList') <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /> @break
