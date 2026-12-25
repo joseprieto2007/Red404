@@ -539,7 +539,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-pin-options label { display: flex; align-items: center; gap: .5rem; padding: .55rem .65rem; border: 1px solid var(--divider); border-radius: 5px; cursor: pointer; }
 .post-pin-options label:has(input:checked) { border-color: var(--focus); background: var(--subtle); }
 .post-pin-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
-.post-pin-unpin { margin: 0 1.25rem 1.25rem; padding: 0; border: 0; background: transparent; color: var(--danger, #dc2626); font: inherit; cursor: pointer; }
+.post-pin-dialog > form:last-child { padding: 0 1.25rem 1.25rem; text-align: right; }
+.post-pin-unpin { margin: 0; padding: 0; border: 0; background: transparent; color: var(--danger, #dc2626); font: inherit; cursor: pointer; }
 @media (max-width: 35.99rem) {
     .publication-list > .post-row { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .post-stats { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .3rem; }

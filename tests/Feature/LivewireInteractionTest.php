@@ -77,7 +77,9 @@ test('pinned posts are prioritized only in the all feed view', function () {
         ->set('filter', 'all')
         ->assertSee($pinned->title)
         ->assertSee($recent->title)
-        ->assertSee('data-pin-open', escape: false);
+        ->assertSee('data-pin-open', escape: false)
+        ->assertSee('Editar periodo')
+        ->assertSee('Quitar fijado');
 });
 
 test('a category becomes visible after three published posts use it', function () {

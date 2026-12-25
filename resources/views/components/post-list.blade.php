@@ -54,7 +54,7 @@
                                 <form method="post" action="{{ route('admin.posts.pin', $post) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <h2>Fijar publicación</h2>
+                                    <h2>{{ $post->pinned_until?->isFuture() ? 'Editar fijado' : 'Fijar publicación' }}</h2>
                                     <p>¿Por cuánto tiempo quieres fijar este mensaje?</p>
                                     <div class="post-pin-options">
                                         @foreach(['24' => '24 horas', '72' => '3 días', '168' => '7 días', '720' => '30 días'] as $hours => $label)
@@ -66,7 +66,7 @@
                                     </div>
                                     <div class="post-pin-actions">
                                         <button type="button" class="button" data-pin-close>Cancelar</button>
-                                        <button type="submit" class="button primary">Fijar mensaje</button>
+                                        <button type="submit" class="button primary">{{ $post->pinned_until?->isFuture() ? 'Editar periodo' : 'Fijar mensaje' }}</button>
                                     </div>
                                 </form>
                                 @if($post->pinned_until?->isFuture())
