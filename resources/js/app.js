@@ -273,7 +273,7 @@ const animatePostAction = (button) => {
 new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
         if (!(mutation.target instanceof HTMLButtonElement)
-            || !mutation.target.matches('.action-like, .post-like-toggle')
+            || !mutation.target.matches('.action-like, .action-bookmark, .post-like-toggle')
             || mutation.oldValue === mutation.target.getAttribute('aria-pressed')) {
             return;
         }
