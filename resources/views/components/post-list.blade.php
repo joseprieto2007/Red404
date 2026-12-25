@@ -3,7 +3,11 @@
     @forelse($posts as $post)
         @php($isResolved = ($post->answers_count ?? 0) > 0)
         @php($isDraft = $post->published_at === null)
-        <li class="post-row">
+        <li @class([
+            'post-row',
+            'post-row-moderator' => $post->author?->role === \App\Models\User::ROLE_MODERATOR,
+            'post-row-administrator' => $post->author?->role === \App\Models\User::ROLE_ADMINISTRATOR,
+        ])>
             <div class="post-stats" aria-label="Actividad de la publicación">
                 <div @class(['post-stat', 'is-resolved' => ($post->answers_count ?? 0) > 0])>
                     <strong>{{ $post->answers_count ?? 0 }}</strong>
