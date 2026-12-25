@@ -69,11 +69,11 @@
                         <x-ui-icon name="search" />
                         <input type="search" id="q" maxlength="160" wire:model.live.debounce.250ms="q" placeholder="Buscar en el foro" autocomplete="off">
                     </span>
-                    <span class="search-status muted" wire:loading wire:target="gotoPage,previousPage,nextPage,setPage,toggleCategory,toggleType,q,category,tag,type,filter" role="status">Actualizando…</span>
+                    <span class="search-status muted" wire:loading role="status">Actualizando…</span>
                 </div>
             </div>
             <div class="home-post-list-state">
-                <div class="post-list-skeleton" wire:loading.flex wire:target="gotoPage,previousPage,nextPage,setPage,toggleCategory,toggleType,q,category,tag,type,filter" aria-hidden="true">
+                <div class="post-list-skeleton" wire:loading.flex aria-hidden="true">
                     @for($skeletonIndex = 0; $skeletonIndex < 3; $skeletonIndex++)
                         <article class="post-row skeleton-post-row">
                             <div class="skeleton-post-stats">
@@ -97,7 +97,7 @@
                         </article>
                     @endfor
                 </div>
-                <div wire:loading.remove wire:target="gotoPage,previousPage,nextPage,setPage,toggleCategory,toggleType,q,category,tag,type,filter">
+                <div wire:loading.remove>
                     <x-post-list :posts="$posts" />
                 </div>
             </div>
