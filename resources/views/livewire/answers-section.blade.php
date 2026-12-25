@@ -26,8 +26,19 @@
                 @endif
             </div>
         @endif
-        @forelse($answers as $answer)
-            <article id="answer-{{ $answer->id }}" class="answer-row" wire:key="answer-{{ $answer->id }}">
+        <div class="discussion-list-skeleton" wire:loading.flex wire:target="gotoPage,previousPage,nextPage,setPage" aria-hidden="true">
+            @for($skeletonIndex = 0; $skeletonIndex < 2; $skeletonIndex++)
+                <article class="answer-row skeleton-discussion-row">
+                    <span class="skeleton-block skeleton-meta-line"></span>
+                    <span class="skeleton-block skeleton-title"></span>
+                    <span class="skeleton-block skeleton-line"></span>
+                    <span class="skeleton-block skeleton-line skeleton-line-short"></span>
+                </article>
+            @endfor
+        </div>
+        <div wire:loading.remove wire:target="gotoPage,previousPage,nextPage,setPage">
+            @forelse($answers as $answer)
+                <article id="answer-{{ $answer->id }}" class="answer-row" wire:key="answer-{{ $answer->id }}">
                 <div class="post-meta">
                     @if($accepted === $answer->id)<span class="resolved icon-label"><x-ui-icon name="check" /> Solución aceptada</span>@endif
                     <x-author :user="$answer->author" />
@@ -98,12 +109,13 @@
                         :section-id="$focused ? 'comentarios' : 'comentarios-'.$answer->id"
                         wire:key="answer-comments-{{ $answer->id }}" />
                 @endif
-            </article>
-        @empty
-            <p class="muted">Todavía no hay respuestas.</p>
-        @endforelse
-        @if(! $focused)
-            {{ $answers->links() }}
-        @endif
+                </article>
+            @empty
+                <p class="muted">Todavía no hay respuestas.</p>
+            @endforelse
+            @if(! $focused)
+                {{ $answers->links() }}
+            @endif
+        </div>
     </section>
 </div>

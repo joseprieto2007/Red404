@@ -434,6 +434,10 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .skeleton-line-short { width: 42%; }
 .skeleton-pill { width: 5.5rem; height: 2rem; border-radius: 999px; }
 .skeleton-pill-small { width: 3.5rem; }
+.discussion-list-skeleton { display: flex; flex-direction: column; gap: .5rem; margin-block: 1rem; }
+.skeleton-discussion-row, .skeleton-comment-row { display: grid; gap: .65rem; padding: .85rem 0; border-block-end: 1px solid var(--divider); }
+.skeleton-discussion-row .skeleton-title { width: 38%; }
+.skeleton-comment-row .skeleton-line { width: 92%; }
 @keyframes skeleton-shimmer {
     0% { background-position: 100% 0; }
     100% { background-position: -100% 0; }

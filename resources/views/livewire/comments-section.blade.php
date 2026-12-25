@@ -29,15 +29,26 @@
                 </a>
             </div>
         @endif
-        @if($comments->isNotEmpty() || ! $nested)
-            <ul class="comment-list">
-                @forelse($comments as $comment)
-                    @include('livewire.comment-item', ['comment' => $comment, 'isReply' => false])
-                @empty
-                    <li class="muted">Todavía no hay comentarios.</li>
-                @endforelse
-            </ul>
-        @endif
-        {{ $comments->links() }}
+        <div class="discussion-list-skeleton" wire:loading.flex wire:target="gotoPage,previousPage,nextPage,setPage" aria-hidden="true">
+            @for($skeletonIndex = 0; $skeletonIndex < 3; $skeletonIndex++)
+                <article class="skeleton-comment-row">
+                    <span class="skeleton-block skeleton-meta-line"></span>
+                    <span class="skeleton-block skeleton-line"></span>
+                    <span class="skeleton-block skeleton-line skeleton-line-short"></span>
+                </article>
+            @endfor
+        </div>
+        <div wire:loading.remove wire:target="gotoPage,previousPage,nextPage,setPage">
+            @if($comments->isNotEmpty() || ! $nested)
+                <ul class="comment-list">
+                    @forelse($comments as $comment)
+                        @include('livewire.comment-item', ['comment' => $comment, 'isReply' => false])
+                    @empty
+                        <li class="muted">Todavía no hay comentarios.</li>
+                    @endforelse
+                </ul>
+            @endif
+            {{ $comments->links() }}
+        </div>
     </section>
 </div>
