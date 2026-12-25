@@ -836,6 +836,8 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
 .report-form-actions > button { justify-self: auto; }
 summary { color: var(--link); cursor: pointer; }
 .admin-nav { margin-bottom: 1rem; font-size: .875rem; }
+.admin-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
+.admin-page-heading h1 { margin-block: 0; }
 .admin-target-layout { width: 100%; }
 .admin-user-summary { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--divider); }
 .admin-user-summary .author-large { flex: 0 0 auto; }

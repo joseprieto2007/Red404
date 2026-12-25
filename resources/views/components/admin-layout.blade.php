@@ -16,6 +16,14 @@
             <h1>{{ $title }}</h1>
             {{ $slot }}
         </div>
+    @elseif(request()->routeIs('admin.posts'))
+        <div class="admin-page-heading">
+            <h1>{{ $title }}</h1>
+            @if(auth()->user()?->mayParticipate('publish'))
+                <a class="button primary icon-label" href="{{ route('posts.create') }}"><x-ui-icon name="plus" /> Crear publicación</a>
+            @endif
+        </div>
+        {{ $slot }}
     @else
         <h1>{{ $title }}</h1>
         {{ $slot }}
