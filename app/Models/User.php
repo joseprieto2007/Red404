@@ -125,6 +125,19 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return self::ROLE_LABELS[$this->role];
     }
 
+    public static function compactCount(int $count): string
+    {
+        foreach ([1_000_000_000 => 'B', 1_000_000 => 'M', 1_000 => 'K'] as $threshold => $suffix) {
+            if ($count >= $threshold) {
+                $value = $count / $threshold;
+
+                return rtrim(rtrim(number_format($value, 1, '.', ''), '0'), '.').$suffix;
+            }
+        }
+
+        return (string) $count;
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function followers(): BelongsToMany
     {

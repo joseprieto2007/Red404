@@ -2,7 +2,7 @@
     <div class="profile-layout">
         <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
-            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator(), 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR])>{{ $user->roleLabel() }}</span> · {{ $user->followers_count }} {{ $user->followers_count === 1 ? 'seguidor' : 'seguidores' }}</p>
+            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator(), 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR])>{{ $user->roleLabel() }}</span> · {{ \App\Models\User::compactCount($user->followers_count) }} {{ $user->followers_count === 1 ? 'seguidor' : 'seguidores' }}</p>
             @if($user->bio)
                 @php
                     $bio = $user->bio;
