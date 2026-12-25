@@ -530,7 +530,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-pin-button:hover { border-color: var(--divider); background: var(--subtle); color: var(--link); }
 .post-pin-button .ui-icon, .post-pin-status .ui-icon { width: .9rem; height: .9rem; }
 .post-pin-status { color: var(--link); font-size: .75rem; }
-.post-pin-dialog { width: min(25rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); }
+.post-pin-dialog { position: fixed; inset: 50% auto auto 50%; width: min(25rem, calc(100% - 2rem)); max-width: calc(100% - 2rem); margin: 0; padding: 0; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); transform: translate(-50%, -50%); }
 .post-pin-dialog::backdrop { background: rgb(0 0 0 / .45); }
 .post-pin-dialog form { padding: 1.25rem; }
 .post-pin-dialog h2 { margin: 0; font-size: 1.1rem; }
