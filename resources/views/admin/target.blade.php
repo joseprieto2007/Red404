@@ -37,7 +37,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div><label for="moderation-reason">Motivo</label><textarea name="reason" id="moderation-reason" rows="3" required maxlength="1500"></textarea></div>
+                        <div><label for="moderation-reason">Motivo</label><textarea name="reason" id="moderation-reason" rows="3" required maxlength="1500" data-autosize></textarea></div>
                         <button type="submit" class="primary">Aplicar acción</button>
                     </form>
                     @if($kind === 'post')
@@ -78,7 +78,7 @@
                                 <p class="muted">Hasta cinco etiquetas. Pulsa Enter para añadir cada una.</p>
                                 <p class="tag-feedback field-error" data-tag-feedback role="status" aria-live="polite"></p>
                             </div>
-                            <div><label for="classification-reason">Motivo del cambio</label><textarea name="reason" id="classification-reason" rows="2" required maxlength="1500"></textarea></div>
+                            <div><label for="classification-reason">Motivo del cambio</label><textarea name="reason" id="classification-reason" rows="2" required maxlength="1500" data-autosize></textarea></div>
                             <button type="submit">Guardar clasificación</button>
                         </form>
                     </section>

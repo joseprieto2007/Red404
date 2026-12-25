@@ -855,7 +855,7 @@ summary { color: var(--link); cursor: pointer; }
 .admin-target-actions .section-rule h2 { margin: 0 0 1rem; font-size: 1.2rem; }
 .admin-target-actions .form-stack { margin-block: 0; }
 .admin-target-actions .form-stack select { min-width: 10rem; }
-.admin-target-actions .form-stack textarea { min-height: 7rem; resize: vertical; }
+.admin-target-actions .form-stack textarea { min-height: 7rem; }
 .admin-target-actions .section-rule > .button { margin-top: 1rem; }
 .admin-report-list { margin-block: 1rem; }
 .admin-report-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--divider); }
