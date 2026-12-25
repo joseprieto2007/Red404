@@ -392,6 +392,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .profile-heading-actions .notification-badge { position: absolute; top: -.55rem; right: -.55rem; min-width: 1.2rem; height: 1.2rem; padding-inline: .2rem; border: 2px solid var(--surface); font-size: .62rem; }
 .profile-notification-toggle { display: inline-grid; width: 2.35rem; padding: .45rem; place-items: center; }
 .profile-notification-toggle .ui-icon { width: 1.1rem; height: 1.1rem; }
+.account-user-list { display: grid; gap: .65rem; margin: 1rem 0; padding: 0; list-style: none; }
+.account-user-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .8rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--surface); }
 .profile-tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--divider); }
 .profile-tabs a { padding: .45rem .6rem; border-bottom: 2px solid transparent; color: var(--ink); text-decoration: none; }
 .profile-tabs a:hover { background: var(--subtle); }

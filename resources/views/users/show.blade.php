@@ -82,7 +82,6 @@
                 @if($isOwnProfile)
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'drafts']) }}" data-list-loading @if($tab === 'drafts') aria-current="page" @endif>Borradores <span>{{ $counts['drafts'] }}</span></a>
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}" data-list-loading @if($tab === 'saved') aria-current="page" @endif>Guardados <span>{{ $counts['saved'] }}</span></a>
-                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'likes']) }}" data-list-loading @if($tab === 'likes') aria-current="page" @endif>Me gusta <span>{{ $counts['likes'] }}</span></a>
                 @endif
             </nav>
             <div class="paginated-list-state">
@@ -92,7 +91,7 @@
                     @endfor
                 </div>
                 <div class="paginated-list-content">
-                    @if(in_array($tab, ['saved', 'likes'], true))
+                    @if($tab === 'saved')
                         <x-post-list :posts="$items" />
                     @elseif(in_array($tab, ['posts', 'drafts'], true))
                         <x-post-list :posts="$items" />

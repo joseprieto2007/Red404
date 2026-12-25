@@ -20,7 +20,7 @@ class ProfileController extends Controller
     public function __invoke(Request $request, User $user): View
     {
         $tab = $request->query('tab');
-        $tab = in_array($tab, ['posts', 'drafts', 'answers', 'solutions', 'saved', 'likes'], true) ? $tab : 'posts';
+        $tab = in_array($tab, ['posts', 'drafts', 'answers', 'solutions', 'saved'], true) ? $tab : 'posts';
 
         return $this->showProfile($request, $user, $tab);
     }
@@ -66,7 +66,7 @@ class ProfileController extends Controller
     private function showProfile(Request $request, User $user, string $tab): View
     {
         $isOwnProfile = $request->user()?->is($user) ?? false;
-        abort_if(in_array($tab, ['drafts', 'saved', 'likes'], true) && ! $isOwnProfile, 404);
+        abort_if(in_array($tab, ['drafts', 'saved'], true) && ! $isOwnProfile, 404);
         $user->loadCount('followers');
         $following = ! $isOwnProfile
             ? $request->user()?->following()->whereKey($user->id)->first()
@@ -87,9 +87,6 @@ class ProfileController extends Controller
             $counts['saved'] = Post::visible()
                 ->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
                 ->count();
-            $counts['likes'] = Post::visible()
-                ->whereHas('likes', fn (Builder $users) => $users->whereKey($user->id))
-                ->count();
         }
 
         if ($tab === 'posts') {
@@ -102,10 +99,9 @@ class ProfileController extends Controller
                 ->with($this->postRelations())
                 ->withCount(['likes', 'markedComments as answers_count'])
                 ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
-        } elseif (in_array($tab, ['saved', 'likes'], true)) {
+        } elseif ($tab === 'saved') {
             $items = Post::visible()
-                ->when($tab === 'saved', fn (Builder $posts) => $posts->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id)))
-                ->when($tab === 'likes', fn (Builder $posts) => $posts->whereHas('likes', fn (Builder $users) => $users->whereKey($user->id)))
+                ->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
                 ->with($this->postRelations())
                 ->withCount(['likes', 'markedComments as answers_count'])
                 ->latest()->orderByDesc('id')->paginate(20)->withQueryString();

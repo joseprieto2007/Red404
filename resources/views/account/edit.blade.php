@@ -20,6 +20,19 @@
                     </li>
                 @endforeach
             </ul>
+            <p class="sidebar-label">Actividad</p>
+            <ul>
+                @foreach([
+                    'me-gusta' => ['heart', 'Me gusta'],
+                    'siguiendo' => ['user', 'Siguiendo'],
+                    'seguidores' => ['user', 'Seguidores'],
+                ] as $key => [$icon, $label])
+                    <li>
+                        <a class="icon-label" href="{{ route('account.edit', ['section' => $key]) }}"
+                            @if($section === $key) aria-current="page" @endif><x-ui-icon :name="$icon" /> {{ $label }}</a>
+                    </li>
+                @endforeach
+            </ul>
             <p class="sidebar-label">Accesos</p>
             <ul>
                 <li>
@@ -147,6 +160,29 @@
                     <x-password-field prefix="delete-" />
                     <button class="danger" type="submit">Eliminar mi cuenta permanentemente</button>
                 </form>
+            </section>
+            @break
+            @case('me-gusta')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">Publicaciones que te gustan</h2>
+                <x-post-list :posts="$items" />
+            </section>
+            @break
+            @case('siguiendo')
+            @case('seguidores')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">{{ $section === 'siguiendo' ? 'Perfiles que sigues' : 'Tus seguidores' }}</h2>
+                <ul class="account-user-list">
+                    @forelse($items as $person)
+                        <li>
+                            <x-author :user="$person" />
+                            <span class="muted">{{ \App\Models\User::compactCount($person->followers_count) }} {{ $person->followers_count === 1 ? 'seguidor' : 'seguidores' }}</span>
+                        </li>
+                    @empty
+                        <li class="muted">{{ $section === 'siguiendo' ? 'Todavía no sigues a ningún perfil.' : 'Todavía no tienes seguidores.' }}</li>
+                    @endforelse
+                </ul>
+                {{ $items->links() }}
             </section>
             @break
             @endswitch

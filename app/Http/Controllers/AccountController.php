@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\ProtectAdministrators;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -25,12 +26,23 @@ class AccountController extends Controller
         $sessions = $section === 'sesiones' && config('session.driver') === 'database'
             ? DB::table('sessions')->where('user_id', $user->id)->latest('last_activity')->get()
             : collect();
+        $items = match ($section) {
+            'me-gusta' => Post::visible()
+                ->whereHas('likes', fn ($users) => $users->whereKey($user->id))
+                ->with(['author', 'category', 'tags'])
+                ->withCount(['likes', 'markedComments as answers_count'])
+                ->latest()->orderByDesc('id')->paginate(20)->withQueryString(),
+            'siguiendo' => $user->following()->withCount('followers')->orderBy('username')->paginate(20)->withQueryString(),
+            'seguidores' => $user->followers()->withCount('followers')->orderBy('username')->paginate(20)->withQueryString(),
+            default => collect(),
+        };
 
         return view('account.edit', [
             'section' => $section,
             'user' => $user,
             'sessions' => $sessions,
             'currentSession' => $request->session()->getId(),
+            'items' => $items,
         ]);
     }
 

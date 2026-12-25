@@ -153,22 +153,21 @@ test('saved publications are a private tab on the owner profile', function () {
     $likedPost->likes()->attach($owner);
     $profile = route('users.show', $owner->username);
     $saved = route('users.show', ['user' => $owner->username, 'tab' => 'saved']);
-    $likes = route('users.show', ['user' => $owner->username, 'tab' => 'likes']);
+    $likes = route('account.edit', ['section' => 'me-gusta']);
 
     $this->get($profile)->assertOk()->assertDontSee('Guardados');
     $this->get($profile)->assertDontSee('Me gusta');
     $this->get($saved)->assertNotFound();
-    $this->get($likes)->assertNotFound();
+    $this->get($likes)->assertRedirectToRoute('login');
     $this->actingAs($otherUser)->get($profile)->assertOk()->assertDontSee('Guardados');
     $this->get($profile)->assertDontSee('Me gusta');
     $this->get($saved)->assertNotFound();
-    $this->get($likes)->assertNotFound();
+    $this->get($likes)->assertOk();
 
     $this->actingAs($owner)->get($profile)->assertOk()
         ->assertSee($saved)
-        ->assertSee($likes)
         ->assertSee('Guardados <span>1</span>', escape: false)
-        ->assertSee('Me gusta <span>1</span>', escape: false);
+        ->assertDontSee('Me gusta <span>1</span>', escape: false);
     $this->get($saved)->assertOk()->assertSee($post->title)->assertDontSee('Solo tú puedes ver esta lista.');
     $this->get($likes)->assertOk()->assertSee($likedPost->title)->assertDontSee('Solo tú puedes ver esta lista.');
 });
@@ -184,6 +183,8 @@ test('users can follow profiles and receive new publication notifications', func
 
     $this->actingAs($follower)->get(route('users.show', $author->username))
         ->assertOk()->assertSeeText('Dejar de seguir')->assertSee('aria-label="Desactivar notificaciones"', false)->assertSeeText('1 seguidor');
+    $this->get(route('account.edit', ['section' => 'siguiendo']))->assertOk()->assertSeeText($author->name);
+    $this->actingAs($author)->get(route('account.edit', ['section' => 'seguidores']))->assertOk()->assertSeeText($follower->name);
 
     $this->actingAs($follower)->patch(route('users.follow-notifications', $author), ['enabled' => '0'])
         ->assertRedirect()->assertSessionHas('status', 'Desactivaste las notificaciones de @'.$author->username.'.');
