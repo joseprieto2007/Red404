@@ -37,26 +37,28 @@
                 <h1>Actividad <span class="sr-only">de {{ $user->name }}</span></h1>
                 <div class="profile-heading-actions">
                     @if(! $isOwnProfile && auth()->user()?->isActive())
-                        @if($isFollowing)
-                            <form method="post" action="{{ route('users.unfollow', $user) }}">
-                                @csrf @method('DELETE')
-                                <button class="button primary icon-label" type="submit"><x-ui-icon name="user" /> Dejar de seguir</button>
-                            </form>
-                            <form method="post" action="{{ route('users.follow-notifications', $user) }}">
-                                @csrf @method('PATCH')
-                                <input type="hidden" name="enabled" value="{{ $followNotificationsEnabled ? '0' : '1' }}">
-                                <button class="button primary profile-notification-toggle" type="submit"
-                                    aria-label="{{ $followNotificationsEnabled ? 'Desactivar notificaciones' : 'Activar notificaciones' }}"
-                                    title="{{ $followNotificationsEnabled ? 'Desactivar notificaciones' : 'Activar notificaciones' }}">
-                                    <x-ui-icon name="{{ $followNotificationsEnabled ? 'bell' : 'bell-off' }}" />
-                                </button>
-                            </form>
-                        @else
-                            <form method="post" action="{{ route('users.follow', $user) }}">
-                                @csrf
-                                <button class="button primary icon-label" type="submit"><x-ui-icon name="user" /> Seguir perfil</button>
-                            </form>
-                        @endif
+                        <div class="profile-follow-actions">
+                            @if($isFollowing)
+                                <form method="post" action="{{ route('users.unfollow', $user) }}">
+                                    @csrf @method('DELETE')
+                                    <button class="button primary icon-label" type="submit"><x-ui-icon name="user" /> Dejar de seguir</button>
+                                </form>
+                                <form method="post" action="{{ route('users.follow-notifications', $user) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="enabled" value="{{ $followNotificationsEnabled ? '0' : '1' }}">
+                                    <button class="button primary profile-notification-toggle" type="submit"
+                                        aria-label="{{ $followNotificationsEnabled ? 'Desactivar notificaciones' : 'Activar notificaciones' }}"
+                                        title="{{ $followNotificationsEnabled ? 'Desactivar notificaciones' : 'Activar notificaciones' }}">
+                                        <x-ui-icon name="{{ $followNotificationsEnabled ? 'bell' : 'bell-off' }}" />
+                                    </button>
+                                </form>
+                            @else
+                                <form method="post" action="{{ route('users.follow', $user) }}">
+                                    @csrf
+                                    <button class="button primary icon-label" type="submit"><x-ui-icon name="user" /> Seguir perfil</button>
+                                </form>
+                            @endif
+                        </div>
                     @endif
                     @if($isOwnProfile && $tab === 'posts' && auth()->user()?->mayParticipate('publish'))
                         <a class="button primary icon-label" href="{{ route('posts.create') }}"><x-ui-icon name="plus" /> Crear publicación</a>
