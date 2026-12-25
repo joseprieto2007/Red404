@@ -59,6 +59,7 @@ test('the home feed shows category badges with visible post counts', function ()
 });
 
 test('pinned posts are prioritized only in the all feed view', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $pinned = Post::factory()->create([
         'title' => 'Publicación fijada',
         'created_at' => now()->subDay(),
@@ -69,12 +70,14 @@ test('pinned posts are prioritized only in the all feed view', function () {
         'created_at' => now(),
     ]);
 
-    Livewire::test(HomeFeed::class)
+    $component = Livewire::actingAs($administrator)->test(HomeFeed::class)
         ->set('filter', 'recent')
         ->assertDontSee('Fijada')
+        ->assertDontSee('data-pin-open', escape: false)
         ->set('filter', 'all')
         ->assertSee($pinned->title)
-        ->assertSee($recent->title);
+        ->assertSee($recent->title)
+        ->assertSee('data-pin-open', escape: false);
 });
 
 test('a category becomes visible after three published posts use it', function () {
