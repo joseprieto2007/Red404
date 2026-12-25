@@ -359,18 +359,21 @@ const openImageLightbox = (image) => {
     controls.className = 'image-lightbox-controls';
     const zoomOut = document.createElement('button');
     zoomOut.type = 'button';
+    zoomOut.className = 'image-lightbox-zoom-button';
     zoomOut.setAttribute('aria-label', 'Alejar imagen');
-    zoomOut.textContent = '−';
+    zoomOut.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>';
     zoomOut.addEventListener('click', () => updateScale(scale - .25));
     const reset = document.createElement('button');
     reset.type = 'button';
+    reset.className = 'image-lightbox-zoom-level';
     reset.setAttribute('aria-label', 'Restablecer zoom');
     reset.textContent = '100%';
     reset.addEventListener('click', () => updateScale(1));
     const zoomIn = document.createElement('button');
     zoomIn.type = 'button';
+    zoomIn.className = 'image-lightbox-zoom-button';
     zoomIn.setAttribute('aria-label', 'Acercar imagen');
-    zoomIn.textContent = '+';
+    zoomIn.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>';
     zoomIn.addEventListener('click', () => updateScale(scale + .25));
     controls.append(zoomOut, reset, zoomIn);
 
