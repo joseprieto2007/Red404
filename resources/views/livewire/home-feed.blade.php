@@ -1,27 +1,37 @@
 <div>
     <div class="home-feed-layout">
         <aside class="home-category-panel">
-            <h2>Categorías</h2>
-            <nav class="home-category-badges" aria-label="Categorías del foro">
-                @foreach($categories as $categoryOption)
-                    <button type="button" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
-                        style="--category-hue: {{ ($loop->index * 37) % 360 }};"
-                        wire:click="toggleCategory('{{ $categoryOption->slug }}')">
-                        <span class="category-badge-dot" aria-hidden="true"></span>
-                        <span>{{ $categoryOption->name }}</span>
-                        <strong>{{ $categoryOption->posts_count }}</strong>
-                    </button>
-                @endforeach
-                @foreach([\App\Models\Post::QUESTION => 'Preguntas', \App\Models\Post::CONTRIBUTION => 'Aportes'] as $typeKey => $typeLabel)
-                    <button type="button" @class(['category-badge', 'is-active' => in_array($typeKey, $selectedTypes, true)])
-                        style="--category-hue: {{ (($categories->count() + $loop->index) * 37) % 360 }};"
-                        wire:click="toggleType('{{ $typeKey }}')">
-                        <span class="category-badge-dot" aria-hidden="true"></span>
-                        <span>{{ $typeLabel }}</span>
-                        <strong>{{ $typeCounts[$typeKey] }}</strong>
-                    </button>
-                @endforeach
-            </nav>
+            <section class="home-type-panel" aria-labelledby="post-types-heading">
+                <h2 id="post-types-heading">Tipo de publicación</h2>
+                <nav class="home-category-badges home-type-badges" aria-label="Tipo de publicación">
+                    @foreach([\App\Models\Post::QUESTION => 'Preguntas', \App\Models\Post::CONTRIBUTION => 'Aportes'] as $typeKey => $typeLabel)
+                        <button type="button" @class([
+                            'category-badge',
+                            'type-badge-question' => $typeKey === \App\Models\Post::QUESTION,
+                            'type-badge-contribution' => $typeKey === \App\Models\Post::CONTRIBUTION,
+                            'is-active' => in_array($typeKey, $selectedTypes, true),
+                        ]) wire:click="toggleType('{{ $typeKey }}')">
+                            <span class="category-badge-dot" aria-hidden="true"></span>
+                            <span>{{ $typeLabel }}</span>
+                            <strong>{{ $typeCounts[$typeKey] }}</strong>
+                        </button>
+                    @endforeach
+                </nav>
+            </section>
+            <section aria-labelledby="categories-heading">
+                <h2 id="categories-heading">Categorías</h2>
+                <nav class="home-category-badges" aria-label="Categorías del foro">
+                    @foreach($categories as $categoryOption)
+                        <button type="button" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
+                            style="--category-hue: {{ ($loop->index * 37) % 360 }};"
+                            wire:click="toggleCategory('{{ $categoryOption->slug }}')">
+                            <span class="category-badge-dot" aria-hidden="true"></span>
+                            <span>{{ $categoryOption->name }}</span>
+                            <strong>{{ $categoryOption->posts_count }}</strong>
+                        </button>
+                    @endforeach
+                </nav>
+            </section>
         </aside>
         <section class="home-feed-content" aria-label="Publicaciones del foro">
             <div class="feed-heading">
