@@ -493,8 +493,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-list .post-meta { margin-top: .25rem; }
 .post-list > .post-row { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: baseline; padding: 1rem .15rem; }
 .publication-list > .post-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: start; gap: .2rem 1rem; padding: 1rem .25rem; }
-.home-post-list-state .publication-list > .post-row-moderator { background: color-mix(in srgb, var(--surface) 96%, #2f9e68 4%); }
-.home-post-list-state .publication-list > .post-row-administrator { background: color-mix(in srgb, var(--surface) 96%, #7950f2 4%); }
+.home-post-list-state .publication-list > :is(.post-row-moderator, .post-row-administrator) { background: color-mix(in srgb, var(--surface) 92%, #3b82f6 8%); }
+[data-theme="dark"] .home-post-list-state .publication-list > :is(.post-row-moderator, .post-row-administrator) { background: color-mix(in srgb, var(--surface) 96%, #3b82f6 4%); }
 .post-stats { display: grid; justify-items: center; align-self: center; gap: .4rem; color: var(--muted); font-size: .74rem; line-height: 1.2; text-align: center; }
 .post-stat { display: grid; justify-items: center; gap: .05rem; min-width: 3.75rem; padding: .25rem .2rem; border: 1px solid transparent; border-radius: 5px; }
 .post-stat strong { color: var(--ink); font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
