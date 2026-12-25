@@ -13,6 +13,14 @@
         'programacion-general' => 'code',
     ];
     $categoryHues = ['programacion-general' => 215];
+    $filterIcons = [
+        'recent' => 'calendar',
+        'liked' => 'heart',
+        'unresolved' => 'alert',
+        'unanswered' => 'comment',
+        'resolved' => 'check',
+        'contributions' => 'light',
+    ];
 @endphp
 <div>
     <div class="home-feed-layout">
@@ -67,12 +75,13 @@
             <x-post-list :posts="$posts" />
         </section>
         <aside class="home-sort-panel" aria-labelledby="home-sort-heading">
-            <h2 id="home-sort-heading">Clasificar</h2>
-            <nav class="home-sort-options" aria-label="Clasificar publicaciones">
+            <h2 id="home-sort-heading">Explorar publicaciones</h2>
+            <nav class="home-sort-options" aria-label="Explorar publicaciones">
                 @foreach($filters as $filterKey => $filterLabel)
                     <button type="button" @class(['home-sort-option', 'is-active' => $filter === $filterKey])
                         wire:click="$set('filter', '{{ $filterKey }}')">
-                        {{ $filterLabel }}
+                        <x-ui-icon name="{{ $filterIcons[$filterKey] ?? 'tag' }}" />
+                        <span>{{ $filterLabel }}</span>
                     </button>
                 @endforeach
             </nav>
