@@ -109,7 +109,7 @@ class HomeFeed extends Component
         if ($selectedTypes !== []) {
             $query->whereIn('type', $selectedTypes);
         }
-        if (in_array($filter, ['resolved', 'unresolved', 'unanswered'], true)) {
+        if (in_array($filter, ['unresolved', 'unanswered'], true)) {
             $query->where('type', Post::QUESTION);
         }
 

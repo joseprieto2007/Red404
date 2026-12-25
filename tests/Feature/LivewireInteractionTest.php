@@ -70,6 +70,20 @@ test('the home feed toggles question and contribution badges', function () {
         ->assertSet('type', Post::CONTRIBUTION);
 });
 
+test('the resolved home filter shows questions with marked solutions', function () {
+    $resolved = Post::factory()->create(['type' => Post::QUESTION, 'title' => 'Pregunta con solución marcada']);
+    Comment::factory()->for($resolved)->create(['is_answer' => true]);
+    $resolvedContribution = Post::factory()->create(['type' => Post::CONTRIBUTION, 'title' => 'Aporte con solución marcada']);
+    Comment::factory()->for($resolvedContribution)->create(['is_answer' => true]);
+    $unresolved = Post::factory()->create(['type' => Post::QUESTION, 'title' => 'Pregunta todavía abierta']);
+
+    Livewire::test(HomeFeed::class)
+        ->set('filter', 'resolved')
+        ->assertSee($resolved->title)
+        ->assertSee($resolvedContribution->title)
+        ->assertDontSee($unresolved->title);
+});
+
 test('post and answer likes toggle without a page reload or status flash', function () {
     $post = Post::factory()->create();
     $viewer = User::factory()->create();
