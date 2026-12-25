@@ -38,6 +38,8 @@ class CommentsSection extends Component
 
     public ?int $replyingTo = null;
 
+    public ?int $expandedRepliesFor = null;
+
     public function mount(int $postId, ?int $answerId = null, bool $nested = false, bool $startComposer = false, string $sectionId = 'comentarios'): void
     {
         $this->postId = $postId;
@@ -129,8 +131,13 @@ class CommentsSection extends Component
             }
         });
 
-        $this->reset('body', 'replyingTo');
+        $this->reset('body');
+        if ($replyToId !== null) {
+            $this->expandedRepliesFor = $replyToId;
+        }
+        $this->reset('replyingTo');
         $this->composerOpen = false;
+        $this->resetValidation('body');
         $this->resetPage('comentarios');
         $this->dispatch('comment-changed');
     }

@@ -205,10 +205,26 @@ const resizeTextarea = (textarea) => {
 
 const initCommentAutoResize = (root = document) => {
     root.querySelectorAll('textarea').forEach(resizeTextarea);
+    root.querySelectorAll('textarea[data-autofocus]:not([data-autofocus-ready])').forEach((textarea) => {
+        textarea.dataset.autofocusReady = 'true';
+        textarea.focus();
+    });
 };
 
 document.addEventListener('input', (event) => {
     if (event.target instanceof HTMLTextAreaElement) resizeTextarea(event.target);
+});
+document.addEventListener('keydown', (event) => {
+    if (!(event.target instanceof HTMLTextAreaElement)
+        || !event.target.closest('.comment-composer')
+        || event.key !== 'Enter'
+        || event.shiftKey
+        || event.isComposing) {
+        return;
+    }
+
+    event.preventDefault();
+    event.target.closest('form')?.requestSubmit();
 });
 initCommentAutoResize();
 new MutationObserver(() => initCommentAutoResize()).observe(document.body, { childList: true, subtree: true });

@@ -12,6 +12,15 @@
                         <strong>{{ $categoryOption->posts_count }}</strong>
                     </button>
                 @endforeach
+                @foreach([\App\Models\Post::QUESTION => 'Preguntas', \App\Models\Post::CONTRIBUTION => 'Aportes'] as $typeKey => $typeLabel)
+                    <button type="button" @class(['category-badge', 'is-active' => in_array($typeKey, $selectedTypes, true)])
+                        style="--category-hue: {{ (($categories->count() + $loop->index) * 37) % 360 }};"
+                        wire:click="toggleType('{{ $typeKey }}')">
+                        <span class="category-badge-dot" aria-hidden="true"></span>
+                        <span>{{ $typeLabel }}</span>
+                        <strong>{{ $typeCounts[$typeKey] }}</strong>
+                    </button>
+                @endforeach
             </nav>
         </aside>
         <section class="home-feed-content" aria-label="Publicaciones del foro">

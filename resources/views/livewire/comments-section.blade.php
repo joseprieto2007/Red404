@@ -14,7 +14,7 @@
                     <form wire:submit="publishComment" class="form-stack comment-composer" id="comment-composer-{{ $answer?->id ?? 'post' }}">
                         <div>
                             <label for="comment-body-{{ $answer?->id ?? 'post' }}">Tu comentario</label>
-                            <textarea wire:model="body" id="comment-body-{{ $answer?->id ?? 'post' }}" maxlength="1000" rows="3" required data-autosize></textarea>
+                            <textarea wire:model="body" id="comment-body-{{ $answer?->id ?? 'post' }}" maxlength="1000" rows="2" required data-autosize></textarea>
                             <small>Hasta 1 000 caracteres. Admite enlaces y <code>`código`</code>.</small>
                             @error('body')<p class="field-error" role="alert">{{ $message }}</p>@enderror
                         </div>

@@ -25,19 +25,22 @@ class HomeFeed extends Component
     #[Url(as: 'tag', except: '')]
     public string $tag = '';
 
+    #[Url(as: 'type', except: '')]
+    public string $type = '';
+
     #[Url(as: 'filter', except: 'recent')]
     public string $filter = 'recent';
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['q', 'category', 'tag', 'filter'], true)) {
+        if (in_array($property, ['q', 'category', 'tag', 'type', 'filter'], true)) {
             $this->resetPage();
         }
     }
 
     public function clearFilters(): void
     {
-        $this->reset(['q', 'category', 'tag', 'filter']);
+        $this->reset(['q', 'category', 'tag', 'type', 'filter']);
         $this->resetPage();
     }
 
@@ -55,12 +58,28 @@ class HomeFeed extends Component
         $this->resetPage();
     }
 
+    public function toggleType(string $type): void
+    {
+        $selected = array_values(array_filter(explode(',', $this->type)));
+
+        if (in_array($type, $selected, true)) {
+            $selected = array_values(array_diff($selected, [$type]));
+        } else {
+            $selected[] = $type;
+        }
+
+        $this->type = implode(',', $selected);
+        $this->resetPage();
+    }
+
     public function render(): View
     {
         $q = trim($this->q);
         $category = trim($this->category);
         $selectedCategories = array_values(array_filter(explode(',', $category)));
         $tag = trim($this->tag);
+        $type = trim($this->type);
+        $selectedTypes = array_values(array_filter(explode(',', $type)));
         $filter = array_key_exists($this->filter, PostController::FILTERS) ? $this->filter : 'recent';
 
         $query = Post::visible()->select([
@@ -87,6 +106,9 @@ class HomeFeed extends Component
         if ($tag !== '') {
             $query->whereHas('tags', fn (Builder $tagQuery) => $tagQuery->where('key', $tag));
         }
+        if ($selectedTypes !== []) {
+            $query->whereIn('type', $selectedTypes);
+        }
         if (in_array($filter, ['resolved', 'unresolved', 'unanswered'], true)) {
             $query->where('type', Post::QUESTION);
         }
@@ -109,10 +131,15 @@ class HomeFeed extends Component
                     ->whereNull('posts.hidden_at')])
                 ->orderBy('name')
                 ->get(['id', 'slug', 'name']),
+            'typeCounts' => [
+                Post::QUESTION => Post::visible()->where('type', Post::QUESTION)->count(),
+                Post::CONTRIBUTION => Post::visible()->where('type', Post::CONTRIBUTION)->count(),
+            ],
             'filters' => PostController::FILTERS,
             'filter' => $filter,
             'selectedCategories' => $selectedCategories,
-            'criteria' => array_filter(['q' => $q, 'category' => $category, 'tag' => $tag], fn (string $value) => $value !== ''),
+            'selectedTypes' => $selectedTypes,
+            'criteria' => array_filter(['q' => $q, 'category' => $category, 'tag' => $tag, 'type' => $type], fn (string $value) => $value !== ''),
         ]);
     }
 }

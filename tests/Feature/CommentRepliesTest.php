@@ -141,6 +141,7 @@ test('comments can be answered through Livewire and notify their author', functi
         ->assertHasNoErrors()
         ->assertSet('body', '')
         ->assertSet('replyingTo', null)
+        ->assertSee('checked')
         ->assertSee('Respuesta al comentario')
         ->assertDispatched('comment-changed')
         ->assertSessionMissing('status');

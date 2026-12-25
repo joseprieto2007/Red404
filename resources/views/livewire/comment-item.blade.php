@@ -46,7 +46,7 @@
         <form wire:submit="publishReply({{ $comment->id }})" class="form-stack comment-composer comment-reply" id="reply-composer-{{ $comment->id }}">
             <div>
                 <label for="reply-body-{{ $comment->id }}">Tu respuesta</label>
-                <textarea wire:model="body" id="reply-body-{{ $comment->id }}" maxlength="1000" rows="3" required data-autosize></textarea>
+                <textarea wire:model="body" id="reply-body-{{ $comment->id }}" maxlength="1000" rows="2" required data-autosize data-autofocus></textarea>
                 <small>Hasta 1 000 caracteres. Admite enlaces y <code>`código`</code>.</small>
                 @error('body')<p class="field-error" role="alert">{{ $message }}</p>@enderror
             </div>
@@ -57,7 +57,8 @@
         </form>
     @endif
     @if(count($childReplies) > 0)
-        <input class="comment-replies-toggle" type="checkbox" id="replies-{{ $comment->id }}">
+        <input class="comment-replies-toggle" type="checkbox" id="replies-{{ $comment->id }}"
+            @checked($expandedRepliesFor === $comment->id)>
         <label class="comment-replies-label" for="replies-{{ $comment->id }}">
             <span class="comment-replies-chevron" aria-hidden="true">⌄</span>
             <span class="comment-replies-show">{{ count($childReplies) }} {{ count($childReplies) === 1 ? 'respuesta' : 'respuestas' }}</span>

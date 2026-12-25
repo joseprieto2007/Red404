@@ -58,6 +58,18 @@ test('the home feed shows category badges with visible post counts', function ()
         ->assertSet('category', '');
 });
 
+test('the home feed toggles question and contribution badges', function () {
+    Livewire::test(HomeFeed::class)
+        ->assertSee('Preguntas')
+        ->assertSee('Aportes')
+        ->call('toggleType', Post::QUESTION)
+        ->assertSet('type', Post::QUESTION)
+        ->call('toggleType', Post::CONTRIBUTION)
+        ->assertSet('type', Post::QUESTION.','.Post::CONTRIBUTION)
+        ->call('toggleType', Post::QUESTION)
+        ->assertSet('type', Post::CONTRIBUTION);
+});
+
 test('post and answer likes toggle without a page reload or status flash', function () {
     $post = Post::factory()->create();
     $viewer = User::factory()->create();
@@ -178,6 +190,16 @@ test('comments and sub-answers are created and deleted through Livewire without 
     $comment = Comment::sole();
     expect($comment->answer_id)->toBeNull()
         ->and($contribution->author->notifications()->sole()->type)->toBe('comment');
+
+    Livewire::test(CommentsSection::class, ['postId' => $contribution->id])
+        ->call('startReply', $comment->id)
+        ->set('body', 'Una respuesta que mantiene abierto el compositor.')
+        ->call('publishReply', $comment->id)
+        ->assertHasNoErrors()
+        ->assertSet('body', '')
+        ->assertSet('replyingTo', null)
+        ->assertSet('expandedRepliesFor', $comment->id)
+        ->assertDispatched('comment-changed');
 
     $answer = Answer::factory()->create();
     Livewire::test(CommentsSection::class, ['postId' => $answer->post_id, 'answerId' => $answer->id])
