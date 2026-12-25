@@ -481,7 +481,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .composer-details .tag { display: inline-block; }
 .composer-workspace h2 { margin-bottom: .55rem; }
 .composer .editor-surface .tiptap, .composer .editor-preview { min-height: clamp(19rem, 38vh, 30rem); }
-.composer-tags { padding-top: .85rem; border-top: 1px solid var(--divider); }
+.composer-tags { padding-top: 0; border-top: 0; }
 .tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-height: 2.5rem; padding: .3rem .35rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--surface); cursor: text; }
 .tag-input:focus-within { border-color: var(--focus); }
 .tag-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }

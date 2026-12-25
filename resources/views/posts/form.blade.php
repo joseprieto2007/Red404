@@ -6,9 +6,6 @@
 <x-layout :title="$title">
     <div class="composer">
         <header class="composer-header">
-            <a class="icon-label" href="{{ $post->exists ? route('posts.show', $post) : route('home') }}">
-                <x-ui-icon name="back" /> {{ $post->exists ? 'Volver a la publicación' : 'Volver al inicio' }}
-            </a>
             <h1>{{ $title }}</h1>
         </header>
         <form action="{{ $post->exists ? route('posts.update', $post) : route('posts.store') }}" method="post" class="composer-form">
