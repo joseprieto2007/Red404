@@ -462,9 +462,11 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-breadcrumb { color: var(--muted); font-size: .82rem; }
 .post-breadcrumb a { color: var(--muted); }
 .post-heading { margin-top: .65rem; padding-bottom: 1rem; border-bottom: 1px solid var(--divider); }
-.post-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .65rem; color: var(--muted); font-size: .82rem; }
-.post-kicker a { color: var(--muted); }
-.post-type { padding: .1rem .45rem; border-radius: 4px; background: var(--subtle); color: var(--ink); font-weight: 600; }
+.post-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; color: var(--muted); font-size: .82rem; }
+.post-kicker .post-type, .post-kicker .post-category-badge { display: inline-flex; align-items: center; min-height: 1.65rem; padding: .12rem .45rem; border: 1px solid var(--divider); border-radius: 4px; line-height: 1.25; text-decoration: none; }
+.post-type { background: var(--subtle); color: var(--ink); font-weight: 600; }
+.post-kicker .post-category-badge { background: color-mix(in srgb, var(--focus) 10%, var(--surface)); color: var(--link); }
+.post-kicker .post-category-badge:hover { border-color: var(--focus); background: color-mix(in srgb, var(--focus) 16%, var(--surface)); }
 .post-heading h1 { margin: .5rem 0 .65rem; font-size: clamp(1.65rem, 2.8vw, 2.1rem); text-wrap: balance; }
 .post-heading .post-meta { margin: 0; }
 .post-body { padding-block: 1.15rem .4rem; }

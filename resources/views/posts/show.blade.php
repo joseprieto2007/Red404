@@ -7,7 +7,7 @@
             <header class="post-heading">
                 <div class="post-kicker">
                     <span class="post-type">{{ \App\Models\Post::TYPE_LABELS[$post->type] }}</span>
-                    <a href="{{ route('home', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>
+                    <a class="post-category-badge" href="{{ route('home', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>
                     @if(($post->answers_count ?? 0) > 0)<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
                     @if($post->closed_at)<span>Cerrada</span>@endif
                 </div>
