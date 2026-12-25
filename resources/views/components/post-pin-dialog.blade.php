@@ -12,7 +12,7 @@
 </button>
 <dialog id="pin-dialog-{{ $post->id }}" class="post-pin-dialog">
     @if($isPinned)
-        <p class="post-pin-remaining">Tiempo restante<strong>{{ $post->pinned_until->diffForHumans(now(), ['parts' => 2, 'short' => true]) }}</strong></p>
+        <p class="post-pin-remaining">Restantes<strong>{{ $post->pinned_until->diffForHumans(now(), ['parts' => 2, 'short' => true]) }}</strong></p>
     @endif
     <form id="pin-form-{{ $post->id }}" method="post" action="{{ route('admin.posts.pin', $post) }}">
         @csrf
