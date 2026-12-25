@@ -682,6 +682,15 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
 .action-count { display: inline-grid; place-items: center; min-width: 1.25rem; padding: .05rem .35rem; border-radius: 999px; background: var(--subtle); font-size: .72rem; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .discussion-action.danger:hover { color: var(--danger); }
 .discussion-action:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@keyframes action-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+.discussion-action.is-actioning, .post-like-toggle.is-actioning { animation: action-pop .28s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+    .discussion-action.is-actioning, .post-like-toggle.is-actioning { animation: none; }
+}
 .discussion-compose { margin-block: .25rem .5rem; }
 .discussion-compose > form { margin-block: .55rem .75rem; }
 .answer-comments {
