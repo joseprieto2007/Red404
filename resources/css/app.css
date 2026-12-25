@@ -70,8 +70,12 @@ a { color: var(--link); text-decoration: underline; text-underline-offset: .16em
 a:hover { text-decoration-thickness: 2px; }
 code, pre, kbd { font-family: var(--font-code); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-:is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, .editor-surface .tiptap):focus { outline: none; box-shadow: none; }
-select:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
+:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), textarea, select):focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--focus);
+}
+.editor-surface .tiptap:focus { outline: none; box-shadow: none; }
 button, input, textarea, select, .button {
     color: var(--ink);
     background: var(--surface);
