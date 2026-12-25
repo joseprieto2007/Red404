@@ -1,15 +1,12 @@
 <x-admin-layout :title="'Cuenta de '.$target->name">
     <div class="reading">
         <section class="admin-user-summary" aria-labelledby="account-summary">
-            <x-author :user="$target" large />
+            <x-avatar :user="$target" class="admin-user-avatar" />
             <div class="admin-user-details">
-                <h2 id="account-summary">{{ '@'.$target->username }}</h2>
-                <p class="admin-user-role">{{ $target->roleLabel() }}</p>
+                <h2 id="account-summary">{{ $target->name }}</h2>
+                <p class="admin-user-role">{{ '@'.$target->username }} · {{ $target->roleLabel() }}</p>
                 @if($admin)
                     <p class="admin-user-email">{{ $target->email }} · {{ $target->hasVerifiedEmail() ? 'Correo verificado' : 'Correo pendiente' }}</p>
-                @endif
-                @if($target->bio)
-                    <p class="admin-user-bio whitespace-pre-line">{{ $target->bio }}</p>
                 @endif
             </div>
         </section>
