@@ -65,6 +65,28 @@ test('staff can apply bulk moderation actions to selected posts and reports', fu
     expect(DB::table('reports')->whereIn('id', $reportIds)->where('status', 'dismissed')->count())->toBe(2);
 });
 
+test('administrators can pin visible posts for a selected duration', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $post = Post::factory()->create();
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->patch(route('admin.posts.pin', $post), ['duration' => '72'])
+        ->assertRedirect();
+
+    expect($post->fresh()->pinned_until)->not->toBeNull()
+        ->and($post->fresh()->pinned_until->isFuture())->toBeTrue();
+
+    $this->actingAs($administrator)->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-pin-open="#pin-dialog-'.$post->id.'"', false);
+
+    $this->actingAs($moderator)->withSession($session)
+        ->patch(route('admin.posts.pin', $post), ['duration' => '72'])
+        ->assertForbidden();
+});
+
 test('even a staff author cannot see the reporter or review their own content report', function () {
     $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
     $post = Post::factory()->for($moderator, 'author')->create();

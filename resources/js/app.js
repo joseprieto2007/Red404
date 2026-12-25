@@ -568,6 +568,17 @@ const openImageLightbox = (image) => {
     close.focus();
 };
 
+document.addEventListener('click', (event) => {
+    const openButton = event.target.closest('[data-pin-open]');
+    if (openButton) {
+        document.querySelector(openButton.dataset.pinOpen)?.showModal();
+        return;
+    }
+
+    const closeButton = event.target.closest('[data-pin-close]');
+    if (closeButton) closeButton.closest('dialog')?.close();
+});
+
 const initImagePreviews = () => {
     document.querySelectorAll('.post-detail .rich-text img').forEach((image) => {
         if (image.dataset.lightboxReady === 'true') return;

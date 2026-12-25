@@ -102,7 +102,7 @@ class HomeFeed extends Component
         $filter = array_key_exists($this->filter, PostController::FILTERS) ? $this->filter : 'recent';
 
         $query = Post::visible()->select([
-            'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'closed_at', 'created_at',
+            'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'pinned_until', 'closed_at', 'created_at',
         ])->with([
             'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
             'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
@@ -142,7 +142,9 @@ class HomeFeed extends Component
         };
 
         return view('livewire.home-feed', [
-            'posts' => $query->latest()->orderByDesc('id')->paginate(25),
+            'posts' => $query
+                ->orderByRaw('CASE WHEN pinned_until > ? THEN 0 ELSE 1 END', [now()])
+                ->latest()->orderByDesc('id')->paginate(25),
             'categories' => Category::query()
                 ->where('is_active', true)
                 ->withCount(['posts' => fn (Builder $posts) => $posts

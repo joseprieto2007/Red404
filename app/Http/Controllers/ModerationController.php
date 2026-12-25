@@ -140,6 +140,25 @@ class ModerationController extends Controller
         return back()->with('status', count($input['selected']).' publicaciones actualizadas.');
     }
 
+    public function pinPost(Request $request, int $post): RedirectResponse
+    {
+        $input = $request->validate([
+            'duration' => ['required', Rule::in(['24', '72', '168', '720'])],
+        ]);
+        $record = Post::visible()->findOrFail($post);
+        $record->forceFill(['pinned_until' => now()->addHours((int) $input['duration'])])->save();
+
+        return back()->with('status', 'La publicación quedó fijada durante '.$input['duration'].' horas.');
+    }
+
+    public function unpinPost(int $post): RedirectResponse
+    {
+        $record = Post::visible()->findOrFail($post);
+        $record->forceFill(['pinned_until' => null])->save();
+
+        return back()->with('status', 'La publicación dejó de estar fijada.');
+    }
+
     public function target(string $kind, int $target, ModerateContent $content, RichDocument $documents, CommentText $commentText): View
     {
         $item = $content->target($kind, $target, includeUnavailable: true);

@@ -112,6 +112,8 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::patch('/users/bulk', [StaffUserController::class, 'bulkUpdate'])->middleware('throttle:12,1,staff')->name('users.bulk');
 
     Route::middleware('can:administer,'.User::class)->group(function (): void {
+        Route::patch('/posts/{post}/pin', [ModerationController::class, 'pinPost'])->whereNumber('post')->name('posts.pin');
+        Route::delete('/posts/{post}/pin', [ModerationController::class, 'unpinPost'])->whereNumber('post')->name('posts.unpin');
         Route::view('/roles', 'admin.roles')->name('roles');
         Route::prefix('catalog/{catalog}')->where(['catalog' => 'categories|tags'])->group(function (): void {
             Route::get('/', [CatalogController::class, 'index'])->name('catalog.index');

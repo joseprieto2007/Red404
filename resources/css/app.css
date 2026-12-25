@@ -526,6 +526,20 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-row-meta .author.role-moderator > a { color: var(--success); }
 .post-row-meta .author:not(.role-administrator):not(.role-moderator) > a { color: var(--muted); }
 .post-row-meta .author:not(.role-administrator):not(.role-moderator) > a:hover { color: var(--link); }
+.post-pin-button { display: inline-flex; width: 1.7rem; height: 1.7rem; align-items: center; justify-content: center; padding: .25rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--muted); }
+.post-pin-button:hover { border-color: var(--divider); background: var(--subtle); color: var(--link); }
+.post-pin-button .ui-icon, .post-pin-status .ui-icon { width: .9rem; height: .9rem; }
+.post-pin-status { color: var(--link); font-size: .75rem; }
+.post-pin-dialog { width: min(25rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); }
+.post-pin-dialog::backdrop { background: rgb(0 0 0 / .45); }
+.post-pin-dialog form { padding: 1.25rem; }
+.post-pin-dialog h2 { margin: 0; font-size: 1.1rem; }
+.post-pin-dialog p { margin: .4rem 0 1rem; color: var(--muted); }
+.post-pin-options { display: grid; gap: .5rem; }
+.post-pin-options label { display: flex; align-items: center; gap: .5rem; padding: .55rem .65rem; border: 1px solid var(--divider); border-radius: 5px; cursor: pointer; }
+.post-pin-options label:has(input:checked) { border-color: var(--focus); background: var(--subtle); }
+.post-pin-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
+.post-pin-unpin { margin: 0 1.25rem 1.25rem; padding: 0; border: 0; background: transparent; color: var(--danger, #dc2626); font: inherit; cursor: pointer; }
 @media (max-width: 35.99rem) {
     .publication-list > .post-row { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .post-stats { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .3rem; }

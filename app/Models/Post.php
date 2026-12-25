@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array<string, mixed> $document
  * @property string $body_text
  * @property CarbonInterface|null $published_at
+ * @property CarbonInterface|null $pinned_until
  * @property CarbonInterface|null $edited_at
  * @property CarbonInterface|null $hidden_at
  * @property CarbonInterface|null $closed_at
@@ -42,7 +43,7 @@ class Post extends Model
 
     protected function casts(): array
     {
-        return ['document' => 'array', 'edited_at' => 'datetime', 'published_at' => 'datetime', 'hidden_at' => 'datetime', 'closed_at' => 'datetime'];
+        return ['document' => 'array', 'edited_at' => 'datetime', 'published_at' => 'datetime', 'pinned_until' => 'datetime', 'hidden_at' => 'datetime', 'closed_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */

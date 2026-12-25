@@ -33,6 +33,7 @@
         @case('bell') <path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-2 7h16c0-1-2-2-2-7m-8 10a2 2 0 0 0 4 0" /> @break
         @case('bell-off') <path d="M13.73 21a2 2 0 0 1-3.46 0M18.63 13A17.89 17.89 0 0 1 18 9a6 6 0 0 0-9.33-5M6.26 6.26A5.86 5.86 0 0 0 6 9c0 5-2 6-2 7h14" /><path d="m2 2 20 20" /> @break
         @case('bookmark') <path d="M6 4h12v16l-6-4-6 4z" /> @break
+        @case('pin') <path d="m15 4 5 5-3 3v5l-2 2-3-3-4 4-2-2 4-4-3-3 2-2h5Z" /> @break
         @case('shield') <path d="m12 3 7 3v5c0 5-4 8-7 10-3-2-7-5-7-10V6l7-3Z" /> @break
         @case('logout') <path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5m4-14 6 6-6 6m6-6H9" /> @break
         @case('light') <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19" /> @break
