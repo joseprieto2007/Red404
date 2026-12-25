@@ -19,7 +19,7 @@
         <div class="post-pin-options">
             @foreach($pinDurations as $hours => $label)
                 <label>
-                    <input type="radio" name="duration" value="{{ $hours }}" @checked($hours === $selectedPinDuration)>
+                    <input type="radio" name="duration" value="{{ $hours }}" @checked((string) $hours === $selectedPinDuration)>
                     {{ $label }}
                 </label>
             @endforeach
