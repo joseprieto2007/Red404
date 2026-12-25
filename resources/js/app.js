@@ -260,6 +260,23 @@ const initCategoryPickers = () => {
 initCategoryPickers();
 document.addEventListener('livewire:navigated', initCategoryPickers);
 
+const animatePostAction = (button) => {
+    button.classList.remove('is-actioning');
+    void button.offsetWidth;
+    button.classList.add('is-actioning');
+    window.clearTimeout(button.actionAnimationTimer);
+    button.actionAnimationTimer = window.setTimeout(() => {
+        button.classList.remove('is-actioning');
+    }, 750);
+};
+
+document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element
+        ? event.target.closest('.action-like, .post-like-toggle')
+        : null;
+    if (button instanceof HTMLButtonElement) animatePostAction(button);
+});
+
 const createCloseIcon = () => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'ui-icon');

@@ -1,7 +1,7 @@
 <div class="post-actions-layout">
     <div class="discussion-actions" aria-label="Acciones de la publicación" role="group">
     @if($canLike && auth()->id() !== $post->author_id)
-        <button type="button" class="discussion-action action-like icon-label" wire:click="toggleLike" wire:loading.class="is-actioning" wire:target="toggleLike"
+        <button type="button" class="discussion-action action-like icon-label" wire:click="toggleLike"
             aria-pressed="{{ $liked ? 'true' : 'false' }}"
             aria-label="{{ $liked ? 'Quitar Me gusta' : 'Dar Me gusta' }}">
             <span class="action-icon"><x-ui-icon name="heart" /></span> Me gusta
@@ -15,7 +15,7 @@
         <span class="discussion-count icon-label"><x-ui-icon name="heart" /> {{ $post->likes_count }} Me gusta</span>
     @endif
     @if($canBookmark)
-        <button type="button" class="discussion-action action-bookmark icon-label" wire:click="toggleBookmark" wire:loading.class="is-actioning" wire:target="toggleBookmark"
+        <button type="button" class="discussion-action action-bookmark icon-label" wire:click="toggleBookmark"
             aria-pressed="{{ $saved ? 'true' : 'false' }}"
             aria-label="{{ $saved ? 'Quitar de guardados' : 'Guardar publicación' }}">
             <span class="action-icon"><x-ui-icon name="bookmark" /></span> {{ $saved ? 'Guardado' : 'Guardar' }}
