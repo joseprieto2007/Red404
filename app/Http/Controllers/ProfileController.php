@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -26,10 +27,30 @@ class ProfileController extends Controller
         return $this->showProfile($request, $request->user(), 'saved');
     }
 
+    public function follow(Request $request, User $user): RedirectResponse
+    {
+        abort_if($request->user()->is($user), 422, 'No puedes seguir tu propio perfil.');
+
+        $request->user()->following()->syncWithoutDetaching($user->id);
+
+        return back()->with('status', 'Ahora sigues a @'.$user->username.'.');
+    }
+
+    public function unfollow(Request $request, User $user): RedirectResponse
+    {
+        abort_if($request->user()->is($user), 422, 'No puedes dejar de seguir tu propio perfil.');
+
+        $request->user()->following()->detach($user->id);
+
+        return back()->with('status', 'Dejaste de seguir a @'.$user->username.'.');
+    }
+
     private function showProfile(Request $request, User $user, string $tab): View
     {
         $isOwnProfile = $request->user()?->is($user) ?? false;
         abort_if(in_array($tab, ['drafts', 'saved', 'likes'], true) && ! $isOwnProfile, 404);
+        $user->loadCount('followers');
+        $isFollowing = ! $isOwnProfile && $request->user()?->following()->whereKey($user->id)->exists();
 
         $counts = [
             'posts' => Post::visible()->where('author_id', $user->id)->count(),
@@ -82,6 +103,7 @@ class ProfileController extends Controller
             'counts' => $counts,
             'items' => $items,
             'isOwnProfile' => $isOwnProfile,
+            'isFollowing' => (bool) $isFollowing,
         ]);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ClassifyPost;
+use App\Actions\ForumNotifications;
 use App\Actions\Thread;
 use App\Http\Requests\SavePostRequest;
 use App\Models\Category;
@@ -16,7 +17,7 @@ use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    public function __construct(private ClassifyPost $classification) {}
+    public function __construct(private ClassifyPost $classification, private ForumNotifications $notifications) {}
 
     public const FILTERS = [
         'recent' => 'Recientes',
@@ -99,6 +100,7 @@ class PostController extends Controller
         $input = $request->validated();
         $body = $documents->parse($input['document']);
         $user = $request->user();
+        $wasPublished = $post->exists && $post->published_at !== null;
 
         $saved = DB::transaction(function () use ($post, $user, $input, $body, $documents): Post {
             $record = $post->exists ? Post::lockForUpdate()->findOrFail($post->id) : new Post;
@@ -136,6 +138,11 @@ class PostController extends Controller
         }, 3);
 
         $status = $input['status'] === 'draft' ? 'Se guardó el borrador.' : 'Se guardó la publicación.';
+        if ($input['status'] === 'published' && ! $wasPublished) {
+            foreach ($user->followers()->get() as $follower) {
+                $this->notifications->send($follower, $user, 'followed-post', $saved);
+            }
+        }
         if ($input['status'] === 'draft') {
             return redirect()->route('users.show', ['user' => $user->username, 'tab' => 'drafts'])->with('status', $status);
         }

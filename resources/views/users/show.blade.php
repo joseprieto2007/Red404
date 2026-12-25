@@ -2,7 +2,7 @@
     <div class="profile-layout">
         <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
-            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator(), 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR])>{{ $user->roleLabel() }}</span></p>
+            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator(), 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR])>{{ $user->roleLabel() }}</span> · {{ $user->followers_count }} {{ $user->followers_count === 1 ? 'seguidor' : 'seguidores' }}</p>
             @if($user->bio)
                 @php
                     $bio = $user->bio;
@@ -36,6 +36,15 @@
             <div class="profile-heading">
                 <h1>Actividad <span class="sr-only">de {{ $user->name }}</span></h1>
                 <div class="profile-heading-actions">
+                    @if(! $isOwnProfile && auth()->user()?->isActive())
+                        <form method="post" action="{{ route($isFollowing ? 'users.unfollow' : 'users.follow', $user) }}">
+                            @csrf
+                            @if($isFollowing) @method('DELETE') @endif
+                            <button class="button primary icon-label" type="submit">
+                                <x-ui-icon name="{{ $isFollowing ? 'check' : 'user' }}" /> {{ $isFollowing ? 'Siguiendo' : 'Seguir perfil' }}
+                            </button>
+                        </form>
+                    @endif
                     @if($isOwnProfile && $tab === 'posts' && auth()->user()?->mayParticipate('publish'))
                         <a class="button primary icon-label" href="{{ route('posts.create') }}"><x-ui-icon name="plus" /> Crear publicación</a>
                     @endif

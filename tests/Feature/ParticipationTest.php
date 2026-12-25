@@ -2,8 +2,10 @@
 
 use App\Livewire\CommentsSection;
 use App\Models\Answer;
+use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\Tag;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -169,6 +171,34 @@ test('saved publications are a private tab on the owner profile', function () {
         ->assertSee('Me gusta <span>1</span>', escape: false);
     $this->get($saved)->assertOk()->assertSee($post->title)->assertDontSee('Solo tú puedes ver esta lista.');
     $this->get($likes)->assertOk()->assertSee($likedPost->title)->assertDontSee('Solo tú puedes ver esta lista.');
+});
+
+test('users can follow profiles and receive new publication notifications', function () {
+    $author = User::factory()->create();
+    $follower = User::factory()->create();
+    $category = Category::factory()->create();
+    $tag = Tag::factory()->create();
+
+    $this->actingAs($follower)->post(route('users.follow', $author))
+        ->assertRedirect()->assertSessionHas('status', 'Ahora sigues a @'.$author->username.'.');
+
+    $this->actingAs($follower)->get(route('users.show', $author->username))
+        ->assertOk()->assertSeeText('Siguiendo')->assertSeeText('1 seguidor');
+
+    $post = Post::factory()->make(['author_id' => $author->id]);
+    $this->actingAs($author)->post(route('posts.store'), [
+        'title' => $post->title,
+        'type' => $post->type,
+        'category_id' => $category->id,
+        'tag_names' => [$tag->name],
+        'document' => json_encode($post->document),
+    ])->assertRedirect();
+
+    $this->actingAs($follower)->get(route('notifications.index'))
+        ->assertOk()->assertSeeText('Alguien a quien sigues publicó algo nuevo.');
+
+    $this->actingAs($follower)->delete(route('users.unfollow', $author))
+        ->assertRedirect()->assertSessionHas('status', 'Dejaste de seguir a @'.$author->username.'.');
 });
 
 test('activity notifications become inaccessible after their answer is hidden', function () {
