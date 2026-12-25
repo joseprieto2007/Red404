@@ -1,12 +1,6 @@
 <x-layout title="Notificaciones">
     <section class="reading">
         <h1>Notificaciones</h1>
-        @if($notifications->isNotEmpty())
-            <form method="post" action="{{ route('notifications.read-all') }}">
-                @csrf @method('PATCH')
-                <button type="submit">Marcar todas como leídas</button>
-            </form>
-        @endif
         <div class="paginated-list-state">
             <div class="paginated-list-skeleton" aria-hidden="true">
                 @for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)
