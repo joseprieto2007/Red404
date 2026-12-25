@@ -134,7 +134,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .home-intro { text-align: center; padding-block: clamp(2rem, 6vh, 4.5rem) 2rem; }
 .home-intro h1 { margin: 1rem 0 .25rem; text-wrap: balance; }
 .home-intro p { text-wrap: balance; }
-.home-feed { width: 100%; max-width: 60rem; margin-inline: auto; }
+.home-feed { width: 90%; max-width: none; margin-inline: auto; }
 .not-found { padding-block: clamp(1rem, 3vh, 1.75rem) clamp(2.5rem, 8vh, 5rem); text-align: center; }
 .not-found h1 { margin: 1rem 0 .4rem; }
 .not-found .button { margin-top: .8rem; }
@@ -186,7 +186,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .category-badge strong { min-width: 1.25rem; color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; text-align: end; }
 .category-badge.is-active strong { color: var(--link); }
 @media (min-width: 48rem) {
-    .home-feed-layout { width: calc(100% + 34rem); margin-inline-start: -17rem; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr) minmax(12rem, 15rem); gap: 2rem; }
+    .home-feed-layout { width: 100%; margin-inline: 0; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr) minmax(12rem, 15rem); gap: 2rem; }
     .home-category-panel, .home-sort-panel { position: sticky; top: 1rem; align-self: start; }
 }
 .notice { border: 1px solid var(--control-border); background: var(--subtle); padding: .55rem .75rem; border-radius: 5px; }
