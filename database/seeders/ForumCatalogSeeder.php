@@ -22,6 +22,7 @@ class ForumCatalogSeeder extends Seeder
             'Sistemas operativos',
             'Infraestructura y DevOps',
             'Seguridad',
+            'Otra',
             'Herramientas de desarrollo',
             'Programación general',
         ];

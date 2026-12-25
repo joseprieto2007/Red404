@@ -35,15 +35,13 @@
                     @endif
                 </div>
                 <div>
-                    <label for="category_name">Categoría</label>
-                    <input id="category_name" name="category_name" list="post-categories" maxlength="100"
-                        value="{{ old('category_name', $post->category?->name) }}"
-                        placeholder="Busca o escribe una nueva" autocomplete="off" required>
-                    <datalist id="post-categories">
+                    <label for="category_id">Categoría</label>
+                    <select id="category_id" name="category_id" required>
+                        <option value="">Selecciona una categoría</option>
                         @foreach($categories as $category)
-                            <option value="{{ $category->name }}"></option>
+                            <option value="{{ $category->id }}" @selected((string) old('category_id', $post->category_id) === (string) $category->id)>{{ $category->name }}</option>
                         @endforeach
-                    </datalist>
+                    </select>
                 </div>
             </div>
             <div class="composer-workspace">
