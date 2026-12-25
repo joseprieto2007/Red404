@@ -86,7 +86,7 @@ class HomeFeed extends Component
         };
 
         return view('livewire.home-feed', [
-            'posts' => $query->latest()->orderByDesc('id')->paginate(20),
+            'posts' => $query->latest()->orderByDesc('id')->paginate(25),
             'categories' => Category::query()
                 ->where('is_active', true)
                 ->withCount(['posts' => fn (Builder $posts) => $posts->whereNull('posts.hidden_at')])
