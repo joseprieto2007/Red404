@@ -47,18 +47,20 @@
                 @if($kind === 'post')
                     <section class="section-rule">
                         <h2>Corregir clasificación</h2>
-                        <form method="post" action="{{ route('admin.posts.classification', $post->id) }}" class="form-stack">
+                        <form method="post" action="{{ route('admin.posts.classification', $post->id) }}" class="form-stack admin-classification-form">
                             @csrf @method('PATCH')
-                            <div>
+                            <div class="admin-classification-field">
                                 <label for="category_id">Categoría</label>
+                                <span class="admin-field-help">Organiza esta publicación dentro del catálogo.</span>
                                 <select name="category_id" id="category_id" required>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}" @selected($category->id === $post->category_id)>{{ $category->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="composer-tags">
+                            <div class="composer-tags admin-classification-field admin-classification-tags">
                                 <span class="form-label">Etiquetas</span>
+                                <span class="admin-field-help">Añade hasta cinco etiquetas para mejorar la búsqueda.</span>
                                 <div class="tag-input" data-tag-input data-max="5" data-tag-name="tag_names[]" data-empty-placeholder="Escribe una etiqueta y pulsa Enter">
                                     <ul class="tag-chips" data-tag-chips aria-label="Etiquetas de la publicación">
                                         @foreach($post->tags as $tag)
@@ -75,11 +77,11 @@
                                     <input type="text" id="classification-tags" class="tag-entry" data-tag-entry maxlength="80"
                                         placeholder="Escribe una etiqueta y pulsa Enter" autocomplete="off">
                                 </div>
-                                <p class="muted">Hasta cinco etiquetas. Pulsa Enter para añadir cada una.</p>
+                                <p class="muted admin-field-help">Pulsa Enter para añadir cada una.</p>
                                 <p class="tag-feedback field-error" data-tag-feedback role="status" aria-live="polite"></p>
                             </div>
                             <div><label for="classification-reason">Motivo del cambio</label><textarea name="reason" id="classification-reason" rows="2" required maxlength="1500" data-autosize></textarea></div>
-                            <button type="submit">Guardar clasificación</button>
+                            <button type="submit" class="primary">Guardar clasificación</button>
                         </form>
                     </section>
                 @endif
