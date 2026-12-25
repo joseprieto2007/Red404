@@ -261,20 +261,16 @@ initCategoryPickers();
 document.addEventListener('livewire:navigated', initCategoryPickers);
 
 document.addEventListener('click', (event) => {
-    const link = event.target instanceof Element
-        ? event.target.closest('[data-pagination-scroll]')
+    const trigger = event.target instanceof Element
+        ? event.target.closest('[data-pagination-scroll], [data-feed-loading]')
         : null;
     const feedState = document.querySelector('.home-post-list-state');
-    if (!link || !feedState) return;
+    if (!trigger || !feedState) return;
     feedState.classList.add('is-feed-loading');
     window.setTimeout(() => feedState.classList.remove('is-feed-loading'), 2500);
+    if (!trigger.hasAttribute('data-pagination-scroll')) return;
     const start = window.scrollY;
-    const layout = link.dataset.feedScroll === 'layout'
-        ? document.querySelector('.home-feed-layout')
-        : null;
-    const target = layout
-        ? Math.max(0, layout.getBoundingClientRect().top + start)
-        : 0;
+    const target = 0;
     const duration = 500;
     const startedAt = performance.now();
     const animate = (timestamp) => {
