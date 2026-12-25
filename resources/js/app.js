@@ -264,7 +264,7 @@ document.addEventListener('click', (event) => {
     const link = event.target instanceof Element
         ? event.target.closest('[data-pagination-scroll]')
         : null;
-    const heading = document.getElementById('publicaciones');
+    const heading = document.getElementById('home-search');
     if (!link || !heading) return;
     heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });

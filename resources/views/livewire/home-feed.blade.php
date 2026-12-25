@@ -62,7 +62,7 @@
                 <h2 id="publicaciones">Publicaciones</h2>
                 <a class="button primary" href="{{ route('posts.create') }}">Publicar</a>
             </div>
-            <div class="home-search" role="search">
+            <div id="home-search" class="home-search" role="search">
                 <div class="home-search-row">
                     <label class="sr-only" for="q">Buscar en el foro</label>
                     <span class="search-field">

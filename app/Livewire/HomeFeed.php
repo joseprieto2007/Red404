@@ -60,7 +60,7 @@ class HomeFeed extends Component
 
     public function paginationView(): string
     {
-        return 'pagination.red404';
+        return 'pagination.livewire-red404';
     }
 
     public function toggleCategory(string $slug): void
