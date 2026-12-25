@@ -857,14 +857,6 @@ summary { color: var(--link); cursor: pointer; }
 .admin-target-actions .form-stack select { min-width: 10rem; }
 .admin-target-actions .form-stack textarea { min-height: 7rem; }
 .admin-target-actions .section-rule > .button { margin-top: 1rem; }
-.admin-classification-form { gap: 1rem; }
-.admin-classification-field { display: grid; gap: .35rem; }
-.admin-classification-field > label, .admin-classification-field > .form-label { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .02em; }
-.admin-field-help { color: var(--muted); font-size: .78rem; line-height: 1.35; }
-.admin-classification-field select { width: 100%; min-height: 2.5rem; }
-.admin-classification-tags { padding: .85rem; border: 1px solid var(--divider); border-radius: 7px; background: var(--subtle); }
-.admin-classification-tags .tag-entry-field { background: var(--surface); }
-.admin-classification-tags .tag-feedback { margin: 0; }
 .admin-report-list { margin-block: 1rem; }
 .admin-report-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--divider); }
 .admin-report-post { min-width: 0; }
@@ -880,6 +872,23 @@ summary { color: var(--link); cursor: pointer; }
 .table-region table { width: 100%; text-align: start; font-size: .875rem; }
 .table-region thead { background: var(--subtle); }
 .table-region :is(th, td) { padding: .75rem .9rem; text-align: start; vertical-align: top; overflow-wrap: break-word; }
+.admin-catalog-create { margin-block: 1.25rem; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.admin-catalog-create summary { display: flex; align-items: center; gap: .45rem; padding: .8rem 1rem; background: var(--subtle); color: var(--link); font-weight: 600; }
+.admin-catalog-create summary .ui-icon { width: 1rem; height: 1rem; }
+.admin-catalog-create[open] summary { border-bottom: 1px solid var(--divider); }
+.admin-catalog-create > .form-stack { margin: 0; padding: 1rem; }
+.admin-catalog-table thead { background: var(--subtle); }
+.admin-catalog-table th { font-size: .78rem; letter-spacing: .02em; text-transform: uppercase; }
+.catalog-status { display: inline-flex; padding: .2rem .55rem; border: 1px solid var(--divider); border-radius: 999px; color: var(--muted); font-size: .75rem; font-weight: 600; }
+.catalog-status.is-active { border-color: color-mix(in srgb, var(--success) 40%, var(--divider)); background: var(--success-surface); color: var(--success-ink); }
+.admin-catalog-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.admin-catalog-actions details { position: relative; }
+.admin-catalog-actions summary { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .55rem; border: 1px solid var(--divider); border-radius: 5px; background: var(--surface); color: var(--link); font-size: .8rem; font-weight: 600; }
+.admin-catalog-actions summary:hover { border-color: var(--focus); background: var(--subtle); }
+.admin-catalog-actions summary .ui-icon { width: .85rem; height: .85rem; }
+.admin-catalog-actions summary.is-danger { color: var(--danger); }
+.admin-catalog-actions details[open] summary { border-color: var(--focus); }
+.admin-catalog-actions details > .form-stack { min-width: min(20rem, 80vw); margin-top: .5rem; padding: .85rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--surface); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .12); }
 .table-region th { white-space: nowrap; }
 .table-region .author { white-space: nowrap; }
 .table-region tbody tr { border-top: 1px solid var(--divider); }
