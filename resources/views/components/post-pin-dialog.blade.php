@@ -11,6 +11,9 @@
     <x-ui-icon name="pin" />{{ $buttonText }}
 </button>
 <dialog id="pin-dialog-{{ $post->id }}" class="post-pin-dialog">
+    @if($isPinned)
+        <p class="post-pin-remaining">Tiempo restante<strong>{{ $post->pinned_until->diffForHumans(now(), ['parts' => 2, 'short' => true]) }}</strong></p>
+    @endif
     <form id="pin-form-{{ $post->id }}" method="post" action="{{ route('admin.posts.pin', $post) }}">
         @csrf
         @method('PATCH')
@@ -25,16 +28,13 @@
             @endforeach
         </div>
     </form>
-    @if($isPinned)
-        <p class="post-pin-remaining">Tiempo restante: <strong>{{ $post->pinned_until->diffForHumans(now(), ['parts' => 2, 'short' => true]) }}</strong></p>
-    @endif
     <form id="unpin-form-{{ $post->id }}" class="post-pin-unpin-form" method="post" action="{{ route('admin.posts.unpin', $post) }}">
         @csrf
         @method('DELETE')
     </form>
     <div class="post-pin-actions">
         @if($isPinned)
-            <button type="submit" form="unpin-form-{{ $post->id }}" class="button post-pin-unpin">Quitar fijado</button>
+            <button type="submit" form="unpin-form-{{ $post->id }}" class="button primary post-pin-unpin">Quitar fijado</button>
         @endif
         <button type="button" class="button" data-pin-close>Cancelar</button>
         <button type="submit" form="pin-form-{{ $post->id }}" class="button primary">{{ $isPinned ? 'Editar periodo' : 'Fijar mensaje' }}</button>
