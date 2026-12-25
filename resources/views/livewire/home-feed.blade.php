@@ -75,19 +75,24 @@
             <div class="home-post-list-state">
                 <div class="post-list-skeleton" wire:loading.flex wire:target="gotoPage,previousPage,nextPage,setPage,q,category,tag,type,filter" aria-hidden="true">
                     @for($skeletonIndex = 0; $skeletonIndex < 3; $skeletonIndex++)
-                        <article class="skeleton-post-row">
-                            <div class="skeleton-post-meta">
-                                <span class="skeleton-block skeleton-avatar"></span>
-                                <span class="skeleton-block skeleton-meta-line"></span>
+                        <article class="post-row skeleton-post-row">
+                            <div class="skeleton-post-stats">
+                                <span class="skeleton-block skeleton-stat"></span>
+                                <span class="skeleton-block skeleton-stat"></span>
                             </div>
-                            <span class="skeleton-block skeleton-title"></span>
-                            <span class="skeleton-block skeleton-line"></span>
-                            <span class="skeleton-block skeleton-line"></span>
-                            <span class="skeleton-block skeleton-line skeleton-line-short"></span>
-                            <div class="skeleton-post-footer">
-                                <span class="skeleton-block skeleton-pill"></span>
-                                <span class="skeleton-block skeleton-pill skeleton-pill-small"></span>
-                                <span class="skeleton-block skeleton-pill"></span>
+                            <div class="skeleton-post-content">
+                                <div class="skeleton-post-kicker">
+                                    <span class="skeleton-block skeleton-kicker"></span>
+                                    <span class="skeleton-block skeleton-kicker skeleton-kicker-category"></span>
+                                </div>
+                                <span class="skeleton-block skeleton-title"></span>
+                                <span class="skeleton-block skeleton-line"></span>
+                                <span class="skeleton-block skeleton-line skeleton-line-short"></span>
+                                <div class="skeleton-post-footer">
+                                    <span class="skeleton-block skeleton-pill"></span>
+                                    <span class="skeleton-block skeleton-pill skeleton-pill-small"></span>
+                                    <span class="skeleton-block skeleton-meta-line"></span>
+                                </div>
                             </div>
                         </article>
                     @endfor

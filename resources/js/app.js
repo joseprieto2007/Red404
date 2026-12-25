@@ -265,7 +265,16 @@ document.addEventListener('click', (event) => {
         ? event.target.closest('[data-pagination-scroll]')
         : null;
     if (!link) return;
-    window.scrollTo(0, 0);
+    const start = window.scrollY;
+    const duration = 350;
+    const startedAt = performance.now();
+    const animate = (timestamp) => {
+        const progress = Math.min((timestamp - startedAt) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        window.scrollTo(0, start * (1 - eased));
+        if (progress < 1) window.requestAnimationFrame(animate);
+    };
+    window.requestAnimationFrame(animate);
 }, true);
 
 const animatePostAction = (button) => {
