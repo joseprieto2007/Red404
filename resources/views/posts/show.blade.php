@@ -23,13 +23,13 @@
             <header class="post-heading">
                 <div class="post-kicker">
                     <span @class(['post-type', 'post-type-question' => $post->type === \App\Models\Post::QUESTION, 'post-type-contribution' => $post->type === \App\Models\Post::CONTRIBUTION])>
-                        <x-ui-icon :name="$post->type === \App\Models\Post::QUESTION ? 'comment' : 'light'" />
-                        {{ \App\Models\Post::TYPE_LABELS[$post->type] }}
+                        <span class="post-badge-icon"><x-ui-icon :name="$post->type === \App\Models\Post::QUESTION ? 'comment' : 'light'" /></span>
+                        <span>{{ \App\Models\Post::TYPE_LABELS[$post->type] }}</span>
                     </span>
                     <a class="post-category-badge" style="--category-hue: {{ $categoryHue }};"
                         href="{{ route('home', ['category' => $post->category->slug]) }}">
-                        <x-ui-icon :name="$categoryIcons[$post->category->slug] ?? 'tag'" />
-                        {{ $post->category->name }}
+                        <span class="post-badge-icon"><x-ui-icon name="{{ $categoryIcons[$post->category->slug] ?? 'tag' }}" /></span>
+                        <span>{{ $post->category->name }}</span>
                     </a>
                     @if(($post->answers_count ?? 0) > 0)<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
                     @if($post->closed_at)<span>Cerrada</span>@endif
