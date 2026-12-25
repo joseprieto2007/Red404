@@ -99,7 +99,7 @@
                     @endfor
                 </div>
                 <div class="home-post-content" wire:loading.remove>
-                     <x-post-list :posts="$posts" :show-pins="$filter === 'all'" />
+                     <x-post-list :posts="$posts" :show-pins="in_array($filter, ['all', 'recent'], true)" />
                 </div>
             </div>
         </section>

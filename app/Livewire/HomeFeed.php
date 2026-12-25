@@ -141,7 +141,7 @@ class HomeFeed extends Component
             default => $query,
         };
 
-        if ($filter === 'all') {
+        if (in_array($filter, ['all', 'recent'], true)) {
             $query->orderByRaw('CASE WHEN pinned_until > ? THEN 0 ELSE 1 END', [now()]);
         }
 
