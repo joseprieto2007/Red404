@@ -332,6 +332,8 @@ initTagInputs();
 document.addEventListener('livewire:navigated', initTagInputs);
 
 const openImageLightbox = (image) => {
+    if (document.querySelector('.image-lightbox')) return;
+
     const dialog = document.createElement('dialog');
     dialog.className = 'image-lightbox';
     dialog.setAttribute('aria-label', image.alt || 'Vista ampliada de la imagen');
@@ -344,7 +346,7 @@ const openImageLightbox = (image) => {
     close.type = 'button';
     close.className = 'image-lightbox-close';
     close.setAttribute('aria-label', 'Cerrar imagen');
-    close.textContent = 'x';
+    close.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
     close.addEventListener('click', () => dialog.close());
 
     let scale = 1;
@@ -376,8 +378,12 @@ const openImageLightbox = (image) => {
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) dialog.close();
     });
-    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    dialog.addEventListener('close', () => {
+        document.documentElement.classList.remove('lightbox-open');
+        dialog.remove();
+    }, { once: true });
     document.body.append(dialog);
+    document.documentElement.classList.add('lightbox-open');
     dialog.showModal();
     close.focus();
 };
