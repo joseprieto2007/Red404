@@ -1,3 +1,19 @@
+@php
+    $categoryIcons = [
+        'desarrollo-web' => 'code',
+        'desarrollo-movil' => 'devices',
+        'desarrollo-de-escritorio' => 'monitor',
+        'bases-de-datos' => 'database',
+        'algoritmos-y-estructuras-de-datos' => 'braces',
+        'sistemas-operativos' => 'cpu',
+        'infraestructura-y-devops' => 'server',
+        'seguridad' => 'shield',
+        'otra' => 'tag',
+        'herramientas-de-desarrollo' => 'wrench',
+        'programacion-general' => 'code',
+    ];
+    $categoryHue = abs(crc32($post->category->slug)) % 360;
+@endphp
 <x-layout :title="$post->title">
     <div class="post-page">
         <article class="reading post-detail">
@@ -6,8 +22,15 @@
             </nav>
             <header class="post-heading">
                 <div class="post-kicker">
-                    <span class="post-type">{{ \App\Models\Post::TYPE_LABELS[$post->type] }}</span>
-                    <a class="post-category-badge" href="{{ route('home', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>
+                    <span @class(['post-type', 'post-type-question' => $post->type === \App\Models\Post::QUESTION, 'post-type-contribution' => $post->type === \App\Models\Post::CONTRIBUTION])>
+                        <x-ui-icon :name="$post->type === \App\Models\Post::QUESTION ? 'comment' : 'light'" />
+                        {{ \App\Models\Post::TYPE_LABELS[$post->type] }}
+                    </span>
+                    <a class="post-category-badge" style="--category-hue: {{ $categoryHue }};"
+                        href="{{ route('home', ['category' => $post->category->slug]) }}">
+                        <x-ui-icon :name="$categoryIcons[$post->category->slug] ?? 'tag'" />
+                        {{ $post->category->name }}
+                    </a>
                     @if(($post->answers_count ?? 0) > 0)<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
                     @if($post->closed_at)<span>Cerrada</span>@endif
                 </div>

@@ -463,10 +463,16 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-breadcrumb a { color: var(--muted); }
 .post-heading { margin-top: .65rem; padding-bottom: 1rem; border-bottom: 1px solid var(--divider); }
 .post-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; color: var(--muted); font-size: .82rem; }
-.post-kicker .post-type, .post-kicker .post-category-badge { display: inline-flex; align-items: center; min-height: 1.65rem; padding: .12rem .45rem; border: 1px solid var(--divider); border-radius: 4px; line-height: 1.25; text-decoration: none; }
-.post-type { background: var(--subtle); color: var(--ink); font-weight: 600; }
-.post-kicker .post-category-badge { background: color-mix(in srgb, var(--focus) 10%, var(--surface)); color: var(--link); }
-.post-kicker .post-category-badge:hover { border-color: var(--focus); background: color-mix(in srgb, var(--focus) 16%, var(--surface)); }
+.post-kicker .post-type, .post-kicker .post-category-badge { display: inline-flex; align-items: center; gap: .25rem; min-height: 1.55rem; padding: .1rem .4rem; border: 1px solid var(--divider); border-radius: 4px; font-size: .78rem; line-height: 1.2; text-decoration: none; }
+.post-kicker .post-type .ui-icon, .post-kicker .post-category-badge .ui-icon { width: .85rem; height: .85rem; }
+.post-type { font-weight: 600; }
+.post-type-question { border-color: #c4b5fd !important; background: #ede9fe; color: #6d28d9; }
+.post-type-contribution { border-color: #fdba74 !important; background: #ffedd5; color: #c2410c; }
+.post-kicker .post-category-badge { border-color: hsl(var(--category-hue) 55% 78%); background: hsl(var(--category-hue) 85% 91%); color: hsl(var(--category-hue) 65% 38%); }
+.post-kicker .post-category-badge:hover { border-color: hsl(var(--category-hue) 65% 55%); background: hsl(var(--category-hue) 85% 86%); }
+[data-theme="dark"] .post-type-question { border-color: #7c3aed !important; background: #2e1b4d; color: #c4b5fd; }
+[data-theme="dark"] .post-type-contribution { border-color: #c2410c !important; background: #4a2413; color: #fdba74; }
+[data-theme="dark"] .post-kicker .post-category-badge { border-color: hsl(var(--category-hue) 45% 42%); background: hsl(var(--category-hue) 40% 20%); color: hsl(var(--category-hue) 75% 75%); }
 .post-heading h1 { margin: .5rem 0 .65rem; font-size: clamp(1.65rem, 2.8vw, 2.1rem); text-wrap: balance; }
 .post-heading .post-meta { margin: 0; }
 .post-body { padding-block: 1.15rem .4rem; }
