@@ -181,7 +181,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .category-badge strong { min-width: 1.25rem; color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; text-align: end; }
 .category-badge.is-active strong { color: var(--link); }
 @media (min-width: 48rem) {
-    .home-feed-layout { grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 2rem; }
+    .home-feed-layout { width: calc(100% + 17rem); grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 2rem; }
     .home-category-panel { position: sticky; top: 1rem; align-self: start; }
 }
 .notice { border: 1px solid var(--control-border); background: var(--subtle); padding: .55rem .75rem; border-radius: 5px; }
