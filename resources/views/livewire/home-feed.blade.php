@@ -25,7 +25,7 @@
 <div>
     <div class="home-feed-layout">
         <aside class="home-category-panel">
-            <section class="home-type-panel" aria-labelledby="post-types-heading">
+            <section class="home-filter-panel" aria-labelledby="post-types-heading">
                 <h2 id="post-types-heading">Tipo de publicación</h2>
                 <nav class="home-category-badges home-type-badges" aria-label="Tipo de publicación">
                     @foreach([\App\Models\Post::QUESTION => 'Preguntas', \App\Models\Post::CONTRIBUTION => 'Aportes'] as $typeKey => $typeLabel)
@@ -42,7 +42,7 @@
                     @endforeach
                 </nav>
             </section>
-            <section aria-labelledby="categories-heading">
+            <section class="home-filter-panel" aria-labelledby="categories-heading">
                 <h2 id="categories-heading">Categorías</h2>
                 <nav class="home-category-badges" aria-label="Categorías del foro">
                     @foreach($categories as $categoryOption)
