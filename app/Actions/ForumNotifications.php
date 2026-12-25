@@ -49,6 +49,8 @@ class ForumNotifications
                 'answer_id' => $answer?->id,
                 'comment_id' => $comment?->id,
                 'reason' => $reason,
+                'post_title' => $type === 'followed-post' ? $post?->title : null,
+                'post_author_username' => $type === 'followed-post' ? $actor->username : null,
             ], fn (mixed $value): bool => $value !== null),
         ]);
     }

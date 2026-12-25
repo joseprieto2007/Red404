@@ -33,7 +33,10 @@
                                                 <a href="{{ route('answers.show', [$item->data['post_id'], $item->data['answer_id']]) }}{{ isset($item->data['comment_id']) ? '#comentarios' : '' }}">{{ $labels[$item->type] }}</a>
                                             @elseif(isset($item->data['post_id']))
                                                 <a href="{{ route('posts.show', $item->data['post_id']) }}#comentarios">
-                                                    @if($item->type === 'like' && $group['count'] > 1)
+                                                    @if($item->type === 'followed-post' && isset($item->data['post_title']))
+                                                        <strong>{{ '@'.$item->data['post_author_username'] }}</strong> publicó
+                                                        <strong>{{ $item->data['post_title'] }}</strong>
+                                                    @elseif($item->type === 'like' && $group['count'] > 1)
                                                         A {{ $group['count'] }} personas les gustó tu publicación.
                                                     @else
                                                         {{ $labels[$item->type] }}
