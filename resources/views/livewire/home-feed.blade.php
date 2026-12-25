@@ -61,10 +61,21 @@
                         <x-ui-icon name="search" />
                         <input type="search" id="q" maxlength="160" wire:model.live.debounce.250ms="q" placeholder="Buscar en el foro" autocomplete="off">
                     </span>
-                    <span class="search-status muted" wire:loading wire:target="q,category,tag,filter" role="status">Actualizando…</span>
+                    <span class="search-status muted" wire:loading wire:target="q,category,tag,type,filter" role="status">Actualizando…</span>
                 </div>
             </div>
             <x-post-list :posts="$posts" />
         </section>
+        <aside class="home-sort-panel" aria-labelledby="home-sort-heading">
+            <h2 id="home-sort-heading">Clasificar</h2>
+            <nav class="home-sort-options" aria-label="Clasificar publicaciones">
+                @foreach($filters as $filterKey => $filterLabel)
+                    <button type="button" @class(['home-sort-option', 'is-active' => $filter === $filterKey])
+                        wire:click="$set('filter', '{{ $filterKey }}')">
+                        {{ $filterLabel }}
+                    </button>
+                @endforeach
+            </nav>
+        </aside>
     </div>
 </div>
