@@ -5,6 +5,7 @@
             <nav class="home-category-badges" aria-label="Categorías del foro">
                 @foreach($categories as $categoryOption)
                     <button type="button" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
+                        style="--category-hue: {{ ($loop->index * 37) % 360 }};"
                         wire:click="toggleCategory('{{ $categoryOption->slug }}')">
                         <span class="category-badge-dot" aria-hidden="true"></span>
                         <span>{{ $categoryOption->name }}</span>
