@@ -264,10 +264,9 @@ document.addEventListener('click', (event) => {
     const link = event.target instanceof Element
         ? event.target.closest('[data-pagination-scroll]')
         : null;
-    const heading = document.getElementById('home-search');
-    if (!link || !heading) return;
+    if (!link) return;
     const start = window.scrollY;
-    const target = Math.max(0, heading.getBoundingClientRect().top + start - 16);
+    const target = 0;
     const distance = target - start;
     const duration = 800;
     const startedAt = performance.now();
