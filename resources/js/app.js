@@ -269,6 +269,12 @@ document.addEventListener('click', (event) => {
     feedState.classList.add('is-feed-loading');
     window.setTimeout(() => feedState.classList.remove('is-feed-loading'), 2500);
     const start = window.scrollY;
+    const layout = link.dataset.feedScroll === 'layout'
+        ? document.querySelector('.home-feed-layout')
+        : null;
+    const target = layout
+        ? Math.max(0, layout.getBoundingClientRect().top + start)
+        : 0;
     const duration = 500;
     const startedAt = performance.now();
     const animate = (timestamp) => {
@@ -276,7 +282,7 @@ document.addEventListener('click', (event) => {
         const eased = progress < .5
             ? 4 * progress * progress * progress
             : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-        window.scrollTo(0, start * (1 - eased));
+        window.scrollTo(0, start + (target - start) * eased);
         if (progress < 1) window.requestAnimationFrame(animate);
     };
     window.requestAnimationFrame(animate);

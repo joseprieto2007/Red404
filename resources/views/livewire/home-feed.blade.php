@@ -34,7 +34,7 @@
                             'type-badge-question' => $typeKey === \App\Models\Post::QUESTION,
                             'type-badge-contribution' => $typeKey === \App\Models\Post::CONTRIBUTION,
                             'is-active' => in_array($typeKey, $selectedTypes, true),
-                        ]) wire:click="toggleType('{{ $typeKey }}')" data-pagination-scroll>
+                        ]) wire:click="toggleType('{{ $typeKey }}')" data-pagination-scroll data-feed-scroll="layout">
                             <span class="category-badge-dot" aria-hidden="true"><x-ui-icon name="{{ $typeKey === \App\Models\Post::QUESTION ? 'comment' : 'light' }}" /></span>
                             <span>{{ $typeLabel }}</span>
                             <strong>{{ $typeCounts[$typeKey] }}</strong>
@@ -48,7 +48,7 @@
                     @foreach($categories as $categoryOption)
                         <button type="button" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
                             style="--category-hue: {{ $categoryHues[$categoryOption->slug] ?? (($loop->index * 37) % 360) }};"
-                            wire:click="toggleCategory('{{ $categoryOption->slug }}')" data-pagination-scroll>
+                            wire:click="toggleCategory('{{ $categoryOption->slug }}')" data-pagination-scroll data-feed-scroll="layout">
                             <span class="category-badge-dot" aria-hidden="true"><x-ui-icon name="{{ $categoryIcons[$categoryOption->slug] ?? 'tag' }}" /></span>
                             <span>{{ $categoryOption->name }}</span>
                             <strong>{{ $categoryOption->posts_count }}</strong>
@@ -107,7 +107,7 @@
             <nav class="home-sort-options" aria-label="Explorar publicaciones">
                 @foreach($filters as $filterKey => $filterLabel)
                     <button type="button" @class(['home-sort-option', 'is-active' => $filter === $filterKey])
-                        wire:click="$set('filter', '{{ $filterKey }}')" data-pagination-scroll>
+                        wire:click="$set('filter', '{{ $filterKey }}')" data-pagination-scroll data-feed-scroll="layout">
                         <x-ui-icon name="{{ $filterIcons[$filterKey] ?? 'tag' }}" />
                         <span>{{ $filterLabel }}</span>
                     </button>
