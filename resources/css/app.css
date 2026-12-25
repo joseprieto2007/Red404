@@ -339,6 +339,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .notification-item .post-meta { justify-content: space-between; }
 .notification-read-button, .notification-read-state { color: var(--muted); font-size: .78rem; }
 .notification-read-button:hover { color: var(--link); }
+.notification-table-row.is-unread { background: var(--subtle); }
+.notification-table-row.is-unread:hover { background: var(--divider); }
+.notification-reason { display: block; margin-top: .25rem; color: var(--muted); }
 .bulk-action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .75rem; padding: .65rem .75rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--subtle); }
 .bulk-action-bar strong { margin-inline-end: auto; font-size: .82rem; }
 .bulk-action-bar select, .bulk-action-bar input { min-height: 2rem; max-width: 14rem; }
