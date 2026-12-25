@@ -97,7 +97,7 @@
                         </article>
                     @endfor
                 </div>
-                <div wire:loading.remove>
+                <div class="home-post-content" wire:loading.remove>
                     <x-post-list :posts="$posts" />
                 </div>
             </div>

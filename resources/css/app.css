@@ -418,7 +418,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-list { border-block-start: 1px solid var(--divider); margin-block: 1rem; }
 .home-post-list-state { min-width: 0; }
 .home-search { scroll-margin-top: 1rem; }
-.post-list-skeleton { display: flex; flex-direction: column; margin-block: 1rem; }
+.post-list-skeleton { display: none; flex-direction: column; margin-block: 1rem; }
+.home-post-list-state.is-feed-loading .post-list-skeleton { display: flex; }
+.home-post-list-state.is-feed-loading .home-post-content { display: none; }
 .skeleton-post-row { display: grid !important; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: start; gap: .2rem 1rem; padding: 1rem .25rem; border-block-end: 1px solid var(--divider); }
 .skeleton-post-stats, .skeleton-post-content, .skeleton-post-kicker, .skeleton-post-footer { display: flex; align-items: center; gap: .5rem; }
 .skeleton-post-stats { flex-direction: column; align-items: center; gap: .55rem; padding-top: .15rem; }

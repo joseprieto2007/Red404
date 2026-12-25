@@ -264,7 +264,10 @@ document.addEventListener('click', (event) => {
     const link = event.target instanceof Element
         ? event.target.closest('[data-pagination-scroll]')
         : null;
-    if (!link) return;
+    const feedState = document.querySelector('.home-post-list-state');
+    if (!link || !feedState) return;
+    feedState.classList.add('is-feed-loading');
+    window.setTimeout(() => feedState.classList.remove('is-feed-loading'), 2500);
     const start = window.scrollY;
     const duration = 500;
     const startedAt = performance.now();
@@ -278,6 +281,32 @@ document.addEventListener('click', (event) => {
     };
     window.requestAnimationFrame(animate);
 }, true);
+
+const initFeedLoading = () => {
+    const state = document.querySelector('.home-post-list-state');
+    if (!state || state.dataset.loadingReady) return;
+    state.dataset.loadingReady = 'true';
+
+    let clearTimer;
+    const clear = () => {
+        state.classList.remove('is-feed-loading');
+        window.clearTimeout(clearTimer);
+    };
+    const show = (duration = 2500) => {
+        state.classList.add('is-feed-loading');
+        window.clearTimeout(clearTimer);
+        clearTimer = window.setTimeout(clear, duration);
+    };
+
+    new MutationObserver(() => {
+        if (state.classList.contains('is-feed-loading')) clear();
+    }).observe(state.querySelector('.home-post-content') ?? state, { childList: true, subtree: true });
+
+    show(600);
+};
+
+initFeedLoading();
+document.addEventListener('livewire:navigated', initFeedLoading);
 
 const animatePostAction = (button) => {
     button.classList.remove('is-actioning');
