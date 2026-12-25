@@ -9,7 +9,7 @@
             @if ($paginator->onFirstPage())
                 <span class="pagination-link is-disabled" aria-disabled="true">Anterior</span>
             @else
-                <a class="pagination-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">Anterior</a>
+                <a class="pagination-link" href="{{ $paginator->previousPageUrl() }}" rel="prev" data-list-loading>Anterior</a>
             @endif
             @foreach ($elements as $element)
                 @if (is_string($element))
@@ -19,13 +19,13 @@
                         @if ($page == $paginator->currentPage())
                             <span class="pagination-link is-current" aria-current="page">{{ $page }}</span>
                         @else
-                            <a class="pagination-link" href="{{ $url }}" aria-label="Ir a la página {{ $page }}">{{ $page }}</a>
+                            <a class="pagination-link" href="{{ $url }}" aria-label="Ir a la página {{ $page }}" data-list-loading>{{ $page }}</a>
                         @endif
                     @endforeach
                 @endif
             @endforeach
             @if ($paginator->hasMorePages())
-                <a class="pagination-link" href="{{ $paginator->nextPageUrl() }}" rel="next">Siguiente</a>
+                <a class="pagination-link" href="{{ $paginator->nextPageUrl() }}" rel="next" data-list-loading>Siguiente</a>
             @else
                 <span class="pagination-link is-disabled" aria-disabled="true">Siguiente</span>
             @endif

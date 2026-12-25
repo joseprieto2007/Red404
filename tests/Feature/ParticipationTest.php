@@ -14,7 +14,8 @@ test('a second user answers and the author receives a private notification', fun
     $draft = Answer::factory()->make();
 
     $this->actingAs($visitor)->post(route('answers.store', $post), ['document' => json_encode($draft->document)])
-        ->assertRedirectToRoute('answers.show', [$post, $answer = Answer::sole()]);
+        ->assertRedirectToRoute('answers.show', [$post, $answer = Answer::sole()])
+        ->assertSessionHas('status', 'Se publicó la respuesta.');
 
     expect($answer->author_id)->toBe($visitor->id);
     expect($author->notifications()->sole()->type)->toBe('answer');
@@ -84,7 +85,7 @@ test('comments render escaped inline code and safe links', function () {
 
     $this->actingAs($visitor)->post(route('comments.store', $post), [
         'body' => 'Comprueba `<etiqueta>` en https://example.test/docs.',
-    ])->assertRedirect();
+    ])->assertRedirect()->assertSessionHas('status', 'Se publicó el comentario.');
 
     $this->get(route('posts.show', $post))->assertOk()
         ->assertSee('<code>&lt;etiqueta&gt;</code>', escape: false)
@@ -118,7 +119,7 @@ test('likes and bookmarks are idempotent and bookmarks hide unavailable posts', 
 
     $this->assertDatabaseCount('post_likes', 1);
     $this->assertDatabaseCount('bookmarks', 1);
-    expect($post->author->notifications()->exists())->toBeFalse();
+    expect($post->author->notifications()->where('type', 'like')->exists())->toBeTrue();
     $this->get(route('posts.saved'))->assertOk()->assertSee($post->title);
     $post->forceFill(['hidden_at' => now()])->save();
     $this->get(route('posts.saved'))->assertOk()->assertDontSee($post->title);

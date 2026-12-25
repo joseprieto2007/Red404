@@ -57,7 +57,7 @@ class CommentController extends Controller
             return $comment;
         });
 
-        return $this->destination($post, $comment);
+        return $this->destination($post, $comment, 'Se publicó el comentario.');
     }
 
     public function edit(Post $post, int $comment): View
@@ -82,7 +82,7 @@ class CommentController extends Controller
             return $record;
         });
 
-        return $this->destination($post, $record);
+        return $this->destination($post, $record, 'Se actualizó el comentario.');
     }
 
     public function destroy(Post $post, int $comment): RedirectResponse
@@ -95,15 +95,15 @@ class CommentController extends Controller
             return $record;
         });
 
-        return $this->destination($post, $record);
+        return $this->destination($post, $record, 'Se eliminó el comentario.');
     }
 
-    private function destination(Post $post, Comment $comment): RedirectResponse
+    private function destination(Post $post, Comment $comment, string $status): RedirectResponse
     {
         $url = $comment->answer_id
             ? route('answers.show', [$post, $comment->answer_id])
             : route('posts.show', $post);
 
-        return redirect()->to($url.'#comentarios');
+        return redirect()->to($url.'#comentarios')->with('status', $status);
     }
 }

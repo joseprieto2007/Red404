@@ -140,6 +140,7 @@ class CommentsSection extends Component
         $this->resetValidation('body');
         $this->resetPage('comentarios');
         $this->dispatch('comment-changed');
+        $this->dispatch('toast', message: 'Se publicó el comentario.');
     }
 
     public function toggleAnswer(int $commentId, Thread $threads, ForumNotifications $notifications): void
@@ -147,12 +148,14 @@ class CommentsSection extends Component
         $user = Auth::user();
         abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
         $post = Post::visible()->findOrFail($this->postId);
+        $marked = false;
 
-        $threads->change($post, function (Post $locked) use ($commentId, $threads, $notifications, $user): void {
+        $threads->change($post, function (Post $locked) use ($commentId, $threads, $notifications, $user, &$marked): void {
             $comment = $threads->comment($locked, $commentId);
             Gate::forUser($user)->authorize('markAnswer', [$comment, $locked]);
             $comment->is_answer = ! $comment->is_answer;
             $comment->save();
+            $marked = $comment->is_answer;
 
             if ($comment->is_answer) {
                 $notifications->send($comment->author, $user, 'comment-answer', $locked, comment: $comment);
@@ -160,6 +163,9 @@ class CommentsSection extends Component
         });
 
         $this->dispatch('comment-changed');
+        $this->dispatch('toast', message: $marked
+            ? 'El comentario se marcó como solución.'
+            : 'Se retiró la solución del comentario.');
     }
 
     public function deleteComment(int $commentId, Thread $threads): void
@@ -182,6 +188,7 @@ class CommentsSection extends Component
         }
         $this->resetPage('comentarios');
         $this->dispatch('comment-changed');
+        $this->dispatch('toast', message: 'Se eliminó el comentario.');
     }
 
     public function render(): View

@@ -39,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
             $user = request()->user();
             $view->with('unreadNotifications', $user ? app(ForumNotifications::class)->visible($user)->whereNull('read_at')->count() : 0);
         });
+        View::composer('components.layout', function (\Illuminate\View\View $view): void {
+            $user = request()->user();
+            $view->with('unreadNotifications', $user ? app(ForumNotifications::class)->visible($user)->whereNull('read_at')->count() : 0);
+        });
     }
 
     private function configureAccountEmails(): void

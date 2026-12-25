@@ -38,7 +38,9 @@ class InteractionController extends Controller
             }
         });
 
-        return back();
+        return back()->with('status', $accepting
+            ? 'La respuesta se marcó como solución.'
+            : 'Se retiró la solución.');
     }
 
     public function like(Request $request, Post $post, ?int $answer = null): RedirectResponse
@@ -47,11 +49,20 @@ class InteractionController extends Controller
             $user = $request->user();
             $target = $answer === null ? $locked : $this->threads->answer($locked, $answer);
             abort_if($target->author_id === $user->id, 403, 'No puedes marcar tu propio contenido con Me gusta.');
-            $this->setMembership(
+            $added = $this->setMembership(
                 $request,
                 $answer === null ? 'post_likes' : 'answer_likes',
                 [$answer === null ? 'post_id' : 'answer_id' => $target->id, 'user_id' => $user->id],
             );
+            if ($added) {
+                $this->notifications->send(
+                    $target->author,
+                    $user,
+                    $answer === null ? 'like' : 'answer-like',
+                    $locked,
+                    $answer === null ? null : $target,
+                );
+            }
         });
 
         return back();
@@ -67,12 +78,14 @@ class InteractionController extends Controller
     }
 
     /** @param array<string, int> $keys */
-    private function setMembership(Request $request, string $table, array $keys): void
+    private function setMembership(Request $request, string $table, array $keys): bool
     {
         if ($request->isMethod('PUT')) {
-            DB::table($table)->insertOrIgnore($keys);
+            return DB::table($table)->insertOrIgnore($keys) > 0;
         } else {
             DB::table($table)->where($keys)->delete();
+
+            return false;
         }
     }
 }

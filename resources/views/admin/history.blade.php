@@ -1,5 +1,8 @@
 <x-admin-layout title="Historial de moderación">
     <x-admin-search :url="route('admin.history')" label="Buscar en el historial" />
+    <div class="paginated-list-state">
+        <div class="paginated-list-skeleton" aria-hidden="true">@for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)<div class="paginated-skeleton-row"><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-meta-line"></span></div>@endfor</div>
+        <div class="paginated-list-content">
     <div class="table-region" tabindex="0" role="region" aria-label="Historial de moderación">
         <table>
             <thead>
@@ -28,4 +31,6 @@
         @endif
     </div>
     {{ $events->links() }}
+        </div>
+    </div>
 </x-admin-layout>

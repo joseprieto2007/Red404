@@ -41,20 +41,27 @@
             </div>
             <nav class="profile-tabs" aria-label="Actividad del perfil">
                 @foreach(['posts' => 'Publicaciones', 'answers' => 'Comentarios', 'solutions' => 'Soluciones'] as $key => $label)
-                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" data-list-loading @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
                 @endforeach
                 @if($isOwnProfile)
-                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'drafts']) }}" @if($tab === 'drafts') aria-current="page" @endif>Borradores <span>{{ $counts['drafts'] }}</span></a>
-                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}" @if($tab === 'saved') aria-current="page" @endif>Guardados <span>{{ $counts['saved'] }}</span></a>
-                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'likes']) }}" @if($tab === 'likes') aria-current="page" @endif>Me gusta <span>{{ $counts['likes'] }}</span></a>
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'drafts']) }}" data-list-loading @if($tab === 'drafts') aria-current="page" @endif>Borradores <span>{{ $counts['drafts'] }}</span></a>
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}" data-list-loading @if($tab === 'saved') aria-current="page" @endif>Guardados <span>{{ $counts['saved'] }}</span></a>
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'likes']) }}" data-list-loading @if($tab === 'likes') aria-current="page" @endif>Me gusta <span>{{ $counts['likes'] }}</span></a>
                 @endif
             </nav>
-            @if(in_array($tab, ['saved', 'likes'], true))
-                <x-post-list :posts="$items" />
-            @elseif(in_array($tab, ['posts', 'drafts'], true))
-                <x-post-list :posts="$items" />
-            @else
-                <ul class="post-list">
+            <div class="paginated-list-state">
+                <div class="paginated-list-skeleton" aria-hidden="true">
+                    @for($skeletonIndex = 0; $skeletonIndex < 5; $skeletonIndex++)
+                        <div class="paginated-skeleton-row"><span class="skeleton-block skeleton-title"></span><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-meta-line"></span></div>
+                    @endfor
+                </div>
+                <div class="paginated-list-content">
+                    @if(in_array($tab, ['saved', 'likes'], true))
+                        <x-post-list :posts="$items" />
+                    @elseif(in_array($tab, ['posts', 'drafts'], true))
+                        <x-post-list :posts="$items" />
+                    @else
+                        <ul class="post-list">
                     @forelse($items as $comment)
                         <li>
                             <h3><a href="{{ route('posts.show', $comment->post_id) }}#comment-{{ $comment->id }}">{{ $comment->post?->title }}</a></h3>
@@ -64,9 +71,11 @@
                     @empty
                         <li class="muted">Todavía no hay actividad pública.</li>
                     @endforelse
-                </ul>
-                {{ $items->links() }}
-            @endif
+                        </ul>
+                    @endif
+                    {{ $items->links() }}
+                </div>
+            </div>
         </section>
     </div>
 </x-layout>

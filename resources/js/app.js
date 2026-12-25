@@ -107,6 +107,9 @@ const showToast = (message, type = 'success') => {
 
 initToasts();
 document.addEventListener('livewire:navigated', initToasts);
+document.addEventListener('livewire:init', () => {
+    Livewire.on('toast', ({ message, type = 'success' }) => showToast(message, type));
+});
 
 const avatarPath = (url) => {
     try { return new URL(url, window.location.origin).pathname; } catch { return ''; }
@@ -261,6 +264,12 @@ initCategoryPickers();
 document.addEventListener('livewire:navigated', initCategoryPickers);
 
 document.addEventListener('click', (event) => {
+    const listTrigger = event.target instanceof Element
+        ? event.target.closest('[data-list-loading]')
+        : null;
+    const listState = listTrigger?.closest('.paginated-list-state');
+    if (listState) listState.classList.add('is-list-loading');
+
     const trigger = event.target instanceof Element
         ? event.target.closest('[data-pagination-scroll], [data-feed-loading]')
         : null;

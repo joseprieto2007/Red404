@@ -9,6 +9,9 @@
             </select>
         </div>
     </x-admin-search>
+    <div class="paginated-list-state">
+        <div class="paginated-list-skeleton" aria-hidden="true">@for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)<div class="paginated-skeleton-row"><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-meta-line"></span></div>@endfor</div>
+        <div class="paginated-list-content">
     <div class="table-region" tabindex="0" role="region" aria-label="Reportes de la comunidad">
         <table>
             <thead>
@@ -40,4 +43,6 @@
         @endif
     </div>
     {{ $reports->links() }}
+        </div>
+    </div>
 </x-admin-layout>

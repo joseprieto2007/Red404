@@ -68,6 +68,7 @@ class ReportButton extends Component
 
         $this->reported = true;
         $this->reset(['open', 'reason', 'detail']);
+        $this->dispatch('toast', message: 'El reporte se envió para revisión.');
     }
 
     public function render(): View

@@ -39,6 +39,9 @@
                         aria-label="Mi perfil: {{ auth()->user()->name }}"
                         @if(request()->routeIs('users.show') && request()->route('user')?->is(auth()->user())) aria-current="page" @endif>
                         <x-avatar :user="auth()->user()" />
+                        @if(($unreadNotifications ?? 0) > 0)
+                            <span class="header-notification-dot" aria-label="Tienes notificaciones sin leer"></span>
+                        @endif
                     </a>
                 @endauth
             </nav>

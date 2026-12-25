@@ -33,7 +33,8 @@ class AnswerController extends Controller
             return $answer;
         });
 
-        return redirect()->route('answers.show', [$post, $answer]);
+        return redirect()->route('answers.show', [$post, $answer])
+            ->with('status', 'Se publicó la respuesta.');
     }
 
     public function edit(Post $post, int $answer): View
@@ -58,7 +59,8 @@ class AnswerController extends Controller
             $this->documents->validateMedia($body['media'], $request->user(), $record, attach: true);
         });
 
-        return redirect()->route('answers.show', [$post, $answer]);
+        return redirect()->route('answers.show', [$post, $answer])
+            ->with('status', 'Se actualizó la respuesta.');
     }
 
     public function destroy(Post $post, int $answer): RedirectResponse
@@ -70,6 +72,7 @@ class AnswerController extends Controller
             $record->delete();
         });
 
-        return redirect()->route('posts.show', $post);
+        return redirect()->route('posts.show', $post)
+            ->with('status', 'Se eliminó la respuesta.');
     }
 }

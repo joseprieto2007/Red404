@@ -5,6 +5,9 @@
         <summary>{{ $catalog === 'categories' ? 'Crear categoría' : 'Crear etiqueta' }}</summary>
         <x-catalog-form :action="route('admin.catalog.store', $catalog)" />
     </details>
+    <div class="paginated-list-state">
+        <div class="paginated-list-skeleton" aria-hidden="true">@for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)<div class="paginated-skeleton-row"><span class="skeleton-block skeleton-title"></span><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-meta-line"></span></div>@endfor</div>
+        <div class="paginated-list-content">
     <div class="table-region" tabindex="0" role="region" aria-label="{{ $title }}">
         <table>
             <thead><tr><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
@@ -39,4 +42,6 @@
         @endif
     </div>
     {{ $entries->links() }}
+        </div>
+    </div>
 </x-admin-layout>

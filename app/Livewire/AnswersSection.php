@@ -69,19 +69,28 @@ class AnswersSection extends Component
         $this->reset('document');
         $this->composerOpen = false;
         $this->resetPage('respuestas');
+        $this->dispatch('toast', message: 'Se publicó la respuesta.');
     }
 
-    public function toggleAnswerLike(int $answerId, Thread $threads): void
+    public function toggleAnswerLike(int $answerId, Thread $threads, ForumNotifications $notifications): void
     {
         $user = Auth::user();
         abort_unless($user?->mayParticipate('like'), 403, 'Tu cuenta no dispone de este permiso de participación.');
 
         $post = Post::visible()->findOrFail($this->postId);
 
-        $threads->change($post, function (Post $locked) use ($answerId, $threads, $user): void {
+        $threads->change($post, function (Post $locked) use ($answerId, $threads, $user, $notifications): void {
             $answer = $threads->answer($locked, $answerId);
             abort_if($answer->author_id === $user->id, 403, 'No puedes marcar tu propio contenido con Me gusta.');
-            $this->toggleMembership('answer_likes', ['answer_id' => $answer->id, 'user_id' => $user->id]);
+            $keys = ['answer_id' => $answer->id, 'user_id' => $user->id];
+            if (DB::table('answer_likes')->where($keys)->exists()) {
+                DB::table('answer_likes')->where($keys)->delete();
+
+                return;
+            }
+
+            DB::table('answer_likes')->insertOrIgnore($keys);
+            $notifications->send($answer->author, $user, 'answer-like', $locked, $answer);
         });
     }
 
@@ -91,8 +100,9 @@ class AnswersSection extends Component
         abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
 
         $post = Post::visible()->findOrFail($this->postId);
+        $removed = false;
 
-        $threads->change($post, function (Post $locked) use ($answerId, $notifications, $threads, $user): void {
+        $threads->change($post, function (Post $locked) use ($answerId, $notifications, $threads, $user, &$removed): void {
             Gate::forUser($user)->authorize('solve', $locked);
             $answer = $threads->answer($locked, $answerId);
             $selection = DB::table('accepted_solutions');
@@ -100,6 +110,7 @@ class AnswersSection extends Component
 
             if ((int) $current === $answer->id) {
                 $selection->where('post_id', $locked->id)->delete();
+                $removed = true;
 
                 return;
             }
@@ -107,6 +118,10 @@ class AnswersSection extends Component
             DB::table('accepted_solutions')->updateOrInsert(['post_id' => $locked->id], ['answer_id' => $answer->id]);
             $notifications->send($answer->author, $user, 'accepted', $locked, $answer);
         });
+
+        $this->dispatch('toast', message: $removed
+            ? 'Se retiró la solución.'
+            : 'La respuesta se marcó como solución.');
     }
 
     public function deleteAnswer(int $answerId, Thread $threads): void
@@ -124,6 +139,7 @@ class AnswersSection extends Component
         });
 
         $this->redirectRoute('posts.show', ['post' => $this->postId]);
+        $this->dispatch('toast', message: 'Se eliminó la respuesta.');
     }
 
     public function toggleComments(int $answerId): void
