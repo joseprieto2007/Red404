@@ -40,7 +40,14 @@
                         <a class="button primary icon-label" href="{{ route('posts.create') }}"><x-ui-icon name="plus" /> Crear publicación</a>
                     @endif
                     @if($isOwnProfile)
-                        <a class="button primary icon-label" href="{{ route('account.edit') }}"><x-ui-icon name="more" /> Más opciones del perfil</a>
+                        <a class="button primary icon-label" href="{{ route('account.edit') }}">
+                            <x-ui-icon name="more" /> Más opciones del perfil
+                            @if(($unreadNotifications ?? 0) > 0)
+                                <span class="notification-badge" aria-label="{{ $unreadNotifications }} notificaciones sin leer">
+                                    {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
+                                </span>
+                            @endif
+                        </a>
                     @endif
                 </div>
             </div>

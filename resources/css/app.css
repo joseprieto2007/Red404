@@ -123,7 +123,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .site-header [aria-current="page"] { font-weight: 600; }
 .header-profile-trigger { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--ink); }
 .header-profile-trigger .avatar { width: 2.25rem; height: 2.25rem; font-size: .8rem; }
-.header-notification-dot { position: absolute; top: .05rem; right: .05rem; width: .55rem; height: .55rem; border: 2px solid var(--surface); border-radius: 50%; background: #dc2626; }
+.header-notification-badge { position: absolute; top: -.15rem; right: -.2rem; display: grid; min-width: 1.2rem; height: 1.2rem; padding-inline: .2rem; place-items: center; border: 2px solid var(--surface); border-radius: 999px; background: #dc2626; color: #fff; font-size: .62rem; font-weight: 700; line-height: 1; }
 .header-profile-trigger:focus-visible { outline-color: var(--muted); }
 .site-footer { padding-block: .5rem 1rem; color: var(--muted); font-size: .8125rem; text-align: center; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
@@ -330,7 +330,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .account-nav a:hover, .account-nav a:focus-visible, .account-nav [aria-current="page"] { background: var(--subtle); color: var(--link); }
 .account-nav [aria-current="page"] { font-weight: 600; }
 .account-nav .account-nav-danger a { color: var(--danger); }
-.account-nav .sidebar-count { display: inline-grid; place-items: center; min-width: 1.25rem; margin-inline-start: auto; padding-inline: .3rem; border-radius: 1rem; background: var(--action); color: white; font-size: .7rem; }
+.account-nav .sidebar-count { display: inline-grid; min-width: 1.35rem; height: 1.35rem; margin-inline-start: auto; padding-inline: .3rem; place-items: center; border-radius: 999px; background: #dc2626; color: #fff; font-size: .7rem; font-weight: 700; line-height: 1; }
+.notification-badge { display: inline-grid; min-width: 1.35rem; height: 1.35rem; padding-inline: .3rem; place-items: center; border-radius: 999px; background: #dc2626; color: #fff; font-size: .68rem; font-weight: 700; line-height: 1; }
 @media (min-width: 48rem) {
     .account-layout { grid-template-columns: 14rem minmax(0, 1fr); }
     .account-nav { position: sticky; top: 1rem; padding: 0 .75rem 0 0; border-bottom: 0; border-inline-end: 1px solid var(--divider); }

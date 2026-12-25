@@ -25,7 +25,7 @@
                 <li>
                     <a class="icon-label" href="{{ route('notifications.index') }}">
                         <x-ui-icon name="bell" /> Notificaciones
-                        @if($unreadNotifications > 0)<span class="sidebar-count" aria-label="{{ $unreadNotifications }} sin leer">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>@endif
+                        @if($unreadNotifications > 0)<span class="sidebar-count notification-badge" aria-label="{{ $unreadNotifications }} sin leer">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>@endif
                     </a>
                 </li>
                 @can('moderate', \App\Models\User::class)

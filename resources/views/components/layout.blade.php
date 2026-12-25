@@ -40,7 +40,9 @@
                         @if(request()->routeIs('users.show') && request()->route('user')?->is(auth()->user())) aria-current="page" @endif>
                         <x-avatar :user="auth()->user()" />
                         @if(($unreadNotifications ?? 0) > 0)
-                            <span class="header-notification-dot" aria-label="Tienes notificaciones sin leer"></span>
+                            <span class="header-notification-badge" aria-label="{{ $unreadNotifications }} notificaciones sin leer">
+                                {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
+                            </span>
                         @endif
                     </a>
                 @endauth
