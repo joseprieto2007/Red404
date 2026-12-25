@@ -385,6 +385,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .profile-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .9rem; }
 .profile-heading h1 { margin: 0; }
 .profile-heading-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.profile-heading-actions .button { position: relative; }
+.profile-heading-actions .notification-badge { position: absolute; top: -.55rem; right: -.55rem; min-width: 1.2rem; height: 1.2rem; padding-inline: .2rem; border: 2px solid var(--surface); font-size: .62rem; }
 .profile-tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--divider); }
 .profile-tabs a { padding: .45rem .6rem; border-bottom: 2px solid transparent; color: var(--ink); text-decoration: none; }
 .profile-tabs a:hover { background: var(--subtle); }

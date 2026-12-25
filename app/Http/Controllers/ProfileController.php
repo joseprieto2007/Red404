@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\ForumNotifications;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
@@ -14,6 +15,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
+    public function __construct(private ForumNotifications $notifications) {}
+
     public function __invoke(Request $request, User $user): View
     {
         $tab = $request->query('tab');
@@ -104,6 +107,9 @@ class ProfileController extends Controller
             'items' => $items,
             'isOwnProfile' => $isOwnProfile,
             'isFollowing' => (bool) $isFollowing,
+            'unreadNotifications' => $request->user()
+                ? $this->notifications->visible($request->user())->whereNull('read_at')->count()
+                : 0,
         ]);
     }
 

@@ -196,6 +196,8 @@ test('users can follow profiles and receive new publication notifications', func
 
     $this->actingAs($follower)->get(route('notifications.index'))
         ->assertOk()->assertSeeText('Alguien a quien sigues publicó algo nuevo.');
+    $this->get(route('users.show', $follower->username))
+        ->assertOk()->assertSee('class="notification-badge"', false);
 
     $this->actingAs($follower)->delete(route('users.unfollow', $author))
         ->assertRedirect()->assertSessionHas('status', 'Dejaste de seguir a @'.$author->username.'.');
