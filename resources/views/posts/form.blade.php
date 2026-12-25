@@ -35,7 +35,7 @@
                 </div>
                 <div>
                     <label for="category_id">Categoría</label>
-                    <select id="category_id" name="category_id" data-category-select data-custom-category-id="{{ $customCategoryId }}" @disabled($hasCustomCategory) required>
+                    <select id="category_id" name="category_id" data-category-select data-custom-category-id="{{ $customCategoryId }}" required>
                         <option value="">Selecciona una categoría</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->id }}" data-category-slug="{{ $category->slug }}" @selected((string) old('category_id', $post->category_id) === (string) $category->id)>{{ $category->name }}</option>

@@ -245,7 +245,6 @@ const initCategoryPickers = () => {
             const custom = select.value === select.dataset.customCategoryId;
             field.hidden = !custom;
             input.required = custom;
-            select.disabled = custom;
             if (custom) {
                 select.removeAttribute('name');
                 input.name = 'category_name';
