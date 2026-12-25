@@ -66,6 +66,14 @@ test('a category becomes visible after three published posts use it', function (
         ->assertSee('Inteligencia artificial');
 });
 
+test('the home feed uses the Red404 pagination presentation', function () {
+    Post::factory()->count(26)->create();
+
+    Livewire::test(HomeFeed::class)
+        ->assertSee('pagination-nav', escape: false)
+        ->assertSee('Mostrando');
+});
+
 test('the home feed toggles question and contribution badges', function () {
     Livewire::test(HomeFeed::class)
         ->assertSee('Preguntas')

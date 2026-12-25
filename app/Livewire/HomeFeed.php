@@ -58,6 +58,11 @@ class HomeFeed extends Component
         $this->resetPage();
     }
 
+    public function paginationView(): string
+    {
+        return 'pagination.red404';
+    }
+
     public function toggleCategory(string $slug): void
     {
         $selected = array_values(array_filter(explode(',', $this->category)));
