@@ -850,6 +850,13 @@ summary { color: var(--link); cursor: pointer; }
 .form-label { display: block; margin-block-end: .2rem; font-size: .875rem; font-weight: 600; }
 .admin-target-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .admin-target-actions { min-width: 0; }
+.admin-target-actions .section-rule { margin: 0; padding: 1.25rem; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); }
+.admin-target-actions .section-rule + .section-rule { margin-top: 1rem; }
+.admin-target-actions .section-rule h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+.admin-target-actions .form-stack { margin-block: 0; }
+.admin-target-actions .form-stack select { min-width: 10rem; }
+.admin-target-actions .form-stack textarea { min-height: 7rem; resize: vertical; }
+.admin-target-actions .section-rule > .button { margin-top: 1rem; }
 .admin-report-list { margin-block: 1rem; }
 .admin-report-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--divider); }
 .admin-report-post { min-width: 0; }
