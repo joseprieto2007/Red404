@@ -351,6 +351,7 @@ const openImageLightbox = (image) => {
     const updateScale = (nextScale) => {
         scale = Math.min(3, Math.max(.5, nextScale));
         enlarged.style.transform = `scale(${scale})`;
+        reset.textContent = `${Math.round(scale * 100)}%`;
     };
     const controls = document.createElement('div');
     controls.className = 'image-lightbox-controls';
