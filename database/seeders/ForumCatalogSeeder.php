@@ -18,7 +18,7 @@ class ForumCatalogSeeder extends Seeder
             'Desarrollo móvil',
             'Desarrollo de escritorio',
             'Bases de datos',
-            'Algoritmos y estructuras de datos',
+            'Algoritmos',
             'Sistemas operativos',
             'Infraestructura y DevOps',
             'Seguridad',
@@ -27,6 +27,10 @@ class ForumCatalogSeeder extends Seeder
             'Programación general',
         ];
         $tags = ['PHP', 'Laravel', 'JavaScript', 'TypeScript', 'Python', 'Java', 'C#', 'C++', 'SQL', 'MySQL', 'Git', 'Linux', 'Docker', 'HTML', 'CSS', 'React'];
+
+        DB::table('categories')
+            ->where('slug', 'algoritmos-y-estructuras-de-datos')
+            ->update(['slug' => 'algoritmos', 'name' => 'Algoritmos', 'updated_at' => now()]);
 
         DB::table('categories')->insertOrIgnore(array_map(fn (string $name): array => [
             'slug' => Str::slug($name),

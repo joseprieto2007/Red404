@@ -4,7 +4,7 @@
         'desarrollo-movil' => 'devices',
         'desarrollo-de-escritorio' => 'monitor',
         'bases-de-datos' => 'database',
-        'algoritmos-y-estructuras-de-datos' => 'braces',
+        'algoritmos' => 'braces',
         'sistemas-operativos' => 'cpu',
         'infraestructura-y-devops' => 'server',
         'seguridad' => 'shield',

@@ -3,16 +3,20 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Comment;
 use App\Models\MediaUpload;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ForumSamplePostsSeeder extends Seeder
 {
+    private const SAMPLE_POST_COUNT = 50;
+
     /** @var list<array{title: string, body: string, type: string}> */
     private const TOPICS = [
         [
@@ -73,30 +77,64 @@ class ForumSamplePostsSeeder extends Seeder
             return;
         }
 
+        $this->clearForumContent();
         $this->call(ForumCatalogSeeder::class);
 
-        $authors = User::query()->whereIn('username', ['404', 'demo', 'test'])->get()->keyBy('username');
-        abort_unless($authors->count() === 3, 500, 'ForumSamplePostsSeeder requiere los usuarios 404, demo y test.');
-
-        $categories = Category::query()->get();
+        $authors = User::factory()->count(self::SAMPLE_POST_COUNT)->create();
+        $categories = Category::query()
+            ->whereIn('slug', [
+                'programacion-general', 'desarrollo-web', 'desarrollo-movil', 'bases-de-datos',
+                'algoritmos', 'seguridad', 'herramientas-de-desarrollo', 'otra',
+            ])
+            ->orderBy('id')
+            ->get();
         $tags = Tag::query()->get();
 
-        foreach (self::TOPICS as $index => $topic) {
-            $author = $authors->values()->get($index % $authors->count());
+        abort_unless($categories->count() === 8, 500, 'ForumSamplePostsSeeder requiere las categorías del foro.');
+
+        for ($index = 0; $index < self::SAMPLE_POST_COUNT; $index++) {
+            $topic = self::TOPICS[$index % count(self::TOPICS)];
+            $author = $authors->get($index);
             $category = $categories->get($index % $categories->count());
+            $type = $index % 4 === 0 ? Post::CONTRIBUTION : $topic['type'];
+            $number = $index + 1;
+            $body = $topic['body'].' Caso de práctica número '.$number.' para comparar enfoques y compartir aprendizajes con la comunidad.';
             $post = Post::factory()->for($author, 'author')->for($category)->create([
-                'type' => $topic['type'],
-                'title' => $topic['title'],
-                'document' => $this->document($topic['body']),
-                'body_text' => $topic['body'],
+                'type' => $type,
+                'title' => $topic['title'].' · Caso '.$number,
+                'document' => $this->document($body),
+                'body_text' => $body,
             ]);
 
-            $post->tags()->sync($tags->random(min(2, $tags->count()))->modelKeys());
+            $post->tags()->sync($tags->random(min(2 + ($index % 2), $tags->count()))->modelKeys());
 
-            if ($index % 3 === 0) {
+            $commentCount = 1 + ($index % 4);
+            for ($commentIndex = 0; $commentIndex < $commentCount; $commentIndex++) {
+                $commenter = $authors->get(($index + $commentIndex + 1) % $authors->count());
+                Comment::factory()->for($post)->for($commenter, 'author')->create([
+                    'body' => 'Comentario de la comunidad sobre el caso '.$number.'. Propongo revisar esta alternativa y compartir resultados.',
+                    'is_answer' => $type === Post::QUESTION && $index % 3 === 0 && $commentIndex === 0,
+                ]);
+            }
+
+            if ($index % 5 === 0) {
                 $this->attachSampleImage($post, $author, $index);
             }
         }
+    }
+
+    private function clearForumContent(): void
+    {
+        MediaUpload::query()->whereNotNull('post_id')->get()->each(function (MediaUpload $media): void {
+            Storage::disk('local')->delete($media->path);
+            $media->delete();
+        });
+
+        DB::table('reports')->where('target_type', 'post')->delete();
+
+        Post::withTrashed()->get()->each(function (Post $post): void {
+            $post->forceDelete();
+        });
     }
 
     /** @return array<string, mixed> */

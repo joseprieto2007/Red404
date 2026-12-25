@@ -22,7 +22,7 @@ class HomeFeed extends Component
         'desarrollo-web',
         'desarrollo-movil',
         'bases-de-datos',
-        'algoritmos-y-estructuras-de-datos',
+        'algoritmos',
         'seguridad',
         'herramientas-de-desarrollo',
         'otra',
