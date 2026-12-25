@@ -125,6 +125,23 @@ test('likes and bookmarks are idempotent and bookmarks hide unavailable posts', 
     $this->get(route('posts.saved'))->assertOk()->assertDontSee($post->title);
 });
 
+test('post likes are grouped and can be marked read together', function () {
+    $post = Post::factory()->create();
+    $first = User::factory()->create();
+    $second = User::factory()->create();
+
+    $this->actingAs($first)->put(route('posts.like', $post))->assertRedirect();
+    $this->actingAs($second)->put(route('posts.like', $post))->assertRedirect();
+
+    $response = $this->actingAs($post->author)->get(route('notifications.index'))->assertOk();
+    expect(substr_count($response->getContent(), 'A 2 personas les gustó tu publicación.'))->toBe(1);
+
+    $notification = $post->author->notifications()->where('type', 'like')->firstOrFail();
+    $this->patch(route('notifications.read', $notification))->assertRedirect();
+
+    expect($post->author->notifications()->where('type', 'like')->whereNull('read_at')->count())->toBe(0);
+});
+
 test('saved publications are a private tab on the owner profile', function () {
     $owner = User::factory()->create();
     $otherUser = User::factory()->create();
