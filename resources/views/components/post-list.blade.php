@@ -2,6 +2,7 @@
 <ul {{ $attributes->class('post-list publication-list') }}>
     @forelse($posts as $post)
         @php($isResolved = ($post->answers_count ?? 0) > 0)
+        @php($isDraft = $post->published_at === null)
         <li class="post-row">
             <div class="post-stats" aria-label="Actividad de la publicación">
                 <div @class(['post-stat', 'is-resolved' => ($post->answers_count ?? 0) > 0])>
@@ -15,12 +16,12 @@
             </div>
             <div class="post-row-content">
                 <div class="post-row-kicker">
-                    <span>{{ \App\Models\Post::TYPE_LABELS[$post->type] }}</span>
-                    <a href="{{ route('home', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>
+                    <span>{{ $isDraft ? 'Borrador' : \App\Models\Post::TYPE_LABELS[$post->type] }}</span>
+                    @if($post->category)<a href="{{ route('home', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>@endif
                     @if($isResolved)<span class="resolved icon-label"><x-ui-icon name="check" /> Resuelta</span>@endif
                     @if($post->closed_at)<span>Cerrada</span>@endif
                 </div>
-                <h3><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h3>
+                <h3><a href="{{ $isDraft ? route('posts.edit', $post) : route('posts.show', $post) }}">{{ $post->title }}</a></h3>
                 @php($excerpt = \Illuminate\Support\Str::squish((string) ($post->body_text ?? '')))
                 @if($excerpt !== '')
                     <p class="post-excerpt">{{ \Illuminate\Support\Str::limit($excerpt, 210) }}</p>

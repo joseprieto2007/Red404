@@ -118,6 +118,9 @@ class PostController extends Controller
                 'title' => $input['title'],
                 'document' => $body['document'],
                 'body_text' => $body['text'],
+                'published_at' => $input['status'] === 'published'
+                    ? ($record->published_at ?? now())
+                    : null,
             ]);
             if (! $record->exists) {
                 $record->author()->associate($user);
@@ -132,7 +135,10 @@ class PostController extends Controller
             return $record;
         }, 3);
 
-        $status = 'Se guardó la publicación.';
+        $status = $input['status'] === 'draft' ? 'Se guardó el borrador.' : 'Se guardó la publicación.';
+        if ($input['status'] === 'draft') {
+            return redirect()->route('users.show', ['user' => $user->username, 'tab' => 'posts'])->with('status', $status);
+        }
         if (isset($input['category_name']) && $saved->category->name !== $input['category_name']) {
             $status .= ' Categoría seleccionada: '.$saved->category->name.'.';
         }

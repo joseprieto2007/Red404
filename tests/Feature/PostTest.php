@@ -39,6 +39,40 @@ test('publishes a question with ordered rich text and privately stored media', f
     $this->get($image)->assertOk();
 });
 
+test('authors can save drafts privately and publish them from their profile', function () {
+    $author = User::factory()->create();
+    $category = Category::factory()->create();
+    $tag = Tag::factory()->create();
+    $document = json_encode(Post::factory()->make()->document, JSON_THROW_ON_ERROR);
+
+    $this->actingAs($author)->post(route('posts.store'), [
+        'title' => 'Borrador privado de una publicación',
+        'type' => Post::QUESTION,
+        'category_id' => $category->id,
+        'tag_names' => [$tag->name],
+        'document' => $document,
+        'status' => 'draft',
+    ])->assertRedirectToRoute('users.show', ['user' => $author->username, 'tab' => 'posts']);
+
+    $draft = Post::query()->where('title', 'Borrador privado de una publicación')->firstOrFail();
+    expect($draft->published_at)->toBeNull();
+
+    $profile = route('users.show', ['user' => $author->username, 'tab' => 'posts']);
+    $this->actingAs($author)->get($profile)->assertOk()->assertSee('Borrador privado de una publicación')->assertSee('Borrador');
+    $this->get(route('home'))->assertOk()->assertDontSee('Borrador privado de una publicación');
+
+    $this->actingAs($author)->get(route('posts.edit', $draft))->assertOk()->assertSee('Guardar borrador');
+    $this->actingAs($author)->patch(route('posts.update', $draft), [
+        'title' => $draft->title,
+        'category_id' => $category->id,
+        'tag_names' => [$tag->name],
+        'document' => json_encode($draft->document),
+        'status' => 'published',
+    ])->assertRedirectToRoute('posts.show', $draft);
+
+    expect($draft->fresh()->published_at)->not->toBeNull();
+});
+
 test('rejects a formatting-only post and leaves no publication behind', function () {
     $user = User::factory()->create();
     $category = Category::factory()->create();

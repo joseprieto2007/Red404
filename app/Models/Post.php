@@ -22,12 +22,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $title
  * @property array<string, mixed> $document
  * @property string $body_text
+ * @property CarbonInterface|null $published_at
  * @property CarbonInterface|null $edited_at
  * @property CarbonInterface|null $hidden_at
  * @property CarbonInterface|null $closed_at
  * @property CarbonInterface|null $deleted_at
  */
-#[Fillable(['type', 'title', 'category_id', 'document', 'body_text'])]
+#[Fillable(['type', 'title', 'category_id', 'document', 'body_text', 'published_at'])]
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
@@ -41,7 +42,7 @@ class Post extends Model
 
     protected function casts(): array
     {
-        return ['document' => 'array', 'edited_at' => 'datetime', 'hidden_at' => 'datetime', 'closed_at' => 'datetime'];
+        return ['document' => 'array', 'edited_at' => 'datetime', 'published_at' => 'datetime', 'hidden_at' => 'datetime', 'closed_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -114,12 +115,12 @@ class Post extends Model
     #[Scope]
     protected function visible(Builder $query): void
     {
-        $query->whereNull('posts.hidden_at');
+        $query->whereNotNull('posts.published_at')->whereNull('posts.hidden_at');
     }
 
     public function isVisible(): bool
     {
-        return $this->hidden_at === null && ! $this->trashed();
+        return $this->published_at !== null && $this->hidden_at === null && ! $this->trashed();
     }
 
     public function isOpen(): bool

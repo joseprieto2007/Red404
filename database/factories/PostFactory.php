@@ -28,6 +28,7 @@ class PostFactory extends Factory
             'title' => fake()->sentence(7),
             'document' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $text]]]]],
             'body_text' => $text,
+            'published_at' => now(),
         ];
     }
 

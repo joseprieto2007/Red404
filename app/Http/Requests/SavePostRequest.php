@@ -8,10 +8,17 @@ use Illuminate\Validation\Rule;
 
 class SavePostRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('status')) {
+            $this->merge(['status' => 'published']);
+        }
+    }
+
     public function authorize(): bool
     {
         $post = $this->route('post');
-        if ($post instanceof Post && ! $post->isVisible()) {
+        if ($post instanceof Post && $post->trashed()) {
             abort(404);
         }
 
@@ -24,6 +31,7 @@ class SavePostRequest extends FormRequest
     {
         return [
             'type' => $this->route('post') ? ['prohibited'] : ['required', Rule::in(array_keys(Post::TYPE_LABELS))],
+            'status' => ['required', Rule::in(['draft', 'published'])],
             'title' => ['required', 'string', 'min:15', 'max:150'],
             'document' => ['required', 'string', 'max:1200000'],
             'category_id' => ['required_without:category_name', 'nullable', 'integer', 'prohibits:category_name'],

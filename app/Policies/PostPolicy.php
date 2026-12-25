@@ -44,11 +44,12 @@ class PostPolicy
 
     public function update(User $user, Post $post): Response
     {
-        if (! $post->isVisible()) {
+        if ($post->trashed()) {
             return Response::denyAsNotFound();
         }
 
-        return $user->mayParticipate('publish') && $post->author_id === $user->id && $post->isOpen()
+        return $user->mayParticipate('publish') && $post->author_id === $user->id
+            && ($post->published_at === null || $post->isOpen())
             ? Response::allow()
             : Response::deny('Solo puedes editar tus publicaciones abiertas.');
     }

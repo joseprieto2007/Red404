@@ -70,10 +70,10 @@
                 </aside>
             </div>
             <div class="composer-actions">
-                <a href="{{ $post->exists ? route('posts.show', $post) : route('home') }}">Cancelar</a>
-                <button class="primary icon-label" type="submit">
-                    <x-ui-icon :name="$post->exists ? 'check' : 'send'" />
-                    {{ $post->exists ? 'Guardar cambios' : 'Publicar' }}
+                <a href="{{ $post->exists && $post->isVisible() ? route('posts.show', $post) : route('users.show', ['user' => auth()->user()->username, 'tab' => 'posts']) }}">Cancelar</a>
+                <button type="submit" name="status" value="draft">Guardar borrador</button>
+                <button class="primary icon-label" type="submit" name="status" value="published">
+                    <x-ui-icon name="send" /> {{ $post->exists ? 'Guardar y publicar' : 'Publicar' }}
                 </button>
             </div>
         </form>

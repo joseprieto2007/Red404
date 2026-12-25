@@ -47,6 +47,7 @@ class ForumWelcomeSeeder extends Seeder
                 'title' => $title,
                 'document' => $this->document($paragraphs),
                 'body_text' => implode("\n\n", $paragraphs),
+                'published_at' => now(),
             ]);
             $post->author()->associate($author);
             $post->save();

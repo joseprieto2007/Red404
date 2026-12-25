@@ -32,7 +32,7 @@ class ProfileController extends Controller
         abort_if(in_array($tab, ['saved', 'likes'], true) && ! $isOwnProfile, 404);
 
         $counts = [
-            'posts' => Post::visible()->where('author_id', $user->id)->count(),
+            'posts' => ($isOwnProfile ? Post::query() : Post::visible())->where('author_id', $user->id)->count(),
             'answers' => Comment::visible()->where('author_id', $user->id)->count(),
             'solutions' => Comment::visible()->where('author_id', $user->id)->where('is_answer', true)->count(),
         ];
@@ -47,7 +47,7 @@ class ProfileController extends Controller
         }
 
         if ($tab === 'posts') {
-            $items = Post::visible()->whereBelongsTo($user, 'author')
+            $items = ($isOwnProfile ? Post::query() : Post::visible())->whereBelongsTo($user, 'author')
                 ->with($this->postRelations())
                 ->withCount(['likes', 'markedComments as answers_count'])
                 ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
