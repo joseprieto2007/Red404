@@ -267,14 +267,24 @@ const animatePostAction = (button) => {
     window.clearTimeout(button.actionAnimationTimer);
     button.actionAnimationTimer = window.setTimeout(() => {
         button.classList.remove('is-actioning');
-    }, 750);
+    }, 900);
 };
 
-document.addEventListener('click', (event) => {
-    const button = event.target instanceof Element
-        ? event.target.closest('.action-like, .post-like-toggle')
-        : null;
-    if (button instanceof HTMLButtonElement) animatePostAction(button);
+new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+        if (!(mutation.target instanceof HTMLButtonElement)
+            || !mutation.target.matches('.action-like, .post-like-toggle')
+            || mutation.oldValue === mutation.target.getAttribute('aria-pressed')) {
+            return;
+        }
+
+        animatePostAction(mutation.target);
+    });
+}).observe(document.body, {
+    attributes: true,
+    attributeFilter: ['aria-pressed'],
+    attributeOldValue: true,
+    subtree: true,
 });
 
 const createCloseIcon = () => {
