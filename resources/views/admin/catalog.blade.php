@@ -18,11 +18,11 @@
                         <td>{{ $entry->is_active ? 'Disponible' : 'Desactivada' }}</td>
                         <td>
                             <details>
-                                <summary>Editar {{ $entry->name }}</summary>
+                                <summary>Editar</summary>
                                 <x-catalog-form :action="route('admin.catalog.update', [$catalog, $entry->id])" :entry="$entry" />
                             </details>
                             <details>
-                                <summary>Eliminar {{ $entry->name }}</summary>
+                                <summary>Eliminar</summary>
                                 <form method="post" action="{{ route('admin.catalog.destroy', [$catalog, $entry->id]) }}" class="form-stack" data-confirm="¿Eliminar este elemento del catálogo?">
                                     @csrf @method('DELETE')
                                     <div>
