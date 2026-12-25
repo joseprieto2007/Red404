@@ -53,5 +53,6 @@
         @case('edit') <path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4" /> @break
         @case('close') <path d="M6 6l12 12M18 6 6 18" /> @break
         @case('more') <circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none" /> @break
+        @case('plus') <path d="M12 5v14M5 12h14" /> @break
     @endswitch
 </svg>

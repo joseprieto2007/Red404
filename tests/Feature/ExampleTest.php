@@ -129,6 +129,7 @@ test('an own profile links to account settings with an edit button', function ()
     $this->actingAs($user)->get(route('users.show', $user->username))
         ->assertOk()
         ->assertSeeText('Más opciones del perfil')
+        ->assertSeeText('Crear publicación')
         ->assertSeeText('Cerrar sesión')
         ->assertSee('action="'.route('logout').'"', escape: false)
         ->assertSee('href="'.route('account.edit').'"', escape: false);
@@ -136,6 +137,7 @@ test('an own profile links to account settings with an edit button', function ()
     $this->actingAs($user)->get(route('users.show', $other->username))
         ->assertOk()
         ->assertDontSeeText('Más opciones del perfil')
+        ->assertDontSeeText('Crear publicación')
         ->assertDontSeeText('Cerrar sesión');
 });
 

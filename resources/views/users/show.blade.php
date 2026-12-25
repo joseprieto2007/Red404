@@ -35,9 +35,14 @@
         <section>
             <div class="profile-heading">
                 <h1>Actividad <span class="sr-only">de {{ $user->name }}</span></h1>
-                @if($isOwnProfile)
-                    <a class="button primary icon-label" href="{{ route('account.edit') }}"><x-ui-icon name="more" /> Más opciones del perfil</a>
-                @endif
+                <div class="profile-heading-actions">
+                    @if($isOwnProfile && $tab === 'posts' && auth()->user()?->mayParticipate('publish'))
+                        <a class="button primary icon-label" href="{{ route('posts.create') }}"><x-ui-icon name="plus" /> Crear publicación</a>
+                    @endif
+                    @if($isOwnProfile)
+                        <a class="button primary icon-label" href="{{ route('account.edit') }}"><x-ui-icon name="more" /> Más opciones del perfil</a>
+                    @endif
+                </div>
             </div>
             <nav class="profile-tabs" aria-label="Actividad del perfil">
                 @foreach(['posts' => 'Publicaciones', 'answers' => 'Comentarios', 'solutions' => 'Soluciones'] as $key => $label)
