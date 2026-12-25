@@ -158,7 +158,7 @@ test('the post editor uses an Enter-to-add tag field without a catalog', functio
         ->assertOk()
         ->assertSee('data-tag-input', escape: false)
         ->assertSee('data-tag-entry', escape: false)
-        ->assertSee('Hasta cinco etiquetas. Pulsa Enter para añadir cada una.')
+        ->assertSeeHtml('<span data-tag-count>0</span>/5')
         ->assertDontSee('Elegir del catálogo')
         ->assertDontSee('composer-tag-catalog', escape: false)
         ->assertDontSee('separadas por comas');

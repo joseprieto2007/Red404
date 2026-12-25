@@ -49,6 +49,12 @@
                 <aside class="composer-tags" aria-labelledby="composer-tags">
                     <h2 id="composer-tags">Etiquetas</h2>
                     <div class="tag-input" data-tag-input data-max="5">
+                        <div class="tag-entry-field">
+                            <label class="sr-only" for="tag_names">Añadir etiqueta</label>
+                            <input type="text" id="tag_names" class="tag-entry" data-tag-entry maxlength="80"
+                                placeholder="Escribe una etiqueta y pulsa Enter" autocomplete="off"
+                                aria-describedby="tag-names-help">
+                        </div>
                         <ul class="tag-chips" data-tag-chips aria-label="Etiquetas de la publicación">
                             @foreach($initialTags as $tagName)
                                 <li class="tag-chip" data-tag-chip data-tag-name="{{ $tagName }}">
@@ -60,12 +66,8 @@
                                 </li>
                             @endforeach
                         </ul>
-                        <label class="sr-only" for="tag_names">Añadir etiqueta</label>
-                        <input type="text" id="tag_names" class="tag-entry" data-tag-entry maxlength="80"
-                            placeholder="Escribe una etiqueta y pulsa Enter" autocomplete="off"
-                            aria-describedby="tag-names-help">
                     </div>
-                    <p class="muted" id="tag-names-help">Hasta cinco etiquetas. Pulsa Enter para añadir cada una.</p>
+                    <p class="muted" id="tag-names-help"><span data-tag-count>{{ count($initialTags) }}</span>/5</p>
                     <p class="tag-feedback field-error" data-tag-feedback role="status" aria-live="polite"></p>
                 </aside>
             </div>

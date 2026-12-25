@@ -482,14 +482,16 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .composer-workspace h2 { margin-bottom: .55rem; }
 .composer .editor-surface .tiptap, .composer .editor-preview { min-height: clamp(19rem, 38vh, 30rem); }
 .composer-tags { padding-top: 0; border-top: 0; }
-.tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-height: 2.5rem; padding: .3rem .35rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--surface); cursor: text; }
-.tag-input:focus-within { border-color: var(--focus); }
+.tag-input { display: grid; gap: .45rem; }
 .tag-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
 .tag-chip { display: inline-flex; align-items: center; gap: .1rem; max-width: 100%; padding: .12rem .2rem .12rem .45rem; border: 1px solid var(--divider); border-radius: 4px; background: var(--subtle); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
 .tag-chip button { display: inline-grid; place-items: center; flex: none; width: 1.25rem; height: 1.25rem; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--muted); }
 .tag-chip button:hover { background: var(--surface); color: var(--danger); }
 .tag-chip button .ui-icon { width: .75rem; height: .75rem; }
-.composer-tags .tag-input input[type="text"] { flex: 1 1 7rem; width: auto; min-width: 0; min-height: 1.75rem; padding: .1rem .25rem; border: 0; background: transparent; }
+.tag-entry-field { display: flex; align-items: center; min-height: 2.5rem; padding: .3rem .35rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--surface); cursor: text; }
+.tag-entry-field:focus-within { border-color: var(--focus); }
+.composer-tags .tag-entry-field input[type="text"] { width: 100%; min-width: 0; min-height: 1.75rem; padding: .1rem .25rem; border: 0; background: transparent; }
+.tag-names-help [data-tag-count].is-limit { color: var(--danger); font-weight: 700; }
 .tag-feedback { margin: .3rem 0 0; }
 .tag-feedback:empty { display: none; }
 .composer-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 1rem; border-top: 1px solid var(--divider); padding-top: .85rem; }
@@ -499,7 +501,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 }
 @media (min-width: 60rem) {
     .composer-workspace { grid-template-columns: minmax(0, 1fr) 16rem; gap: 1.25rem; }
-    .composer-tags { padding: 0 0 0 1rem; border-top: 0; border-inline-start: 1px solid var(--divider); }
+    .composer-workspace > section { padding-inline-end: 1.25rem; border-inline-end: 1px solid var(--divider); }
+    .composer-tags { padding: 0; border-top: 0; border-inline-start: 0; }
 }
 .resolved { color: var(--success); font-weight: 600; }
 .rich-text { overflow-wrap: anywhere; }

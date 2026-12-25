@@ -237,6 +237,7 @@ const initTagInputs = () => {
 
         const list = root.querySelector('[data-tag-chips]');
         const entry = root.querySelector('[data-tag-entry]');
+        const count = root.closest('.composer-tags')?.querySelector('[data-tag-count]');
         const feedback = root.closest('.composer-tags')?.querySelector('[data-tag-feedback]');
         if (!list || !entry) return;
         const limit = Number(root.dataset.max) || 5;
@@ -248,9 +249,13 @@ const initTagInputs = () => {
             entry.setAttribute('aria-invalid', String(Boolean(message)));
         };
         const sync = () => {
-            const full = chips().length >= limit;
-            entry.disabled = full;
+            const total = chips().length;
+            const full = total >= limit;
             entry.placeholder = full ? 'Límite de etiquetas alcanzado' : emptyPlaceholder;
+            if (count) {
+                count.textContent = `${total}`;
+                count.classList.toggle('is-limit', full);
+            }
         };
         const removeChip = (chip) => {
             chip.remove();
