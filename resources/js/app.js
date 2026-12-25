@@ -266,11 +266,13 @@ document.addEventListener('click', (event) => {
         : null;
     if (!link) return;
     const start = window.scrollY;
-    const duration = 350;
+    const duration = 500;
     const startedAt = performance.now();
     const animate = (timestamp) => {
         const progress = Math.min((timestamp - startedAt) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
+        const eased = progress < .5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
         window.scrollTo(0, start * (1 - eased));
         if (progress < 1) window.requestAnimationFrame(animate);
     };
