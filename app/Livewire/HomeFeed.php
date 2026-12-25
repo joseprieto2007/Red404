@@ -28,6 +28,8 @@ class HomeFeed extends Component
         'otra',
     ];
 
+    private const POPULAR_CATEGORY_POSTS = 3;
+
     #[Url(as: 'q', except: '')]
     public string $q = '';
 
@@ -138,12 +140,14 @@ class HomeFeed extends Component
             'posts' => $query->latest()->orderByDesc('id')->paginate(25),
             'categories' => Category::query()
                 ->where('is_active', true)
-                ->whereIn('slug', self::HOME_CATEGORY_SLUGS)
                 ->withCount(['posts' => fn (Builder $posts) => $posts
                     ->whereNotNull('posts.published_at')
                     ->whereNull('posts.hidden_at')])
                 ->orderBy('name')
-                ->get(['id', 'slug', 'name']),
+                ->get(['id', 'slug', 'name'])
+                ->filter(fn (Category $category): bool => in_array($category->slug, self::HOME_CATEGORY_SLUGS, true)
+                    || $category->posts_count >= self::POPULAR_CATEGORY_POSTS)
+                ->values(),
             'typeCounts' => [
                 Post::QUESTION => Post::visible()->where('type', Post::QUESTION)->count(),
                 Post::CONTRIBUTION => Post::visible()->where('type', Post::CONTRIBUTION)->count(),

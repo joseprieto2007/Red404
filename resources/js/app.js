@@ -230,6 +230,36 @@ initCommentAutoResize();
 new MutationObserver(() => initCommentAutoResize()).observe(document.body, { childList: true, subtree: true });
 document.addEventListener('livewire:navigated', () => initCommentAutoResize());
 
+const initCategoryPickers = () => {
+    document.querySelectorAll('[data-category-select]').forEach((select) => {
+        if (select.dataset.categoryReady) return;
+        select.dataset.categoryReady = 'true';
+        const field = select.closest('div')?.querySelector('[data-custom-category-field]');
+        const input = field?.querySelector('input');
+        if (!field || !input) return;
+
+        const update = () => {
+            const custom = select.value === select.dataset.customCategoryId;
+            field.hidden = !custom;
+            input.required = custom;
+            select.disabled = custom;
+            if (custom) {
+                select.removeAttribute('name');
+                input.name = 'category_name';
+            } else {
+                select.name = 'category_id';
+                input.removeAttribute('name');
+            }
+        };
+
+        select.addEventListener('change', update);
+        update();
+    });
+};
+
+initCategoryPickers();
+document.addEventListener('livewire:navigated', initCategoryPickers);
+
 const createCloseIcon = () => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'ui-icon');

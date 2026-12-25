@@ -58,6 +58,14 @@ test('the home feed shows category badges with visible post counts', function ()
         ->assertSet('category', '');
 });
 
+test('a category becomes visible after three published posts use it', function () {
+    $category = Category::factory()->create(['name' => 'Inteligencia artificial', 'slug' => 'inteligencia-artificial']);
+    Post::factory()->count(3)->for($category)->create();
+
+    Livewire::test(HomeFeed::class)
+        ->assertSee('Inteligencia artificial');
+});
+
 test('the home feed toggles question and contribution badges', function () {
     Livewire::test(HomeFeed::class)
         ->assertSee('Preguntas')

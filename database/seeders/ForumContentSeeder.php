@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-class ForumSamplePostsSeeder extends Seeder
+class ForumContentSeeder extends Seeder
 {
     private const SAMPLE_POST_COUNT = 50;
 
@@ -81,6 +81,15 @@ class ForumSamplePostsSeeder extends Seeder
         $this->call(ForumCatalogSeeder::class);
 
         $authors = User::factory()->count(self::SAMPLE_POST_COUNT)->create();
+        $authors->each(function (User $author, int $index): void {
+            if ($index >= (self::SAMPLE_POST_COUNT * .7)) {
+                return;
+            }
+
+            $path = 'avatars/demo-'.$author->id.'.svg';
+            Storage::disk('local')->put($path, $this->avatar($author, $index));
+            $author->forceFill(['avatar_path' => $path])->save();
+        });
         $categories = Category::query()
             ->whereIn('slug', [
                 'programacion-general', 'desarrollo-web', 'desarrollo-movil', 'bases-de-datos',
@@ -90,7 +99,7 @@ class ForumSamplePostsSeeder extends Seeder
             ->get();
         $tags = Tag::query()->get();
 
-        abort_unless($categories->count() === 8, 500, 'ForumSamplePostsSeeder requiere las categorías del foro.');
+        abort_unless($categories->count() === 8, 500, 'ForumContentSeeder requiere las categorías del foro.');
 
         for ($index = 0; $index < self::SAMPLE_POST_COUNT; $index++) {
             $topic = self::TOPICS[$index % count(self::TOPICS)];
@@ -98,15 +107,20 @@ class ForumSamplePostsSeeder extends Seeder
             $category = $categories->get($index % $categories->count());
             $type = $index % 4 === 0 ? Post::CONTRIBUTION : $topic['type'];
             $number = $index + 1;
-            $body = $topic['body'].' Caso de práctica número '.$number.' para comparar enfoques y compartir aprendizajes con la comunidad.';
+            $body = $this->body($topic['body'], $index);
+            $publishedAt = now()->subDays($index * 2)->subHours($index);
             $post = Post::factory()->for($author, 'author')->for($category)->create([
                 'type' => $type,
                 'title' => $topic['title'].' · Caso '.$number,
                 'document' => $this->document($body),
                 'body_text' => $body,
+                'published_at' => $publishedAt,
+                'created_at' => $publishedAt,
+                'updated_at' => $publishedAt,
             ]);
 
             $post->tags()->sync($tags->random(min(2 + ($index % 2), $tags->count()))->modelKeys());
+            $post->likes()->sync($authors->except([$index])->random(min(3, $authors->count() - 1))->modelKeys());
 
             $commentCount = 1 + ($index % 4);
             for ($commentIndex = 0; $commentIndex < $commentCount; $commentIndex++) {
@@ -125,22 +139,31 @@ class ForumSamplePostsSeeder extends Seeder
 
     private function clearForumContent(): void
     {
-        MediaUpload::query()->whereNotNull('post_id')->get()->each(function (MediaUpload $media): void {
+        MediaUpload::query()->get()->each(function (MediaUpload $media): void {
             Storage::disk('local')->delete($media->path);
             $media->delete();
         });
 
-        DB::table('reports')->where('target_type', 'post')->delete();
+        DB::table('reports')->whereIn('target_type', ['post', 'answer', 'comment'])->delete();
 
         Post::withTrashed()->get()->each(function (Post $post): void {
             $post->forceDelete();
         });
+
+        Category::query()->whereNotIn('slug', [
+            'programacion-general', 'desarrollo-web', 'desarrollo-movil', 'bases-de-datos',
+            'algoritmos', 'seguridad', 'herramientas-de-desarrollo', 'otra',
+        ])->delete();
     }
 
     /** @return array<string, mixed> */
     private function document(string $body, ?string $imageSource = null): array
     {
-        $content = [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $body]]]];
+        $content = array_map(fn (string $paragraph): array => [
+            'type' => 'paragraph',
+            'attrs' => ['textAlign' => 'center'],
+            'content' => [['type' => 'text', 'text' => $paragraph]],
+        ], explode("\n\n", $body));
 
         if ($imageSource !== null) {
             $content[] = [
@@ -162,5 +185,30 @@ class ForumSamplePostsSeeder extends Seeder
         $media = new MediaUpload(['user_id' => $author->id, 'path' => $path]);
         $media->forceFill(['id' => $id, 'post_id' => $post->id])->save();
         $post->update(['document' => $this->document($post->body_text, '/media/'.$id)]);
+    }
+
+    private function body(string $opening, int $index): string
+    {
+        $paragraphs = 1 + intdiv($index, 10);
+        $sections = [$opening.' Caso práctico número '.($index + 1).' para comparar enfoques y compartir aprendizajes con la comunidad.'];
+
+        for ($section = 1; $section < $paragraphs; $section++) {
+            $sections[] = 'La solución debe considerar mantenimiento, accesibilidad, rendimiento y claridad. Esta sección amplía el contexto con detalles suficientes para que otras personas puedan reproducir la prueba y aportar una alternativa útil.';
+        }
+
+        return implode("\n\n", $sections);
+    }
+
+    private function avatar(User $user, int $index): string
+    {
+        $hue = ($index * 47) % 360;
+        $initials = e($user->initials());
+
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">'
+            .'<rect width="160" height="160" rx="80" fill="hsl('.$hue.' 55% 42%)"/>'
+            .'<circle cx="80" cy="65" r="30" fill="#fff" opacity=".9"/>'
+            .'<path d="M30 145c8-34 28-50 50-50s42 16 50 50" fill="#fff" opacity=".9"/>'
+            .'<text x="80" y="24" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="18">'.$initials.'</text>'
+            .'</svg>';
     }
 }

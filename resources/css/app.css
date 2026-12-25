@@ -416,6 +416,13 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     .filters > button { width: 100%; }
 }
 .post-list { border-block-start: 1px solid var(--divider); margin-block: 1rem; }
+.pagination-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-block: 1.25rem; padding-top: .8rem; border-top: 1px solid var(--divider); color: var(--muted); font-size: .82rem; }
+.pagination-summary { margin: 0; }
+.pagination-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.pagination-link { display: inline-flex; min-width: 2rem; min-height: 2rem; align-items: center; justify-content: center; padding: .25rem .55rem; border: 1px solid var(--divider); border-radius: 4px; background: var(--surface); color: var(--link); text-decoration: none; }
+.pagination-link:hover { border-color: var(--focus); background: var(--subtle); }
+.pagination-link.is-current { border-color: var(--focus); background: var(--focus); color: #fff; font-weight: 600; }
+.pagination-link.is-disabled { background: var(--subtle); color: var(--muted); cursor: default; }
 .post-list > li { border-block-end: 1px solid var(--divider); padding: .8rem .15rem; }
 .publication-list { display: grid; grid-template-columns: minmax(0, 1fr); margin-block: 1rem; }
 .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .65rem; color: var(--muted); font-size: .85rem; }
@@ -510,6 +517,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .composer-details, .composer-workspace { display: grid; align-items: start; gap: .85rem; }
 .composer-details > div { min-width: 0; }
 .composer-details :is(input, select) { width: 100%; min-height: 2.5rem; }
+.custom-category-field { display: grid; gap: .35rem; margin-top: .55rem; }
+.custom-category-field[hidden] { display: none; }
+.custom-category-field p { margin: 0; font-size: .78rem; }
 .composer-label { display: block; font-size: .875rem; font-weight: 600; }
 .composer-details .tag { display: inline-block; }
 .composer-workspace h2 { margin-bottom: .55rem; }

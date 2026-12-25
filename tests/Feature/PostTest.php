@@ -186,6 +186,16 @@ test('the post editor uses an Enter-to-add tag field without a catalog', functio
         ->assertDontSee('separadas por comas');
 });
 
+test('the post editor offers a custom category through Otra', function () {
+    $author = User::factory()->create();
+
+    $this->actingAs($author)->get(route('posts.create'))
+        ->assertOk()
+        ->assertSee('data-category-select', escape: false)
+        ->assertSee('data-custom-category-field', escape: false)
+        ->assertSee('Nombre de la categoría');
+});
+
 test('editing a post loads its tags as removable tag entries', function () {
     $post = Post::factory()->create();
     $tag = Tag::factory()->create(['name' => 'Laravel', 'key' => 'laravel']);

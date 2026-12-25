@@ -9,7 +9,7 @@ test('reseeding preserves a deactivated category and the distinct C family tags'
 
     $this->seed(ForumCatalogSeeder::class);
 
-    $this->assertDatabaseCount('categories', 11);
+    $this->assertDatabaseCount('categories', 8);
     $this->assertDatabaseHas('categories', ['slug' => 'desarrollo-web', 'is_active' => false]);
     $this->assertDatabaseHas('tags', ['key' => 'c++']);
     $this->assertDatabaseHas('tags', ['key' => 'c#']);

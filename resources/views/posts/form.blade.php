@@ -2,6 +2,8 @@
     $title = $post->exists ? 'Editar publicación' : 'Nueva publicación';
     $selectedTagNames = old('tag_names', $post->exists ? $post->tags->pluck('name')->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()->all() : []);
     $initialTags = is_array($selectedTagNames) ? array_values(array_filter($selectedTagNames, fn ($tag) => is_string($tag) && trim($tag) !== '')) : [];
+    $customCategoryId = $categories->firstWhere('name', 'Otra')?->id;
+    $hasCustomCategory = old('category_name') !== null || (string) old('category_id', $post->category_id) === (string) $customCategoryId;
 @endphp
 <x-layout :title="$title">
     <div class="composer">
@@ -33,12 +35,18 @@
                 </div>
                 <div>
                     <label for="category_id">Categoría</label>
-                    <select id="category_id" name="category_id" required>
+                    <select id="category_id" name="category_id" data-category-select data-custom-category-id="{{ $customCategoryId }}" @disabled($hasCustomCategory) required>
                         <option value="">Selecciona una categoría</option>
                         @foreach($categories as $category)
-                            <option value="{{ $category->id }}" @selected((string) old('category_id', $post->category_id) === (string) $category->id)>{{ $category->name }}</option>
+                            <option value="{{ $category->id }}" data-category-slug="{{ $category->slug }}" @selected((string) old('category_id', $post->category_id) === (string) $category->id)>{{ $category->name }}</option>
                         @endforeach
                     </select>
+                    <div class="custom-category-field" data-custom-category-field @if(! $hasCustomCategory) hidden @endif>
+                        <label for="category_name">Nombre de la categoría</label>
+                        <input id="category_name" name="category_name" value="{{ old('category_name') }}" maxlength="100"
+                            placeholder="Ej.: Inteligencia artificial" @required($hasCustomCategory)>
+                        <p class="muted">Se añadirá al catálogo cuando la comunidad la use con frecuencia.</p>
+                    </div>
                 </div>
             </div>
             <div class="composer-workspace">

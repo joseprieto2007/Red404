@@ -16,11 +16,8 @@ class ForumCatalogSeeder extends Seeder
         $categories = [
             'Desarrollo web',
             'Desarrollo móvil',
-            'Desarrollo de escritorio',
             'Bases de datos',
             'Algoritmos',
-            'Sistemas operativos',
-            'Infraestructura y DevOps',
             'Seguridad',
             'Otra',
             'Herramientas de desarrollo',
