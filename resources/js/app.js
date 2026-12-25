@@ -266,7 +266,20 @@ document.addEventListener('click', (event) => {
         : null;
     const heading = document.getElementById('home-search');
     if (!link || !heading) return;
-    heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const start = window.scrollY;
+    const target = Math.max(0, heading.getBoundingClientRect().top + start - 16);
+    const distance = target - start;
+    const duration = 800;
+    const startedAt = performance.now();
+    const animate = (timestamp) => {
+        const progress = Math.min((timestamp - startedAt) / duration, 1);
+        const eased = progress < .5
+            ? 2 * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        window.scrollTo(0, start + distance * eased);
+        if (progress < 1) window.requestAnimationFrame(animate);
+    };
+    window.requestAnimationFrame(animate);
 });
 
 const animatePostAction = (button) => {
