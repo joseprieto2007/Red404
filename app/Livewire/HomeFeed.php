@@ -41,10 +41,25 @@ class HomeFeed extends Component
         $this->resetPage();
     }
 
+    public function toggleCategory(string $slug): void
+    {
+        $selected = array_values(array_filter(explode(',', $this->category)));
+
+        if (in_array($slug, $selected, true)) {
+            $selected = array_values(array_diff($selected, [$slug]));
+        } else {
+            $selected[] = $slug;
+        }
+
+        $this->category = implode(',', $selected);
+        $this->resetPage();
+    }
+
     public function render(): View
     {
         $q = trim($this->q);
         $category = trim($this->category);
+        $selectedCategories = array_values(array_filter(explode(',', $category)));
         $tag = trim($this->tag);
         $filter = array_key_exists($this->filter, PostController::FILTERS) ? $this->filter : 'recent';
 
@@ -66,8 +81,8 @@ class HomeFeed extends Component
                 ->orWhereHas('tags', fn (Builder $tag) => $tag->whereRaw("name LIKE ? ESCAPE '!'", [$search])));
         }
 
-        if ($category !== '') {
-            $query->whereHas('category', fn (Builder $categoryQuery) => $categoryQuery->where('slug', $category));
+        if ($selectedCategories !== []) {
+            $query->whereHas('category', fn (Builder $categoryQuery) => $categoryQuery->whereIn('slug', $selectedCategories));
         }
         if ($tag !== '') {
             $query->whereHas('tags', fn (Builder $tagQuery) => $tagQuery->where('key', $tag));
@@ -94,6 +109,7 @@ class HomeFeed extends Component
                 ->get(['id', 'slug', 'name']),
             'filters' => PostController::FILTERS,
             'filter' => $filter,
+            'selectedCategories' => $selectedCategories,
             'criteria' => array_filter(['q' => $q, 'category' => $category, 'tag' => $tag], fn (string $value) => $value !== ''),
         ]);
     }

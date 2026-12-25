@@ -4,8 +4,8 @@
             <h2>Categorías</h2>
             <nav class="home-category-badges" aria-label="Categorías del foro">
                 @foreach($categories as $categoryOption)
-                    <button type="button" @class(['category-badge', 'is-active' => $category === $categoryOption->slug])
-                        wire:click="$set('category', '{{ $categoryOption->slug }}')">
+                    <button type="button" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
+                        wire:click="toggleCategory('{{ $categoryOption->slug }}')">
                         <span class="category-badge-dot" aria-hidden="true"></span>
                         <span>{{ $categoryOption->name }}</span>
                         <strong>{{ $categoryOption->posts_count }}</strong>
@@ -14,6 +14,10 @@
             </nav>
         </aside>
         <section class="home-feed-content" aria-label="Publicaciones del foro">
+            <div class="feed-heading">
+                <h2 id="publicaciones">Publicaciones</h2>
+                <a class="button primary" href="{{ route('posts.create') }}">Publicar</a>
+            </div>
             <div class="home-search" role="search">
                 <div class="home-search-row">
                     <label class="sr-only" for="q">Buscar en el foro</label>

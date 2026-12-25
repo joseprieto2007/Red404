@@ -52,7 +52,10 @@ test('the home feed shows category badges with visible post counts', function ()
     Livewire::test(HomeFeed::class)
         ->assertSee('Categoría destacada')
         ->assertSeeHtml('<strong>1</strong>')
-        ->assertSeeHtml('wire:click="$set(\'category\', \'categoria-destacada\')"');
+        ->call('toggleCategory', 'categoria-destacada')
+        ->assertSet('category', 'categoria-destacada')
+        ->call('toggleCategory', 'categoria-destacada')
+        ->assertSet('category', '');
 });
 
 test('post and answer likes toggle without a page reload or status flash', function () {

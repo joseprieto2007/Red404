@@ -10,10 +10,6 @@
         @endauth
     </section>
     <section class="home-feed" aria-labelledby="publicaciones">
-        <div class="feed-heading">
-            <h2 id="publicaciones">Publicaciones</h2>
-            <a class="button primary" href="{{ route('posts.create') }}">Publicar</a>
-        </div>
         <livewire:home-feed />
     </section>
 </x-layout>
