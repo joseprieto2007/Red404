@@ -330,3 +330,48 @@ const initTagInputs = () => {
 
 initTagInputs();
 document.addEventListener('livewire:navigated', initTagInputs);
+
+const openImageLightbox = (image) => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'image-lightbox';
+    dialog.setAttribute('aria-label', image.alt || 'Vista ampliada de la imagen');
+
+    const enlarged = document.createElement('img');
+    enlarged.src = image.currentSrc || image.src;
+    enlarged.alt = image.alt || '';
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'image-lightbox-close';
+    close.setAttribute('aria-label', 'Cerrar imagen');
+    close.textContent = '×';
+    close.addEventListener('click', () => dialog.close());
+
+    dialog.append(enlarged, close);
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+    close.focus();
+};
+
+const initImagePreviews = () => {
+    document.querySelectorAll('.post-detail .rich-text img').forEach((image) => {
+        if (image.dataset.lightboxReady === 'true') return;
+        image.dataset.lightboxReady = 'true';
+        image.tabIndex = 0;
+        image.setAttribute('role', 'button');
+        image.setAttribute('aria-label', image.alt || 'Ampliar imagen');
+        image.addEventListener('click', () => openImageLightbox(image));
+        image.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            openImageLightbox(image);
+        });
+    });
+};
+
+initImagePreviews();
+document.addEventListener('livewire:navigated', initImagePreviews);
