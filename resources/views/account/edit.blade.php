@@ -12,7 +12,6 @@
                     'correo' => ['mail', 'Correo electrónico'],
                     'contrasena' => ['lock', 'Contraseña'],
                     'sesiones' => ['devices', 'Sesiones'],
-                    'eliminar-cuenta' => ['trash', 'Eliminar mi cuenta'],
                 ] as $key => [$icon, $label])
                     <li @class(['account-nav-danger' => $key === 'eliminar-cuenta'])>
                         <a class="icon-label" href="{{ $key === 'perfil' ? route('account.edit') : route('account.edit', ['section' => $key]) }}"
@@ -44,6 +43,14 @@
                 @can('moderate', \App\Models\User::class)
                     <li><a class="icon-label" href="{{ route('admin.reports') }}"><x-ui-icon name="shield" /> Moderación</a></li>
                 @endcan
+            </ul>
+            <ul>
+                <li class="account-nav-danger">
+                    <a class="icon-label" href="{{ route('account.edit', ['section' => 'eliminar-cuenta']) }}"
+                        @if($section === 'eliminar-cuenta') aria-current="page" @endif>
+                        <x-ui-icon name="trash" /> Eliminar mi cuenta
+                    </a>
+                </li>
             </ul>
         </nav>
         <div class="reading min-w-0">
