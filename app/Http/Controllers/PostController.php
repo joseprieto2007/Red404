@@ -139,7 +139,7 @@ class PostController extends Controller
 
         $status = $input['status'] === 'draft' ? 'Se guardó el borrador.' : 'Se guardó la publicación.';
         if ($input['status'] === 'published' && ! $wasPublished) {
-            foreach ($user->followers()->get() as $follower) {
+            foreach ($user->followers()->wherePivot('notifications_enabled', true)->get() as $follower) {
                 $this->notifications->send($follower, $user, 'followed-post', $saved);
             }
         }

@@ -48,12 +48,30 @@ class ProfileController extends Controller
         return back()->with('status', 'Dejaste de seguir a @'.$user->username.'.');
     }
 
+    public function toggleFollowNotifications(Request $request, User $user): RedirectResponse
+    {
+        abort_if($request->user()->is($user), 422, 'No puedes cambiar las notificaciones de tu propio perfil.');
+
+        $enabled = $request->boolean('enabled');
+        $updated = $request->user()->following()->whereKey($user->id)->updateExistingPivot($user->id, [
+            'notifications_enabled' => $enabled,
+        ]);
+        abort_unless($updated > 0, 404);
+
+        return back()->with('status', $enabled
+            ? 'Activaste las notificaciones de @'.$user->username.'.'
+            : 'Desactivaste las notificaciones de @'.$user->username.'.');
+    }
+
     private function showProfile(Request $request, User $user, string $tab): View
     {
         $isOwnProfile = $request->user()?->is($user) ?? false;
         abort_if(in_array($tab, ['drafts', 'saved', 'likes'], true) && ! $isOwnProfile, 404);
         $user->loadCount('followers');
-        $isFollowing = ! $isOwnProfile && $request->user()?->following()->whereKey($user->id)->exists();
+        $following = ! $isOwnProfile
+            ? $request->user()?->following()->whereKey($user->id)->first()
+            : null;
+        $isFollowing = $following !== null;
 
         $counts = [
             'posts' => Post::visible()->where('author_id', $user->id)->count(),
@@ -107,6 +125,7 @@ class ProfileController extends Controller
             'items' => $items,
             'isOwnProfile' => $isOwnProfile,
             'isFollowing' => (bool) $isFollowing,
+            'followNotificationsEnabled' => (bool) ($following?->pivot?->notifications_enabled ?? false),
             'unreadNotifications' => $request->user()
                 ? $this->notifications->visible($request->user())->whereNull('read_at')->count()
                 : 0,

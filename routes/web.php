@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/account/profile', [AccountController::class, 'update'])->middleware('throttle:15,1,profile')->name('account.profile');
     Route::post('/users/{user:username}/follow', [ProfileController::class, 'follow'])->name('users.follow');
     Route::delete('/users/{user:username}/follow', [ProfileController::class, 'unfollow'])->name('users.unfollow');
+    Route::patch('/users/{user:username}/follow/notifications', [ProfileController::class, 'toggleFollowNotifications'])->name('users.follow-notifications');
     Route::patch('/account/avatar', [AccountController::class, 'avatar'])->middleware('throttle:15,1,avatar')->name('account.avatar');
     Route::middleware('throttle:6,1,account')->group(function (): void {
         Route::patch('/account/email', [AccountController::class, 'email'])->name('account.email');

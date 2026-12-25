@@ -141,12 +141,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /** @return BelongsToMany<User, $this> */
     public function followers(): BelongsToMany
     {
-        return $this->belongsToMany(self::class, 'user_follows', 'followed_id', 'follower_id');
+        return $this->belongsToMany(self::class, 'user_follows', 'followed_id', 'follower_id')
+            ->withPivot('notifications_enabled');
     }
 
     /** @return BelongsToMany<User, $this> */
     public function following(): BelongsToMany
     {
-        return $this->belongsToMany(self::class, 'user_follows', 'follower_id', 'followed_id');
+        return $this->belongsToMany(self::class, 'user_follows', 'follower_id', 'followed_id')
+            ->withPivot('notifications_enabled');
     }
 }
