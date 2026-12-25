@@ -499,13 +499,16 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .rich-text :is(ul, ol) { padding-inline-start: 1.5rem; }
 .rich-text blockquote { border-inline-start: 3px solid var(--divider); padding-inline-start: .75rem; color: var(--muted); }
 .rich-text hr { border-color: var(--divider); }
-.rich-text img { display: block; width: auto; max-width: min(100%, 44rem); max-height: 32rem; height: auto; margin-block: 1.25rem; margin-inline: auto; border-radius: 6px; object-fit: contain; }
+.rich-text img { display: block; width: auto; max-width: min(100%, 44rem); max-height: 32rem; height: auto; margin: 1rem auto !important; border-radius: 6px; object-fit: contain; }
 .post-detail .rich-text img { cursor: zoom-in; }
-.image-lightbox { max-width: 96vw; max-height: 96vh; padding: 0; border: 0; background: transparent; }
+.image-lightbox { inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 4.5rem 1rem 5rem; border: 0; background: transparent; overflow: auto; display: grid; place-items: center; box-sizing: border-box; }
 .image-lightbox::backdrop { background: rgb(0 0 0 / .78); }
-.image-lightbox img { display: block; max-width: 96vw; max-height: 90vh; width: auto; height: auto; border-radius: 8px; box-shadow: 0 1rem 3rem rgb(0 0 0 / .35); object-fit: contain; }
-.image-lightbox-close { position: fixed; top: 1rem; right: 1rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid rgb(255 255 255 / .55); border-radius: 50%; background: rgb(0 0 0 / .35); color: #fff; font-size: 1.5rem; line-height: 1; }
+.image-lightbox img { display: block; max-width: 100%; max-height: calc(100vh - 10rem); width: auto; height: auto; border-radius: 8px; box-shadow: 0 1rem 3rem rgb(0 0 0 / .35); object-fit: contain; transform-origin: center; transition: transform .18s ease; }
+.image-lightbox-close { position: fixed; top: 1rem; right: 1rem; z-index: 1; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid rgb(255 255 255 / .55); border-radius: 50%; background: rgb(0 0 0 / .35); color: #fff; font-size: 1.35rem; line-height: 1; }
 .image-lightbox-close:hover { border-color: #fff; background: rgb(0 0 0 / .6); color: #fff; }
+.image-lightbox-controls { position: fixed; bottom: 1rem; left: 50%; z-index: 1; display: inline-flex; align-items: center; gap: .35rem; transform: translateX(-50%); }
+.image-lightbox-controls button { min-width: 2.25rem; min-height: 2.25rem; padding: .25rem .55rem; border: 1px solid rgb(255 255 255 / .55); border-radius: 5px; background: rgb(0 0 0 / .45); color: #fff; font-size: 1rem; line-height: 1; }
+.image-lightbox-controls button:hover { border-color: #fff; background: rgb(0 0 0 / .7); color: #fff; }
 .rich-text :not(pre) > code { background: var(--subtle); border: 1px solid var(--divider); border-radius: 4px; padding-inline: .2rem; font-size: .9em; }
 .rich-text mark { background: #fff1a6; color: #20242a; padding-inline: .1rem; }
 .code-block { border: 1px solid var(--divider); border-radius: 5px; }

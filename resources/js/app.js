@@ -344,10 +344,34 @@ const openImageLightbox = (image) => {
     close.type = 'button';
     close.className = 'image-lightbox-close';
     close.setAttribute('aria-label', 'Cerrar imagen');
-    close.textContent = '×';
+    close.textContent = 'x';
     close.addEventListener('click', () => dialog.close());
 
-    dialog.append(enlarged, close);
+    let scale = 1;
+    const updateScale = (nextScale) => {
+        scale = Math.min(3, Math.max(.5, nextScale));
+        enlarged.style.transform = `scale(${scale})`;
+    };
+    const controls = document.createElement('div');
+    controls.className = 'image-lightbox-controls';
+    const zoomOut = document.createElement('button');
+    zoomOut.type = 'button';
+    zoomOut.setAttribute('aria-label', 'Alejar imagen');
+    zoomOut.textContent = '−';
+    zoomOut.addEventListener('click', () => updateScale(scale - .25));
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.setAttribute('aria-label', 'Restablecer zoom');
+    reset.textContent = '100%';
+    reset.addEventListener('click', () => updateScale(1));
+    const zoomIn = document.createElement('button');
+    zoomIn.type = 'button';
+    zoomIn.setAttribute('aria-label', 'Acercar imagen');
+    zoomIn.textContent = '+';
+    zoomIn.addEventListener('click', () => updateScale(scale + .25));
+    controls.append(zoomOut, reset, zoomIn);
+
+    dialog.append(enlarged, close, controls);
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) dialog.close();
     });
