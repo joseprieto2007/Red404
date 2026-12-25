@@ -41,5 +41,14 @@
             </div>
         </details>
     </div>
+    <nav class="home-category-badges" aria-label="Categorías del foro">
+        @foreach($categories as $categoryOption)
+            <button type="button" @class(['category-badge', 'is-active' => $category === $categoryOption->slug])
+                wire:click="$set('category', '{{ $categoryOption->slug }}')">
+                <span>{{ $categoryOption->name }}</span>
+                <strong>{{ $categoryOption->posts_count }}</strong>
+            </button>
+        @endforeach
+    </nav>
     <x-post-list :posts="$posts" />
 </div>

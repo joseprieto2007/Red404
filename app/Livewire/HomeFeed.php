@@ -87,7 +87,11 @@ class HomeFeed extends Component
 
         return view('livewire.home-feed', [
             'posts' => $query->latest()->orderByDesc('id')->paginate(20),
-            'categories' => Category::orderBy('name')->get(['id', 'slug', 'name']),
+            'categories' => Category::query()
+                ->where('is_active', true)
+                ->withCount(['posts' => fn (Builder $posts) => $posts->whereNull('posts.hidden_at')])
+                ->orderBy('name')
+                ->get(['id', 'slug', 'name']),
             'filters' => PostController::FILTERS,
             'filter' => $filter,
             'criteria' => array_filter(['q' => $q, 'category' => $category, 'tag' => $tag], fn (string $value) => $value !== ''),

@@ -44,6 +44,17 @@ test('the home feed searches and filters in real time', function () {
         ->assertSee($other->title);
 });
 
+test('the home feed shows category badges with visible post counts', function () {
+    $category = Category::factory()->create(['name' => 'Categoría destacada', 'slug' => 'categoria-destacada']);
+    Post::factory()->for($category)->create();
+    Post::factory()->for($category)->hidden()->create();
+
+    Livewire::test(HomeFeed::class)
+        ->assertSee('Categoría destacada')
+        ->assertSeeHtml('<strong>1</strong>')
+        ->assertSeeHtml('wire:click="$set(\'category\', \'categoria-destacada\')"');
+});
+
 test('post and answer likes toggle without a page reload or status flash', function () {
     $post = Post::factory()->create();
     $viewer = User::factory()->create();
