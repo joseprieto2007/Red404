@@ -12,6 +12,7 @@
         'herramientas-de-desarrollo' => 'wrench',
         'programacion-general' => 'code',
     ];
+    $categoryHues = ['programacion-general' => 215];
 @endphp
 <div>
     <div class="home-feed-layout">
@@ -38,7 +39,7 @@
                 <nav class="home-category-badges" aria-label="Categorías del foro">
                     @foreach($categories as $categoryOption)
                         <button type="button" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
-                            style="--category-hue: {{ ($loop->index * 37) % 360 }};"
+                            style="--category-hue: {{ $categoryHues[$categoryOption->slug] ?? (($loop->index * 37) % 360) }};"
                             wire:click="toggleCategory('{{ $categoryOption->slug }}')">
                             <span class="category-badge-dot" aria-hidden="true"><x-ui-icon name="{{ $categoryIcons[$categoryOption->slug] ?? 'tag' }}" /></span>
                             <span>{{ $categoryOption->name }}</span>

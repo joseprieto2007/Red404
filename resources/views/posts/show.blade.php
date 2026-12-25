@@ -12,7 +12,7 @@
         'herramientas-de-desarrollo' => 'wrench',
         'programacion-general' => 'code',
     ];
-    $categoryHue = abs(crc32($post->category->slug)) % 360;
+    $categoryHue = ['programacion-general' => 215][$post->category->slug] ?? abs(crc32($post->category->slug)) % 360;
 @endphp
 <x-layout :title="$post->title">
     <div class="post-page">
