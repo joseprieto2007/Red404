@@ -16,7 +16,7 @@ class ProfileController extends Controller
     public function __invoke(Request $request, User $user): View
     {
         $tab = $request->query('tab');
-        $tab = in_array($tab, ['posts', 'answers', 'solutions', 'saved', 'likes'], true) ? $tab : 'posts';
+        $tab = in_array($tab, ['posts', 'drafts', 'answers', 'solutions', 'saved', 'likes'], true) ? $tab : 'posts';
 
         return $this->showProfile($request, $user, $tab);
     }
@@ -29,15 +29,19 @@ class ProfileController extends Controller
     private function showProfile(Request $request, User $user, string $tab): View
     {
         $isOwnProfile = $request->user()?->is($user) ?? false;
-        abort_if(in_array($tab, ['saved', 'likes'], true) && ! $isOwnProfile, 404);
+        abort_if(in_array($tab, ['drafts', 'saved', 'likes'], true) && ! $isOwnProfile, 404);
 
         $counts = [
-            'posts' => ($isOwnProfile ? Post::query() : Post::visible())->where('author_id', $user->id)->count(),
+            'posts' => Post::visible()->where('author_id', $user->id)->count(),
             'answers' => Comment::visible()->where('author_id', $user->id)->count(),
             'solutions' => Comment::visible()->where('author_id', $user->id)->where('is_answer', true)->count(),
         ];
 
         if ($isOwnProfile) {
+            $counts['drafts'] = Post::query()
+                ->where('author_id', $user->id)
+                ->whereNull('published_at')
+                ->count();
             $counts['saved'] = Post::visible()
                 ->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
                 ->count();
@@ -47,7 +51,12 @@ class ProfileController extends Controller
         }
 
         if ($tab === 'posts') {
-            $items = ($isOwnProfile ? Post::query() : Post::visible())->whereBelongsTo($user, 'author')
+            $items = Post::visible()->whereBelongsTo($user, 'author')
+                ->with($this->postRelations())
+                ->withCount(['likes', 'markedComments as answers_count'])
+                ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+        } elseif ($tab === 'drafts') {
+            $items = Post::query()->whereBelongsTo($user, 'author')->whereNull('published_at')
                 ->with($this->postRelations())
                 ->withCount(['likes', 'markedComments as answers_count'])
                 ->latest()->orderByDesc('id')->paginate(15)->withQueryString();

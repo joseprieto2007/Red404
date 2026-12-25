@@ -137,7 +137,7 @@ class PostController extends Controller
 
         $status = $input['status'] === 'draft' ? 'Se guardó el borrador.' : 'Se guardó la publicación.';
         if ($input['status'] === 'draft') {
-            return redirect()->route('users.show', ['user' => $user->username, 'tab' => 'posts'])->with('status', $status);
+            return redirect()->route('users.show', ['user' => $user->username, 'tab' => 'drafts'])->with('status', $status);
         }
         if (isset($input['category_name']) && $saved->category->name !== $input['category_name']) {
             $status .= ' Categoría seleccionada: '.$saved->category->name.'.';

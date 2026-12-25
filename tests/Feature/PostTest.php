@@ -52,13 +52,16 @@ test('authors can save drafts privately and publish them from their profile', fu
         'tag_names' => [$tag->name],
         'document' => $document,
         'status' => 'draft',
-    ])->assertRedirectToRoute('users.show', ['user' => $author->username, 'tab' => 'posts']);
+    ])->assertRedirectToRoute('users.show', ['user' => $author->username, 'tab' => 'drafts']);
 
     $draft = Post::query()->where('title', 'Borrador privado de una publicación')->firstOrFail();
     expect($draft->published_at)->toBeNull();
 
     $profile = route('users.show', ['user' => $author->username, 'tab' => 'posts']);
-    $this->actingAs($author)->get($profile)->assertOk()->assertSee('Borrador privado de una publicación')->assertSee('Borrador');
+    $this->actingAs($author)->get($profile)->assertOk()->assertDontSee('Borrador privado de una publicación');
+    $drafts = route('users.show', ['user' => $author->username, 'tab' => 'drafts']);
+    $this->actingAs($author)->get($drafts)->assertOk()->assertSee('Borrador privado de una publicación')->assertSee('Borrador');
+    $this->actingAs(User::factory()->create())->get($drafts)->assertNotFound();
     $this->get(route('home'))->assertOk()->assertDontSee('Borrador privado de una publicación');
 
     $this->actingAs($author)->get(route('posts.edit', $draft))->assertOk()->assertSee('Guardar borrador');

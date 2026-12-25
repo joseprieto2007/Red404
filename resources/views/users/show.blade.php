@@ -44,13 +44,14 @@
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
                 @endforeach
                 @if($isOwnProfile)
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'drafts']) }}" @if($tab === 'drafts') aria-current="page" @endif>Borradores <span>{{ $counts['drafts'] }}</span></a>
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'saved']) }}" @if($tab === 'saved') aria-current="page" @endif>Guardados <span>{{ $counts['saved'] }}</span></a>
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'likes']) }}" @if($tab === 'likes') aria-current="page" @endif>Me gusta <span>{{ $counts['likes'] }}</span></a>
                 @endif
             </nav>
             @if(in_array($tab, ['saved', 'likes'], true))
                 <x-post-list :posts="$items" />
-            @elseif($tab === 'posts')
+            @elseif(in_array($tab, ['posts', 'drafts'], true))
                 <x-post-list :posts="$items" />
             @else
                 <ul class="post-list">
