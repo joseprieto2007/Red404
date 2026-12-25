@@ -45,7 +45,7 @@ test('the home feed searches and filters in real time', function () {
 });
 
 test('the home feed shows category badges with visible post counts', function () {
-    $category = Category::factory()->create(['name' => 'Categoría destacada', 'slug' => 'categoria-destacada']);
+    $category = Category::factory()->create(['name' => 'Categoría destacada', 'slug' => 'programacion-general']);
     Post::factory()->for($category)->create();
     Post::factory()->for($category)->hidden()->create();
 

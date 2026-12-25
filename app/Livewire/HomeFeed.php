@@ -16,6 +16,18 @@ class HomeFeed extends Component
 {
     use WithPagination;
 
+    /** @var list<string> */
+    private const HOME_CATEGORY_SLUGS = [
+        'programacion-general',
+        'desarrollo-web',
+        'desarrollo-movil',
+        'bases-de-datos',
+        'algoritmos-y-estructuras-de-datos',
+        'seguridad',
+        'herramientas-de-desarrollo',
+        'otra',
+    ];
+
     #[Url(as: 'q', except: '')]
     public string $q = '';
 
@@ -126,6 +138,7 @@ class HomeFeed extends Component
             'posts' => $query->latest()->orderByDesc('id')->paginate(25),
             'categories' => Category::query()
                 ->where('is_active', true)
+                ->whereIn('slug', self::HOME_CATEGORY_SLUGS)
                 ->withCount(['posts' => fn (Builder $posts) => $posts
                     ->whereNotNull('posts.published_at')
                     ->whereNull('posts.hidden_at')])
