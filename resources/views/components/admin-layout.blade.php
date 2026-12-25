@@ -24,6 +24,14 @@
             @endif
         </div>
         {{ $slot }}
+    @elseif(request()->routeIs('admin.users'))
+        <div class="admin-page-heading">
+            <h1>{{ $title }}</h1>
+            @if(auth()->user()?->isAdministrator())
+                <a class="button primary icon-label" href="{{ route('admin.users.create') }}"><x-ui-icon name="plus" /> Crear cuenta</a>
+            @endif
+        </div>
+        {{ $slot }}
     @else
         <h1>{{ $title }}</h1>
         {{ $slot }}

@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class StaffUserController extends Controller
@@ -69,6 +71,37 @@ class StaffUserController extends Controller
             'roles' => User::ROLE_LABELS,
             'permissions' => User::PARTICIPATION_PERMISSIONS,
         ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.user-create', ['roles' => User::ROLE_LABELS]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $input = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/\A[a-z0-9][a-z0-9_-]*\z/', 'not_regex:/\Alegacy-/', 'unique:users'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => ['required', 'string', 'max:64', 'confirmed', Password::defaults()],
+            'role' => ['required', Rule::in(array_keys(User::ROLE_LABELS))],
+        ]);
+        $input['username'] = Str::lower($input['username']);
+        $input['email'] = Str::lower($input['email']);
+
+        $user = User::create([
+            'name' => $input['name'],
+            'username' => $input['username'],
+            'email' => $input['email'],
+            'password' => $input['password'],
+        ]);
+        $user->forceFill([
+            'role' => $input['role'],
+            'email_verified_at' => now(),
+        ])->save();
+
+        return redirect()->route('admin.users.edit', $user)->with('status', 'La cuenta fue creada correctamente.');
     }
 
     public function update(Request $request, User $user, ChangeAccountStatus $accounts): RedirectResponse

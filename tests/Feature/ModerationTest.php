@@ -178,6 +178,34 @@ test('a moderator can temporarily suspend a regular user but cannot grant roles 
     $this->assertDatabaseHas('moderation_actions', ['actor_id' => $moderator->id, 'target_id' => $regular->id, 'action' => 'suspend']);
 });
 
+test('administrators can create verified accounts from the accounts section', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.users.create'))
+        ->assertOk()
+        ->assertSee('Crear cuenta')
+        ->assertSee('Datos de la cuenta');
+
+    $this->actingAs($administrator)->withSession($session)
+        ->post(route('admin.users.store'), [
+            'name' => 'Nueva cuenta',
+            'username' => 'nueva_cuenta',
+            'email' => 'NUEVA@EXAMPLE.COM',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'role' => User::ROLE_USER,
+        ])->assertRedirect();
+
+    $this->assertDatabaseHas('users', [
+        'username' => 'nueva_cuenta',
+        'email' => 'nueva@example.com',
+        'role' => User::ROLE_USER,
+    ]);
+    expect(User::where('username', 'nueva_cuenta')->sole()->hasVerifiedEmail())->toBeTrue();
+});
+
 test('the last active administrator cannot be disabled or demoted', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $unverified = User::factory()->unverified()->create(['role' => User::ROLE_ADMINISTRATOR]);
