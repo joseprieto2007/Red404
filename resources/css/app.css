@@ -688,8 +688,33 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
     100% { transform: scale(1); }
 }
 .discussion-action.is-actioning, .post-like-toggle.is-actioning { animation: action-pop .28s ease-out; }
+.action-icon { position: relative; display: inline-flex; flex: none; }
+.action-icon::before, .action-icon::after { position: absolute; top: 50%; left: 50%; z-index: 1; content: '✦'; color: var(--like); font-size: .7rem; line-height: 1; opacity: 0; pointer-events: none; }
+.action-icon::after { content: '✧'; color: var(--saved); font-size: .6rem; }
+.action-like.is-actioning .action-icon .ui-icon, .post-like-toggle.is-actioning .action-icon .ui-icon { animation: heart-bounce .45s ease-out; }
+.action-like.is-actioning .action-icon::before, .post-like-toggle.is-actioning .action-icon::before { animation: sparkle-left .45s ease-out; }
+.action-like.is-actioning .action-icon::after, .post-like-toggle.is-actioning .action-icon::after { animation: sparkle-right .45s ease-out; }
+@keyframes heart-bounce {
+    0% { transform: scale(1) rotate(0); }
+    35% { transform: scale(1.35) rotate(-10deg); }
+    65% { transform: scale(.92) rotate(8deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+@keyframes sparkle-left {
+    0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: translate(-1rem, -.75rem) scale(1); opacity: 0; }
+}
+@keyframes sparkle-right {
+    0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: translate(.85rem, -.9rem) scale(1); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-    .discussion-action.is-actioning, .post-like-toggle.is-actioning { animation: none; }
+    .discussion-action.is-actioning, .post-like-toggle.is-actioning,
+    .action-like.is-actioning .action-icon .ui-icon, .action-like.is-actioning .action-icon::before,
+    .action-like.is-actioning .action-icon::after, .post-like-toggle.is-actioning .action-icon .ui-icon,
+    .post-like-toggle.is-actioning .action-icon::before, .post-like-toggle.is-actioning .action-icon::after { animation: none; }
 }
 .discussion-compose { margin-block: .25rem .5rem; }
 .discussion-compose > form { margin-block: .55rem .75rem; }

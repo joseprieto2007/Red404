@@ -4,7 +4,7 @@
         <button type="button" class="discussion-action action-like icon-label" wire:click="toggleLike" wire:loading.class="is-actioning" wire:target="toggleLike"
             aria-pressed="{{ $liked ? 'true' : 'false' }}"
             aria-label="{{ $liked ? 'Quitar Me gusta' : 'Dar Me gusta' }}">
-            <x-ui-icon name="heart" /> Me gusta
+            <span class="action-icon"><x-ui-icon name="heart" /></span> Me gusta
         </button>
     @elseif(auth()->guest())
         <a class="discussion-action action-like icon-label" href="{{ route('login') }}"
@@ -18,7 +18,7 @@
         <button type="button" class="discussion-action action-bookmark icon-label" wire:click="toggleBookmark" wire:loading.class="is-actioning" wire:target="toggleBookmark"
             aria-pressed="{{ $saved ? 'true' : 'false' }}"
             aria-label="{{ $saved ? 'Quitar de guardados' : 'Guardar publicación' }}">
-            <x-ui-icon name="bookmark" /> {{ $saved ? 'Guardado' : 'Guardar' }}
+            <span class="action-icon"><x-ui-icon name="bookmark" /></span> {{ $saved ? 'Guardado' : 'Guardar' }}
         </button>
     @elseif(auth()->guest())
         <a class="discussion-action action-bookmark icon-label" href="{{ route('login') }}"
