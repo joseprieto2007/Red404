@@ -46,37 +46,7 @@
                                     <x-ui-icon name="pin" /> Fijada
                                 </span>
                             @endif
-                            <button type="button" class="post-pin-button icon-label" data-pin-open="#pin-dialog-{{ $post->id }}"
-                                aria-label="{{ $post->pinned_until?->isFuture() ? 'Cambiar duración del pin' : 'Fijar publicación' }}">
-                                <x-ui-icon name="pin" />
-                            </button>
-                            <dialog id="pin-dialog-{{ $post->id }}" class="post-pin-dialog">
-                                <form method="post" action="{{ route('admin.posts.pin', $post) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <h2>{{ $post->pinned_until?->isFuture() ? 'Editar fijado' : 'Fijar publicación' }}</h2>
-                                    <p>¿Por cuánto tiempo quieres fijar este mensaje?</p>
-                                    <div class="post-pin-options">
-                                        @foreach(['24' => '24 horas', '72' => '3 días', '168' => '7 días', '720' => '30 días'] as $hours => $label)
-                                            <label>
-                                                <input type="radio" name="duration" value="{{ $hours }}" @checked($hours === '168')>
-                                                {{ $label }}
-                                            </label>
-                                        @endforeach
-                                    </div>
-                                    <div class="post-pin-actions">
-                                        <button type="button" class="button" data-pin-close>Cancelar</button>
-                                        <button type="submit" class="button primary">{{ $post->pinned_until?->isFuture() ? 'Editar periodo' : 'Fijar mensaje' }}</button>
-                                    </div>
-                                </form>
-                                @if($post->pinned_until?->isFuture())
-                                    <form method="post" action="{{ route('admin.posts.unpin', $post) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="post-pin-unpin">Quitar fijado</button>
-                                    </form>
-                                @endif
-                            </dialog>
+                            <x-post-pin-dialog :post="$post" />
                         @endif
                         <x-author :user="$post->author" />
                         <time datetime="{{ $post->created_at?->toAtomString() }}">{{ $post->created_at?->format('d/m/Y') }}</time>

@@ -146,7 +146,10 @@ class ModerationController extends Controller
             'duration' => ['required', Rule::in(['24', '72', '168', '720'])],
         ]);
         $record = Post::visible()->findOrFail($post);
-        $record->forceFill(['pinned_until' => now()->addHours((int) $input['duration'])])->save();
+        $record->forceFill([
+            'pinned_until' => now()->addHours((int) $input['duration']),
+            'pin_duration_hours' => (int) $input['duration'],
+        ])->save();
 
         return back()->with('status', 'La publicación quedó fijada durante '.$input['duration'].' horas.');
     }
@@ -154,7 +157,7 @@ class ModerationController extends Controller
     public function unpinPost(int $post): RedirectResponse
     {
         $record = Post::visible()->findOrFail($post);
-        $record->forceFill(['pinned_until' => null])->save();
+        $record->forceFill(['pinned_until' => null, 'pin_duration_hours' => null])->save();
 
         return back()->with('status', 'La publicación dejó de estar fijada.');
     }

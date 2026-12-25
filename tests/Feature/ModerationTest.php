@@ -76,6 +76,7 @@ test('administrators can pin visible posts for a selected duration', function ()
         ->assertRedirect();
 
     expect($post->fresh()->pinned_until)->not->toBeNull()
+        ->and($post->fresh()->pin_duration_hours)->toBe(72)
         ->and($post->fresh()->pinned_until->isFuture())->toBeTrue();
 
     $this->actingAs($administrator)->get(route('home'))

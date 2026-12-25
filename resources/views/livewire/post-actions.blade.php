@@ -1,5 +1,8 @@
 <div class="post-actions-layout">
     <div class="discussion-actions" aria-label="Acciones de la publicación" role="group">
+    @if(auth()->user()?->isAdministrator())
+        <x-post-pin-dialog :post="$post" button-class="discussion-action" button-text="{{ $post->pinned_until?->isFuture() ? 'Editar fijado' : 'Fijar' }}" />
+    @endif
     @if($canLike && auth()->id() !== $post->author_id)
         <button type="button" class="discussion-action action-like icon-label" wire:click="toggleLike"
             aria-pressed="{{ $liked ? 'true' : 'false' }}"

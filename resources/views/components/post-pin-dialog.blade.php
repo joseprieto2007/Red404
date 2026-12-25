@@ -1,0 +1,42 @@
+@props([
+    'post',
+    'buttonClass' => 'post-pin-button',
+    'buttonText' => null,
+])
+@php($pinDurations = ['24' => '24 horas', '72' => '3 días', '168' => '7 días', '720' => '30 días'])
+@php($isPinned = $post->pinned_until?->isFuture())
+@php($selectedPinDuration = (string) ($post->pin_duration_hours ?? 168))
+<button type="button" class="{{ $buttonClass }} icon-label" data-pin-open="#pin-dialog-{{ $post->id }}"
+    aria-label="{{ $isPinned ? 'Cambiar duración del pin' : 'Fijar publicación' }}">
+    <x-ui-icon name="pin" />{{ $buttonText }}
+</button>
+<dialog id="pin-dialog-{{ $post->id }}" class="post-pin-dialog">
+    <form id="pin-form-{{ $post->id }}" method="post" action="{{ route('admin.posts.pin', $post) }}">
+        @csrf
+        @method('PATCH')
+        <h2>{{ $isPinned ? 'Editar fijado' : 'Fijar publicación' }}</h2>
+        <p>¿Por cuánto tiempo quieres fijar este mensaje?</p>
+        <div class="post-pin-options">
+            @foreach($pinDurations as $hours => $label)
+                <label>
+                    <input type="radio" name="duration" value="{{ $hours }}" @checked($hours === $selectedPinDuration)>
+                    {{ $label }}
+                </label>
+            @endforeach
+        </div>
+    </form>
+    @if($isPinned)
+        <p class="post-pin-remaining">Tiempo restante: <strong>{{ $post->pinned_until->diffForHumans(now(), ['parts' => 2, 'short' => true]) }}</strong></p>
+    @endif
+    <form id="unpin-form-{{ $post->id }}" class="post-pin-unpin-form" method="post" action="{{ route('admin.posts.unpin', $post) }}">
+        @csrf
+        @method('DELETE')
+    </form>
+    <div class="post-pin-actions">
+        @if($isPinned)
+            <button type="submit" form="unpin-form-{{ $post->id }}" class="button post-pin-unpin">Quitar fijado</button>
+        @endif
+        <button type="button" class="button" data-pin-close>Cancelar</button>
+        <button type="submit" form="pin-form-{{ $post->id }}" class="button primary">{{ $isPinned ? 'Editar periodo' : 'Fijar mensaje' }}</button>
+    </div>
+</dialog>

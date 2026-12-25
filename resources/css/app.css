@@ -533,14 +533,16 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-pin-dialog { position: fixed; inset: 50% auto auto 50%; width: min(25rem, calc(100% - 2rem)); max-width: calc(100% - 2rem); margin: 0; padding: 0; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); transform: translate(-50%, -50%); }
 .post-pin-dialog::backdrop { background: rgb(0 0 0 / .45); }
 .post-pin-dialog form { padding: 1.25rem; }
+.post-pin-unpin-form { display: none; }
 .post-pin-dialog h2 { margin: 0; font-size: 1.1rem; }
 .post-pin-dialog p { margin: .4rem 0 1rem; color: var(--muted); }
+.post-pin-remaining { padding: 0 1.25rem; font-size: .82rem; }
 .post-pin-options { display: grid; gap: .5rem; }
 .post-pin-options label { display: flex; align-items: center; gap: .5rem; padding: .55rem .65rem; border: 1px solid var(--divider); border-radius: 5px; cursor: pointer; }
 .post-pin-options label:has(input:checked) { border-color: var(--focus); background: var(--subtle); }
-.post-pin-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
-.post-pin-dialog > form:last-child { padding: 0 1.25rem 1.25rem; text-align: right; }
-.post-pin-unpin { margin: 0; padding: 0; border: 0; background: transparent; color: var(--danger, #dc2626); font: inherit; cursor: pointer; }
+.post-pin-actions { display: flex; justify-content: flex-end; gap: .5rem; padding: 0 1.25rem 1.25rem; }
+.post-pin-unpin { border-color: #dc2626; background: #dc2626; color: #fff; }
+.post-pin-unpin:hover { border-color: #b91c1c; background: #b91c1c; color: #fff; }
 @media (max-width: 35.99rem) {
     .publication-list > .post-row { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .post-stats { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .3rem; }

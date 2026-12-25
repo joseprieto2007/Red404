@@ -40,6 +40,9 @@
                         <div><label for="moderation-reason">Motivo</label><textarea name="reason" id="moderation-reason" rows="3" required maxlength="1500"></textarea></div>
                         <button type="submit" class="primary">Aplicar acción</button>
                     </form>
+                    @if($kind === 'post')
+                        <x-post-pin-dialog :post="$post" button-class="button" button-text="{{ $post->pinned_until?->isFuture() ? 'Editar fijado' : 'Fijar publicación' }}" />
+                    @endif
                 </section>
                 @if($kind === 'post')
                     <section class="section-rule">
