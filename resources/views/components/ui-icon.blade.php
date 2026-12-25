@@ -36,6 +36,13 @@
         @case('system') <rect x="3" y="4" width="18" height="13" rx="2" /><path d="M12 17v4m-4 0h8" /> @break
         @case('search') <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /> @break
         @case('table') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /> @break
+        @case('database') <ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5m-16 7v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /> @break
+        @case('monitor') <rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8m-4-4v4" /> @break
+        @case('server') <rect x="4" y="3" width="16" height="7" rx="2" /><rect x="4" y="14" width="16" height="7" rx="2" /><path d="M8 6h.01M8 17h.01M12 6h5M12 17h5" /> @break
+        @case('cpu') <rect x="7" y="7" width="10" height="10" rx="1" /><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4M9 9h6v6H9z" /> @break
+        @case('braces') <path d="M9 4H7a2 2 0 0 0-2 2v3a3 3 0 0 1-3 3 3 3 0 0 1 3 3v3a2 2 0 0 0 2 2h2m6-16h2a2 2 0 0 1 2 2v3a3 3 0 0 0 3 3 3 3 0 0 0-3 3v3a2 2 0 0 1-2 2h-2" /> @break
+        @case('wrench') <path d="m14 6 4-4 4 4-4 4m-4-4L9 11m-1 1-5 5a2.8 2.8 0 1 0 4 4l5-5m-4-4 4 4" /> @break
+        @case('tag') <path d="M20 13 13 20a2 2 0 0 1-3 0l-6-6V4h10l6 6a2 2 0 0 1 0 3Z" /><circle cx="8" cy="8" r="1" /> @break
         @case('heart') <path d="M20.5 5.5a5.3 5.3 0 0 0-7.5 0l-1 1-1-1a5.3 5.3 0 0 0-7.5 7.5L12 21l8.5-8a5.3 5.3 0 0 0 0-7.5Z" /> @break
         @case('comment') <path d="M20 11.5a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 20 11.5Z" /><path d="M9 10h6m-6 3h4" /> @break
         @case('reply') <path d="m9 7-5 5 5 5m-5-5h10a6 6 0 0 1 6 6" /> @break

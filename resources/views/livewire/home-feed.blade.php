@@ -1,3 +1,18 @@
+@php
+    $categoryIcons = [
+        'desarrollo-web' => 'code',
+        'desarrollo-movil' => 'devices',
+        'desarrollo-de-escritorio' => 'monitor',
+        'bases-de-datos' => 'database',
+        'algoritmos-y-estructuras-de-datos' => 'braces',
+        'sistemas-operativos' => 'cpu',
+        'infraestructura-y-devops' => 'server',
+        'seguridad' => 'shield',
+        'otra' => 'tag',
+        'herramientas-de-desarrollo' => 'wrench',
+        'programacion-general' => 'code',
+    ];
+@endphp
 <div>
     <div class="home-feed-layout">
         <aside class="home-category-panel">
@@ -11,7 +26,7 @@
                             'type-badge-contribution' => $typeKey === \App\Models\Post::CONTRIBUTION,
                             'is-active' => in_array($typeKey, $selectedTypes, true),
                         ]) wire:click="toggleType('{{ $typeKey }}')">
-                            <span class="category-badge-dot" aria-hidden="true"></span>
+                            <span class="category-badge-dot" aria-hidden="true"><x-ui-icon name="{{ $typeKey === \App\Models\Post::QUESTION ? 'comment' : 'light' }}" /></span>
                             <span>{{ $typeLabel }}</span>
                             <strong>{{ $typeCounts[$typeKey] }}</strong>
                         </button>
@@ -25,7 +40,7 @@
                         <button type="button" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
                             style="--category-hue: {{ ($loop->index * 37) % 360 }};"
                             wire:click="toggleCategory('{{ $categoryOption->slug }}')">
-                            <span class="category-badge-dot" aria-hidden="true"></span>
+                            <span class="category-badge-dot" aria-hidden="true"><x-ui-icon name="{{ $categoryIcons[$categoryOption->slug] ?? 'tag' }}" /></span>
                             <span>{{ $categoryOption->name }}</span>
                             <strong>{{ $categoryOption->posts_count }}</strong>
                         </button>
