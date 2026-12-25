@@ -45,6 +45,37 @@ class ModerationController extends Controller
         ]);
     }
 
+    public function bulkReports(Request $request, ModerationLog $log, ModerateContent $content): RedirectResponse
+    {
+        $input = $request->validate([
+            'selected' => ['required', 'array', 'list', 'min:1'],
+            'selected.*' => ['required', 'integer', 'distinct'],
+            'action' => ['required', Rule::in(['resolved', 'dismissed'])],
+            'reason' => ['required', 'string', 'max:2000'],
+        ]);
+        $actor = $request->user();
+        $reports = $content->reportsFor($actor)
+            ->whereIn('reports.id', $input['selected'])
+            ->where('reports.status', 'pending')
+            ->pluck('reports.id');
+
+        DB::transaction(function () use ($reports, $input, $actor, $log): void {
+            foreach ($reports as $report) {
+                DB::table('reports')->where('id', $report)->where('status', 'pending')->update([
+                    'status' => $input['action'],
+                    'pending_slot' => null,
+                    'reviewer_id' => $actor->id,
+                    'resolution' => $input['reason'],
+                    'reviewed_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                $log->record($actor, 'report', (int) $report, $input['action'], $input['reason']);
+            }
+        }, 3);
+
+        return back()->with('status', $reports->count().' reportes actualizados.');
+    }
+
     public function report(Request $request, int $report, ModerateContent $content, RichDocument $documents, CommentText $commentText): View
     {
         $record = $content->reportsFor($request->user())
@@ -91,6 +122,22 @@ class ModerationController extends Controller
         };
 
         return view('admin.posts', ['posts' => $posts->latest()->orderByDesc('id')->paginate(20)->withQueryString()]);
+    }
+
+    public function bulkPosts(Request $request, ModerateContent $content): RedirectResponse
+    {
+        $input = $request->validate([
+            'selected' => ['required', 'array', 'list', 'min:1'],
+            'selected.*' => ['required', 'integer', 'distinct'],
+            'action' => ['required', Rule::in(['hide', 'restore', 'remove', 'close', 'reopen'])],
+            'reason' => ['required', 'string', 'max:1500'],
+        ]);
+
+        foreach ($input['selected'] as $postId) {
+            $content->change($request->user(), 'post', $postId, $input['action'], $input['reason']);
+        }
+
+        return back()->with('status', count($input['selected']).' publicaciones actualizadas.');
     }
 
     public function target(string $kind, int $target, ModerateContent $content, RichDocument $documents, CommentText $commentText): View

@@ -49,6 +49,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
+    Route::patch('/notifications/bulk-read', [NotificationController::class, 'readSelected'])->name('notifications.bulk-read');
     Route::patch('/account/profile', [AccountController::class, 'update'])->middleware('throttle:15,1,profile')->name('account.profile');
     Route::patch('/account/avatar', [AccountController::class, 'avatar'])->middleware('throttle:15,1,avatar')->name('account.avatar');
     Route::middleware('throttle:6,1,account')->group(function (): void {
@@ -91,7 +92,9 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::get('/', [ModerationController::class, 'reports'])->name('reports');
     Route::get('/reports/{report}', [ModerationController::class, 'report'])->whereNumber('report')->name('reports.show');
     Route::patch('/reports/{report}', [ReportController::class, 'review'])->whereNumber('report')->name('reports.review');
+    Route::patch('/reports/bulk', [ModerationController::class, 'bulkReports'])->name('reports.bulk');
     Route::get('/posts', [ModerationController::class, 'posts'])->name('posts');
+    Route::patch('/posts/bulk', [ModerationController::class, 'bulkPosts'])->name('posts.bulk');
     Route::get('/history', [ModerationController::class, 'history'])->name('history');
     Route::get('/media/{media}', [MediaController::class, 'staff'])->whereUuid('media')->name('media.show');
     Route::get('/content/{kind}/{target}', [ModerationController::class, 'target'])
@@ -103,6 +106,7 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::get('/users', [StaffUserController::class, 'index'])->name('users');
     Route::get('/users/{user}', [StaffUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
     Route::patch('/users/{user}', [StaffUserController::class, 'update'])->whereNumber('user')->middleware('throttle:12,1,staff')->name('users.update');
+    Route::patch('/users/bulk', [StaffUserController::class, 'bulkUpdate'])->middleware('throttle:12,1,staff')->name('users.bulk');
 
     Route::middleware('can:administer,'.User::class)->group(function (): void {
         Route::view('/roles', 'admin.roles')->name('roles');

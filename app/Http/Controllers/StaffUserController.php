@@ -89,4 +89,22 @@ class StaffUserController extends Controller
 
         return back()->with('status', 'Se modificó la cuenta y se registró el cambio.');
     }
+
+    public function bulkUpdate(Request $request, ChangeAccountStatus $accounts): RedirectResponse
+    {
+        $input = $request->validate([
+            'selected' => ['required', 'array', 'list', 'min:1'],
+            'selected.*' => ['required', 'integer', 'distinct'],
+            'action' => ['required', Rule::in(['suspend', 'lift', 'disable', 'enable'])],
+            'reason' => ['required', 'string', 'max:1500'],
+            'hours' => ['nullable', 'required_if:action,suspend', 'integer', 'min:1', 'max:8760'],
+        ]);
+        $options = ['hours' => $request->integer('hours'), 'role' => '', 'permissions' => []];
+
+        foreach (User::query()->whereIn('id', $input['selected'])->get() as $user) {
+            $accounts->apply($request->user(), $user, $input['action'], $input['reason'], $options);
+        }
+
+        return back()->with('status', count($input['selected']).' cuentas actualizadas.');
+    }
 }

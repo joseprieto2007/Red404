@@ -7,11 +7,14 @@
                 <button type="submit">Marcar todas como leídas</button>
             </form>
         @endif
-        <ul class="notification-list">
+        <div data-bulk-scope>
+            <x-bulk-action-bar :action="route('notifications.bulk-read')" submit-label="Marcar seleccionadas como leídas" />
+            <ul class="notification-list">
             @forelse($notifications as $group)
                 @php($item = $group['notification'])
                 @php($isUnread = $group['unread'] > 0)
                 <li @class(['notification-item', 'is-unread' => $isUnread])>
+                    @if($isUnread)<input type="checkbox" name="selected[]" value="{{ $item->id }}" data-bulk-item aria-label="Seleccionar notificación">@endif
                     <div class="post-meta">
                         <time datetime="{{ $item->created_at?->toAtomString() }}">{{ $item->created_at?->format('d/m/Y H:i') }} UTC</time>
                         @if($isUnread)<strong>Sin leer</strong>@else<span>Leída</span>@endif
@@ -46,7 +49,8 @@
             @empty
                 <li class="muted">No hay notificaciones.</li>
             @endforelse
-        </ul>
+            </ul>
+        </div>
         {{ $notifications->links() }}
     </section>
 </x-layout>

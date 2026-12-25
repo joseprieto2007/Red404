@@ -31,6 +31,40 @@ test('a duplicate report remains pending without hiding content and staff can di
     $this->assertDatabaseHas('moderation_actions', ['actor_id' => $moderator->id, 'target_type' => 'report', 'action' => 'dismissed']);
 });
 
+test('staff can apply bulk moderation actions to selected posts and reports', function () {
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $firstPost = Post::factory()->create();
+    $secondPost = Post::factory()->create();
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($moderator)->withSession($session)
+        ->patch(route('admin.posts.bulk'), [
+            'selected' => [$firstPost->id, $secondPost->id],
+            'action' => 'hide',
+            'reason' => 'Revisión masiva de contenido.',
+        ])->assertRedirect();
+
+    expect($firstPost->fresh()->hidden_at)->not->toBeNull()
+        ->and($secondPost->fresh()->hidden_at)->not->toBeNull();
+
+    $reporter = User::factory()->create();
+    $thirdPost = Post::factory()->create();
+    $fourthPost = Post::factory()->create();
+    foreach ([$thirdPost, $fourthPost] as $post) {
+        $this->actingAs($reporter)->post(route('reports.store', ['post', $post->id]), ['reason' => 'spam']);
+    }
+    $reportIds = DB::table('reports')->whereIn('target_id', [$thirdPost->id, $fourthPost->id])->pluck('id')->all();
+
+    $this->actingAs($moderator)->withSession($session)
+        ->patch(route('admin.reports.bulk'), [
+            'selected' => $reportIds,
+            'action' => 'dismissed',
+            'reason' => 'Revisión masiva completada.',
+        ])->assertRedirect();
+
+    expect(DB::table('reports')->whereIn('id', $reportIds)->where('status', 'dismissed')->count())->toBe(2);
+});
+
 test('even a staff author cannot see the reporter or review their own content report', function () {
     $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
     $post = Post::factory()->for($moderator, 'author')->create();

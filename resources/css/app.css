@@ -339,6 +339,10 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .notification-item .post-meta { justify-content: space-between; }
 .notification-read-button, .notification-read-state { color: var(--muted); font-size: .78rem; }
 .notification-read-button:hover { color: var(--link); }
+.bulk-action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .75rem; padding: .65rem .75rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--subtle); }
+.bulk-action-bar strong { margin-inline-end: auto; font-size: .82rem; }
+.bulk-action-bar select, .bulk-action-bar input { min-height: 2rem; max-width: 14rem; }
+.bulk-action-bar button { min-height: 2rem; }
 @media (min-width: 48rem) {
     .account-layout { grid-template-columns: 14rem minmax(0, 1fr); }
     .account-nav { position: sticky; top: 1rem; padding: 0 .75rem 0 0; border-bottom: 0; border-inline-end: 1px solid var(--divider); }

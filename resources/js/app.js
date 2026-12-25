@@ -263,6 +263,47 @@ const initCategoryPickers = () => {
 initCategoryPickers();
 document.addEventListener('livewire:navigated', initCategoryPickers);
 
+const initBulkSelection = (root = document) => {
+    root.querySelectorAll('[data-bulk-scope]').forEach((scope) => {
+        if (scope.dataset.bulkReady) return;
+        scope.dataset.bulkReady = 'true';
+        const items = [...scope.querySelectorAll('[data-bulk-item]')];
+        const selectAll = scope.querySelector('[data-bulk-select-all]');
+        const form = scope.querySelector('[data-bulk-form]');
+        const count = form?.querySelector('[data-bulk-count]');
+        const update = () => {
+            const selected = items.filter((item) => item.checked);
+            if (form) form.hidden = selected.length === 0;
+            if (count) count.textContent = selected.length;
+            if (selectAll) {
+                selectAll.checked = items.length > 0 && selected.length === items.length;
+                selectAll.indeterminate = selected.length > 0 && selected.length < items.length;
+            }
+        };
+
+        items.forEach((item) => item.addEventListener('change', update));
+        selectAll?.addEventListener('change', () => {
+            items.forEach((item) => { item.checked = selectAll.checked; });
+            update();
+        });
+        form?.addEventListener('submit', () => {
+            form.querySelectorAll('[data-bulk-hidden]').forEach((input) => input.remove());
+            items.filter((item) => item.checked).forEach((item) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = item.name;
+                input.value = item.value;
+                input.dataset.bulkHidden = '';
+                form.append(input);
+            });
+        });
+        update();
+    });
+};
+
+initBulkSelection();
+document.addEventListener('livewire:navigated', () => initBulkSelection());
+
 document.addEventListener('click', (event) => {
     const listTrigger = event.target instanceof Element
         ? event.target.closest('[data-list-loading]')

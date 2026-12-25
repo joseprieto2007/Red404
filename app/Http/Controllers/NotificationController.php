@@ -65,4 +65,19 @@ class NotificationController extends Controller
 
         return back()->with('status', 'Notificaciones marcadas como leídas.');
     }
+
+    public function readSelected(Request $request): RedirectResponse
+    {
+        $input = $request->validate([
+            'selected' => ['required', 'array', 'list', 'min:1'],
+            'selected.*' => ['required', 'uuid'],
+        ]);
+
+        $this->notifications->visible($request->user())
+            ->whereIn('id', $input['selected'])
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return back()->with('status', 'Notificaciones seleccionadas marcadas como leídas.');
+    }
 }
