@@ -33,6 +33,17 @@
             <livewire:report-button :kind="'comment'" :target="$comment->id"
                 :reported="in_array($comment->id, $reportedCommentIds, true)" wire:key="report-comment-{{ $comment->id }}" />
         </div>
+    @elseif(auth()->guest())
+        <div class="discussion-actions" aria-label="{{ $isReply ? 'Acciones de la respuesta' : 'Acciones del comentario' }}" role="group">
+            @if(! $post->closed_at)
+                <a class="discussion-action icon-label" href="{{ route('login') }}" aria-label="Inicia sesión para responder">
+                    <x-ui-icon name="reply" /> Responder
+                </a>
+            @endif
+            <a class="discussion-action action-report icon-label" href="{{ route('login') }}" aria-label="Inicia sesión para reportar">
+                <x-ui-icon name="flag" /> Reportar
+            </a>
+        </div>
     @elseif($canReply)
         <div class="discussion-actions" aria-label="{{ $isReply ? 'Acciones de la respuesta' : 'Acciones del comentario' }}" role="group">
             <button type="button" class="discussion-action icon-label" wire:click="startReply({{ $comment->id }})"

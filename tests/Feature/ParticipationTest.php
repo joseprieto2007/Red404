@@ -71,6 +71,8 @@ test('guests see comment, like and save buttons that lead to login', function ()
         ->assertSee('aria-label="Inicia sesión para comentar"', false)
         ->assertSee('aria-label="Inicia sesión para dar Me gusta"', false)
         ->assertSee('aria-label="Inicia sesión para guardar esta publicación"', false)
+        ->assertSee('aria-label="Inicia sesión para responder"', false)
+        ->assertSee('aria-label="Inicia sesión para reportar"', false)
         ->assertSee('href="'.route('login').'"', false)
         ->assertDontSee('wire:click="toggleLike"', false)
         ->assertDontSee('wire:click="toggleBookmark"', false);
