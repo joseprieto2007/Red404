@@ -27,8 +27,8 @@ class RoleController extends Controller
         return view('admin.role-create', [
             'role' => new Role([
                 'color' => '#0757b5',
-                'post_color' => '#0757b5',
-                'post_color_enabled' => true,
+                'post_color' => null,
+                'post_color_enabled' => false,
             ]),
             'permissionGroups' => Role::PERMISSION_GROUPS,
             ...$this->previewData(),

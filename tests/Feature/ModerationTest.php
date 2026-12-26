@@ -435,6 +435,20 @@ test('administrators can create roles with permissions and publication colors', 
         ->and($role->hasPermissionTo('moderate-content'))->toBeTrue();
 });
 
+test('new roles default to regular user permissions without publication color', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+
+    $response = $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->get(route('admin.roles.create'))
+        ->assertOk()
+        ->assertSee('name="post_color_enabled"', false)
+        ->assertDontSee('name="post_color_enabled" value="1" checked', false);
+
+    foreach (array_keys(User::PARTICIPATION_PERMISSIONS) as $permission) {
+        $response->assertSee('name="permissions[]" value="'.$permission.'" checked', false);
+    }
+});
+
 test('administrators can reorder roles by hierarchy', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $roleIds = Role::query()->orderByDesc('id')->pluck('id')->values()->all();

@@ -3,6 +3,9 @@
     $previewUsername = $previewUser?->username ?? 'joseprieto';
     $previewFollowers = $previewUser?->followers_count ?? 1;
     $previewBio = $previewUser?->bio ?? 'Estudiante de Análisis y Desarrollo de Software y creador de Red404. Apasionado por el desarrollo web, la arquitectura de software y las bases de datos. Disfruto construir proyectos, compartir conocimientos y aprender de otros desarrolladores.';
+    $selectedPermissions = old('permissions', $role->exists
+        ? $role->permissions?->pluck('name')->all() ?? []
+        : array_keys(\App\Models\User::PARTICIPATION_PERMISSIONS));
 @endphp
 <x-admin-layout :title="$role->exists ? 'Configurar rol' : 'Crear rol'">
     <div class="role-editor-layout">
@@ -44,7 +47,7 @@
                         <div class="permission-group">
                             <h3>{{ $group['label'] }}</h3>
                             @foreach($group['permissions'] as $permission => $label)
-                                <label><input type="checkbox" name="permissions[]" value="{{ $permission }}" @checked(in_array($permission, old('permissions', $role->permissions?->pluck('name')->all() ?? []), true))> {{ $label }}</label>
+                                <label><input type="checkbox" name="permissions[]" value="{{ $permission }}" @checked(in_array($permission, $selectedPermissions, true))> {{ $label }}</label>
                             @endforeach
                         </div>
                     @endforeach
