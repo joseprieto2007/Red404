@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Post;
 use App\Models\User;
 
 test('home renders a transparent header with guest links', function () {
@@ -25,6 +26,19 @@ test('home greets the signed-in user and shows only their avatar in the header',
         ->assertDontSeeText('Registrarme')
         ->assertDontSee('data-theme-control', escape: false)
         ->assertDontSee('header-notifications', escape: false);
+});
+
+test('accounts without profile photos show initials in profiles and publication authors', function () {
+    $user = User::factory()->create(['name' => 'Grace Hopper', 'avatar_path' => null]);
+    $post = Post::factory()->for($user, 'author')->create();
+
+    $this->actingAs($user)->get(route('users.show', $user->username))
+        ->assertOk()
+        ->assertSeeText($user->initials());
+
+    $this->get(route('posts.show', $post))
+        ->assertOk()
+        ->assertSeeText($user->initials());
 });
 
 test('login and register use the compact auth layout without the site header', function () {
