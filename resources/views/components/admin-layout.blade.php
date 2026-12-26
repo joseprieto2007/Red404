@@ -32,10 +32,10 @@
             @endif
         </div>
         {{ $slot }}
-    @elseif(request()->routeIs('admin.catalog.index') && request()->route('catalog') === 'categories')
+    @elseif(request()->routeIs('admin.catalog.index') && in_array(request()->route('catalog'), ['categories', 'tags'], true))
         <div class="admin-page-heading">
             <h1>{{ $title }}</h1>
-            <a class="button primary icon-label" href="{{ route('admin.catalog.create', 'categories') }}"><x-ui-icon name="plus" /> Crear categoría</a>
+            <a class="button primary icon-label" href="{{ route('admin.catalog.create', request()->route('catalog')) }}"><x-ui-icon name="plus" /> Crear {{ request()->route('catalog') === 'categories' ? 'categoría' : 'etiqueta' }}</a>
         </div>
         {{ $slot }}
     @else

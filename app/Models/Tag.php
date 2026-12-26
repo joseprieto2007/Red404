@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\TagFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property string $key
  * @property bool $is_active
+ * @property CarbonInterface|null $disabled_at
  */
 #[Fillable(['name', 'key', 'is_active'])]
 class Tag extends Model
@@ -21,6 +23,6 @@ class Tag extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'disabled_at' => 'datetime'];
     }
 }

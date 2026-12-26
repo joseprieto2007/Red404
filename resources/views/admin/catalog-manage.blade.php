@@ -1,18 +1,19 @@
+@php($isCategory = $catalog === 'categories')
 <x-admin-layout :title="'Gestionar '.$entry->name">
     <div class="reading admin-catalog-form-page">
         <section class="section-rule">
-            <h2>Editar categoría</h2>
-            <x-catalog-form :action="route('admin.catalog.update', ['categories', $entry->id])" :entry="$entry" />
+            <h2>Editar {{ $isCategory ? 'categoría' : 'etiqueta' }}</h2>
+            <x-catalog-form :action="route('admin.catalog.update', [$catalog, $entry->id])" :entry="$entry" />
         </section>
         <section class="section-rule">
-            <h2>Eliminar categoría</h2>
-            <form method="post" action="{{ route('admin.catalog.destroy', ['categories', $entry->id]) }}" class="form-stack" data-confirm="¿Eliminar esta categoría del catálogo?">
+            <h2>Eliminar {{ $isCategory ? 'categoría' : 'etiqueta' }}</h2>
+            <form method="post" action="{{ route('admin.catalog.destroy', [$catalog, $entry->id]) }}" class="form-stack" data-confirm="¿Eliminar este elemento del catálogo?">
                 @csrf @method('DELETE')
                 <div>
-                    <label for="delete-category-reason">Motivo de la eliminación</label>
-                    <input name="reason" id="delete-category-reason" maxlength="1500" required>
+                    <label for="delete-catalog-reason">Motivo de la eliminación</label>
+                    <input name="reason" id="delete-catalog-reason" maxlength="1500" required>
                 </div>
-                <button class="danger" type="submit">Eliminar categoría</button>
+                <button class="danger" type="submit">Eliminar {{ $isCategory ? 'categoría' : 'etiqueta' }}</button>
             </form>
         </section>
     </div>

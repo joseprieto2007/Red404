@@ -28,9 +28,7 @@ class CatalogController extends Controller
         if (isset($input['q'])) {
             $query->whereLike('name', '%'.$input['q'].'%');
         }
-        if ($catalog === 'categories') {
-            $query->when($input['state'] ?? null, fn ($categories, string $state) => $categories->where('is_active', $state === 'active'));
-        }
+        $query->when($input['state'] ?? null, fn ($entries, string $state) => $entries->where('is_active', $state === 'active'));
 
         return view('admin.catalog', [
             'catalog' => $catalog,
@@ -40,15 +38,11 @@ class CatalogController extends Controller
 
     public function create(string $catalog): View
     {
-        abort_unless($catalog === 'categories', 404);
-
         return view('admin.catalog-create', ['catalog' => $catalog]);
     }
 
     public function manage(string $catalog, int $item): View
     {
-        abort_unless($catalog === 'categories', 404);
-
         return view('admin.catalog-manage', [
             'catalog' => $catalog,
             'entry' => $this->model($catalog)->newQuery()->findOrFail($item),
@@ -62,7 +56,6 @@ class CatalogController extends Controller
 
     public function bulk(Request $request, string $catalog): RedirectResponse
     {
-        abort_unless($catalog === 'categories', 404);
         $input = $request->validate([
             'selected' => ['required', 'array', 'list', 'min:1'],
             'selected.*' => ['required', 'integer', 'distinct'],
@@ -70,27 +63,31 @@ class CatalogController extends Controller
             'reason' => ['required', 'string', 'max:1500'],
         ]);
 
-        DB::transaction(function () use ($request, $input): void {
-            foreach (Category::query()->whereIn('id', $input['selected'])->lockForUpdate()->get() as $category) {
-                if ($input['action'] === 'remove' && Post::withTrashed()->where('category_id', $category->id)->exists()) {
-                    throw ValidationException::withMessages(['selected' => 'No se puede eliminar una categoría asignada a publicaciones.']);
+        DB::transaction(function () use ($request, $catalog, $input): void {
+            $entryModel = $this->model($catalog);
+            foreach ($entryModel->newQuery()->whereIn('id', $input['selected'])->lockForUpdate()->get() as $entry) {
+                $assigned = $entry instanceof Category
+                    ? Post::withTrashed()->where('category_id', $entry->id)->exists()
+                    : DB::table('post_tag')->where('tag_id', $entry->id)->exists();
+                if ($input['action'] === 'remove' && $assigned) {
+                    throw ValidationException::withMessages(['selected' => 'No se puede eliminar un elemento asignado a publicaciones.']);
                 }
 
                 if ($input['action'] === 'remove') {
-                    $category->delete();
+                    $entry->delete();
                 } else {
                     $isActive = $input['action'] === 'enable';
-                    $category->forceFill([
+                    $entry->forceFill([
                         'is_active' => $isActive,
-                        'disabled_at' => $isActive ? null : ($category->disabled_at ?? now()),
+                        'disabled_at' => $isActive ? null : ($entry->disabled_at ?? now()),
                     ])->save();
                 }
 
-                $this->log->record($request->user(), 'categories', $category->id, $input['action'], $input['reason']);
+                $this->log->record($request->user(), $catalog, $entry->id, $input['action'], $input['reason']);
             }
         }, 3);
 
-        return back()->with('status', count($input['selected']).' categorías actualizadas.');
+        return back()->with('status', count($input['selected']).' elementos actualizados.');
     }
 
     public function update(Request $request, string $catalog, int $item): RedirectResponse

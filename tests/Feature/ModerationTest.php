@@ -265,6 +265,23 @@ test('the category catalog filters by status', function () {
         ->assertDontSee($available->name);
 });
 
+test('the tag catalog has the same management and status controls', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $tag = Tag::factory()->create(['name' => 'Etiquetable']);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.catalog.index', 'tags'))
+        ->assertOk()
+        ->assertSee('Crear etiqueta')
+        ->assertSee('Gestionar');
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.catalog.manage', ['tags', $tag->id]))
+        ->assertOk()
+        ->assertSee('Editar etiqueta');
+});
+
 test('the last active administrator cannot be disabled or demoted', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $unverified = User::factory()->unverified()->create(['role' => User::ROLE_ADMINISTRATOR]);
