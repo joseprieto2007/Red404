@@ -28,6 +28,22 @@ test('home greets the signed-in user and shows only their avatar in the header',
         ->assertDontSee('header-notifications', escape: false);
 });
 
+test('unverified accounts see the verification bar until their email is confirmed', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)->get(route('home'))
+        ->assertOk()
+        ->assertSee('email-verification-banner', escape: false)
+        ->assertSeeText('Tu correo electrónico está pendiente de verificación.')
+        ->assertSee('href="'.route('verification.notice').'"', escape: false);
+
+    $user->forceFill(['email_verified_at' => now()])->save();
+
+    $this->actingAs($user)->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('email-verification-banner', escape: false);
+});
+
 test('accounts without profile photos show initials in profiles and publication authors', function () {
     $user = User::factory()->create(['name' => 'Grace Hopper', 'avatar_path' => null]);
     $post = Post::factory()->for($user, 'author')->create();

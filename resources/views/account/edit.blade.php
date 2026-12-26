@@ -54,9 +54,6 @@
             </ul>
         </nav>
         <div class="reading min-w-0">
-            @unless($user->hasVerifiedEmail())
-                <p class="notice">Tu correo está pendiente de verificación. <a href="{{ route('verification.notice') }}">Verificar correo</a></p>
-            @endunless
             @if($user->suspended_until?->isFuture())
                 <p class="notice">Tu participación está suspendida hasta {{ $user->suspended_until->format('d/m/Y H:i') }} UTC.</p>
             @endif
