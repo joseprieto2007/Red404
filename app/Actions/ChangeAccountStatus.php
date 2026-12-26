@@ -38,6 +38,9 @@ class ChangeAccountStatus
                 default => abort(422),
             };
             $locked->forceFill($changes)->save();
+            if ($action === 'role') {
+                $locked->syncRoles([$options['role']]);
+            }
             $this->syncRoleBadges->forUser($locked->fresh());
 
             if ($action === 'disable') {

@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class RoleController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.roles', [
+            'roles' => Role::query()->withCount(['users', 'permissions'])->orderBy('name')->get(),
+            'permissionGroups' => Role::PERMISSION_GROUPS,
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.role-create', [
+            'role' => new Role([
+                'color' => '#0757b5',
+                'post_color' => '#0757b5',
+                'post_color_enabled' => true,
+            ]),
+            'permissionGroups' => Role::PERMISSION_GROUPS,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $input = $this->validated($request);
+        $role = Role::create($this->attributes($input));
+        $role->syncPermissions($input['permissions'] ?? []);
+
+        return redirect()->route('admin.roles')->with('status', 'El rol fue creado correctamente.');
+    }
+
+    public function edit(Role $role): View
+    {
+        return view('admin.role-create', [
+            'role' => $role->load('permissions'),
+            'permissionGroups' => Role::PERMISSION_GROUPS,
+        ]);
+    }
+
+    public function update(Request $request, Role $role): RedirectResponse
+    {
+        $input = $this->validated($request, $role);
+        $role->update($this->attributes($input));
+        $role->syncPermissions($input['permissions'] ?? []);
+
+        return redirect()->route('admin.roles')->with('status', 'El rol fue actualizado correctamente.');
+    }
+
+    public function destroy(Role $role): RedirectResponse
+    {
+        abort_if($role->users()->exists(), 422, 'No puedes eliminar un rol que está asignado a cuentas.');
+        abort_if(in_array($role->name, [User::ROLE_USER, User::ROLE_MODERATOR, User::ROLE_ADMINISTRATOR], true), 422, 'Los roles base no se pueden eliminar.');
+        $role->delete();
+
+        return back()->with('status', 'El rol fue eliminado.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request, ?Role $role = null): array
+    {
+        $nameRule = Rule::unique('roles', 'name');
+        if ($role?->exists) {
+            $nameRule->ignore($role);
+        }
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:80', 'regex:/\A[a-z0-9][a-z0-9_-]*\z/', $nameRule],
+            'label' => ['required', 'string', 'max:80'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
+            'post_color_enabled' => ['nullable', 'boolean'],
+            'post_color' => ['nullable', 'required_if:post_color_enabled,1', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
+            'permissions' => ['nullable', 'array', 'list'],
+            'permissions.*' => ['string', 'distinct', Rule::in(array_keys(array_merge(...array_column(Role::PERMISSION_GROUPS, 'permissions'))))],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function attributes(array $input): array
+    {
+        return [
+            'name' => Str::lower($input['name']),
+            'label' => Str::squish($input['label']),
+            'description' => $input['description'] ?? null,
+            'color' => $input['color'],
+            'post_color_enabled' => (bool) ($input['post_color_enabled'] ?? false),
+            'post_color' => $input['post_color'] ?? null,
+            'guard_name' => 'web',
+        ];
+    }
+}

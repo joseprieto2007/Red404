@@ -359,8 +359,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     padding-bottom: .75rem;
     border-bottom: 1px solid var(--divider);
 }
-.profile-role.role-administrator { color: var(--role-administrator-color); }
-.profile-role.role-moderator { color: var(--role-moderator-color); }
+.profile-role { color: var(--role-color, var(--muted)); }
 .profile-sidebar .author:is(.role-administrator, .role-moderator) > a { color: var(--ink); }
 .profile-links { display: grid; gap: .2rem; margin-block: .55rem; font-size: .875rem; line-height: 1.35; }
 .profile-link { gap: .3rem; }
@@ -446,8 +445,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 }
 .author { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; }
 .author > a { color: var(--ink); overflow-wrap: anywhere; text-decoration: none; }
-.author.role-administrator > a { color: var(--role-administrator-color); }
-.author.role-moderator > a { color: var(--role-moderator-color); }
+.author[class*="role-"] > a { color: var(--role-color, var(--ink)); }
 .post-meta .author > a,
 .post-row-meta .author > a { text-decoration: underline; }
 .author-large { flex-direction: column; align-items: flex-start; font-weight: 600; font-size: 1.25rem; }
@@ -532,8 +530,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-list .post-meta { margin-top: .25rem; }
 .post-list > .post-row { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: baseline; padding: 1rem .15rem; }
 .publication-list > .post-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: start; gap: .2rem 1rem; padding: 1rem .75rem; }
-.home-post-list-state .publication-list > :is(.post-row-moderator, .post-row-administrator) { background: color-mix(in srgb, var(--surface) 92%, #3b82f6 8%); }
-[data-theme="dark"] .home-post-list-state .publication-list > :is(.post-row-moderator, .post-row-administrator) { background: color-mix(in srgb, var(--surface) 96%, #3b82f6 4%); }
+.home-post-list-state .publication-list > .post-row[style*="--post-role-color"] { background: color-mix(in srgb, var(--surface) 92%, var(--post-role-color) 8%); }
+[data-theme="dark"] .home-post-list-state .publication-list > .post-row[style*="--post-role-color"] { background: color-mix(in srgb, var(--surface) 96%, var(--post-role-color) 4%); }
 .post-stats { display: grid; justify-items: center; align-self: center; gap: .4rem; color: var(--muted); font-size: .74rem; line-height: 1.2; text-align: center; }
 .post-stat { display: grid; justify-items: center; gap: .05rem; min-width: 3.75rem; padding: .25rem .2rem; border: 1px solid transparent; border-radius: 5px; }
 .post-stat strong { color: var(--ink); font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -562,14 +560,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .5rem; margin: 0 0 0 auto; color: var(--muted); font-size: .78rem; }
 .post-row-meta .author { gap: .3rem; }
 .post-row-meta .avatar { width: 1.35rem; height: 1.35rem; font-size: .58rem; }
-.post-row-meta .author.role-administrator > a { color: var(--role-administrator-color); }
-.post-row-meta .author.role-moderator > a { color: var(--role-moderator-color); }
-[data-theme="dark"] .profile-role.role-administrator { color: var(--role-administrator-color-dark); }
-[data-theme="dark"] .profile-role.role-moderator { color: var(--role-moderator-color-dark); }
-[data-theme="dark"] .author.role-administrator > a,
-[data-theme="dark"] .post-row-meta .author.role-administrator > a { color: var(--role-administrator-color-dark); }
-[data-theme="dark"] .author.role-moderator > a,
-[data-theme="dark"] .post-row-meta .author.role-moderator > a { color: var(--role-moderator-color-dark); }
+.post-row-meta .author[class*="role-"] > a { color: var(--role-color, var(--ink)); }
+[data-theme="dark"] .profile-role,
+[data-theme="dark"] .author[class*="role-"] > a { color: color-mix(in srgb, var(--role-color, var(--muted)) 68%, white); }
 [data-theme="dark"] .profile-sidebar .author:is(.role-administrator, .role-moderator) > a { color: var(--ink); }
 .post-row-meta .author:not(.role-administrator):not(.role-moderator) > a { color: var(--muted); }
 .post-row-meta .author:not(.role-administrator):not(.role-moderator) > a:hover { color: var(--link); }
@@ -897,6 +890,25 @@ summary { color: var(--link); cursor: pointer; }
 .admin-create-account { max-width: 42rem; }
 .admin-create-account .section-rule { margin-top: 1.25rem; }
 .admin-create-account .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .65rem; }
+.role-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.role-editor-layout .section-rule { margin-top: 0; }
+.role-editor-layout fieldset { display: grid; gap: .7rem; margin: 0; padding: 1rem; border: 1px solid var(--divider); border-radius: 7px; }
+.permission-group { display: grid; gap: .45rem; }
+.permission-group + .permission-group { padding-top: .8rem; border-top: 1px solid var(--divider); }
+.permission-group h3 { margin: 0; font-size: .95rem; }
+.role-color-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.role-preview-panel { align-self: start; padding: 1.25rem; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); }
+.role-preview-panel h2 { margin-top: 0; }
+.role-preview-card { display: grid; justify-items: center; gap: .5rem; padding: 2rem 1rem; border: 1px solid var(--divider); border-radius: 8px; }
+.role-preview-avatar { display: grid; width: 4rem; height: 4rem; place-items: center; border-radius: 50%; background: var(--role-color); color: white; font-size: 1.4rem; font-weight: 700; }
+.role-preview-profile { color: var(--role-color); }
+.role-preview-post { width: 100%; margin-top: .75rem; padding: .8rem; border-radius: 6px; background: color-mix(in srgb, var(--surface) 92%, var(--post-role-color) 8%); color: var(--ink); }
+.role-swatch { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .35rem; border-radius: 50%; background: var(--role-color); vertical-align: middle; }
+.table-region small { display: block; font-weight: 400; }
+@media (min-width: 48rem) {
+    .role-editor-layout { grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem); gap: 2rem; }
+    .role-preview-panel { position: sticky; top: 1rem; }
+}
 .admin-catalog-form-page { max-width: 42rem; }
 .admin-target-layout { width: 100%; }
 .admin-user-summary { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--divider); }

@@ -6,6 +6,7 @@ use App\Actions\ChangeAccountStatus;
 use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
 use App\Models\Post;
+use App\Models\Role;
 use App\Models\RoleColor;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,7 +29,7 @@ class StaffUserController extends Controller
         $input = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
             'state' => ['nullable', Rule::in(array_keys(self::STATES))],
-            'role' => ['nullable', Rule::in(array_keys(User::ROLE_LABELS))],
+            'role' => ['nullable', Rule::in(array_keys(Role::labels()))],
         ]);
         $users = User::query();
         if (! $admin) {
@@ -58,7 +59,7 @@ class StaffUserController extends Controller
         return view('admin.users', [
             'users' => $users->orderBy('username')->paginate(20)->withQueryString(),
             'admin' => $admin,
-            'roles' => User::ROLE_LABELS,
+            'roles' => Role::query()->orderBy('label')->pluck('label', 'name')->all(),
             'states' => self::STATES,
         ]);
     }
@@ -74,7 +75,7 @@ class StaffUserController extends Controller
         return view('admin.user', [
             'target' => $user,
             'admin' => $admin,
-            'roles' => User::ROLE_LABELS,
+            'roles' => Role::query()->orderBy('label')->pluck('label', 'name')->all(),
             'permissions' => User::PARTICIPATION_PERMISSIONS,
             'badges' => Badge::query()->where('is_active', true)->orderBy('name')->get(),
         ]);
@@ -82,7 +83,7 @@ class StaffUserController extends Controller
 
     public function create(): View
     {
-        return view('admin.user-create', ['roles' => User::ROLE_LABELS]);
+        return view('admin.user-create', ['roles' => Role::query()->orderBy('label')->pluck('label', 'name')->all()]);
     }
 
     public function roles(): View
@@ -95,6 +96,7 @@ class StaffUserController extends Controller
         abort_unless(array_key_exists($role, User::ROLE_LABELS), 404);
         $input = $request->validate(['color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/']]);
 
+        Role::query()->where('name', $role)->update(['color' => $input['color']]);
         RoleColor::updateOrCreate(['role' => $role], ['color' => $input['color']]);
         RoleColor::clearPaletteCache();
 
@@ -138,7 +140,7 @@ class StaffUserController extends Controller
             'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/\A[a-z0-9][a-z0-9_-]*\z/', 'not_regex:/\Alegacy-/', 'unique:users'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'max:64', 'confirmed', Password::defaults()],
-            'role' => ['required', Rule::in(array_keys(User::ROLE_LABELS))],
+            'role' => ['required', Rule::in(array_keys(Role::labels()))],
         ]);
         $input['username'] = Str::lower($input['username']);
         $input['email'] = Str::lower($input['email']);
@@ -153,6 +155,7 @@ class StaffUserController extends Controller
             'role' => $input['role'],
             'email_verified_at' => now(),
         ])->save();
+        $user->syncRoles([$input['role']]);
         $syncRoleBadges->forUser($user->fresh());
 
         return redirect()->route('admin.users.edit', $user)->with('status', 'La cuenta fue creada correctamente.');
@@ -164,7 +167,7 @@ class StaffUserController extends Controller
             'action' => ['required', Rule::in(['suspend', 'lift', 'disable', 'enable', 'role', 'permissions'])],
             'reason' => ['required', 'string', 'max:1500'],
             'hours' => ['nullable', 'required_if:action,suspend', 'integer', 'min:1', 'max:8760'],
-            'role' => ['nullable', 'required_if:action,role', Rule::in(array_keys(User::ROLE_LABELS))],
+            'role' => ['nullable', 'required_if:action,role', Rule::in(array_keys(Role::labels()))],
             'permissions' => ['nullable', 'array', 'list'],
             'permissions.*' => ['required', 'distinct', Rule::in(array_keys(User::PARTICIPATION_PERMISSIONS))],
         ]);

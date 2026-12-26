@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
-use App\Models\User;
+use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -21,7 +21,7 @@ class BadgeController extends Controller
 
     public function create(): View
     {
-        return view('admin.badge-create');
+        return view('admin.badge-create', ['roles' => Role::labels()]);
     }
 
     public function store(Request $request, SyncRoleBadges $syncRoleBadges): RedirectResponse
@@ -34,7 +34,7 @@ class BadgeController extends Controller
             'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml', 'max:1024'],
             'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
             'rule_values' => ['nullable', 'required_if:rule_type,role', 'array', 'list', 'min:1'],
-            'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(User::ROLE_LABELS))],
+            'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(Role::labels()))],
         ]);
         $svgSource = $request->file('icon_file')?->get() ?? $input['icon_svg'] ?? '';
         $svg = $this->sanitizeSvg($svgSource);
@@ -74,7 +74,7 @@ class BadgeController extends Controller
 
     public function edit(Badge $badge): View
     {
-        return view('admin.badge-manage', ['badge' => $badge]);
+        return view('admin.badge-manage', ['badge' => $badge, 'roles' => Role::labels()]);
     }
 
     public function update(Request $request, Badge $badge, SyncRoleBadges $syncRoleBadges): RedirectResponse
@@ -88,7 +88,7 @@ class BadgeController extends Controller
             'is_active' => ['nullable', 'boolean'],
             'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
             'rule_values' => ['nullable', 'required_if:rule_type,role', 'array', 'list', 'min:1'],
-            'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(User::ROLE_LABELS))],
+            'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(Role::labels()))],
         ]);
         $svgSource = $request->file('icon_file')?->get() ?? ($input['icon_svg'] ?? null);
 

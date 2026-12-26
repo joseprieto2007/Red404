@@ -2,7 +2,10 @@
     <div class="profile-layout">
         <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
-            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator(), 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR])>{{ $user->roleLabel() }}</span> · {{ \App\Models\User::compactCount($user->followers_count) }} {{ $user->followers_count === 1 ? 'seguidor' : 'seguidores' }}</p>
+            @php
+                $userRole = $user->roleModel();
+            @endphp
+            <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->role === \App\Models\User::ROLE_ADMINISTRATOR, 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR]) style="--role-color: {{ $userRole?->color ?? '#59636e' }}">{{ $user->roleLabel() }}</span> · {{ \App\Models\User::compactCount($user->followers_count) }} {{ $user->followers_count === 1 ? 'seguidor' : 'seguidores' }}</p>
             @if($user->badges->isNotEmpty() || auth()->user()?->isAdministrator())
                 <div class="profile-badges" aria-label="Insignias de {{ $user->name }}">
                     @foreach($user->badges as $badge)

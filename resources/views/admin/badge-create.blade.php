@@ -18,7 +18,7 @@
                 <div>
                     <span>Roles requeridos</span>
                     <div class="badge-rule-options">
-                        @foreach(\App\Models\User::ROLE_LABELS as $key => $label)
+                        @foreach($roles as $key => $label)
                             <label><input type="checkbox" name="rule_values[]" value="{{ $key }}" @checked(in_array($key, old('rule_values', []), true))> {{ $label }}</label>
                         @endforeach
                     </div>

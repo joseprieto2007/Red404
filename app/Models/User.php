@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property int $id
@@ -38,7 +39,7 @@ use Illuminate\Support\Str;
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasRoles, Notifiable;
 
     public const CARD_COLUMNS = ['id', 'name', 'username', 'role', 'avatar_path'];
 
@@ -106,23 +107,33 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function isAdministrator(): bool
     {
-        return $this->role === self::ROLE_ADMINISTRATOR;
+        return $this->role === self::ROLE_ADMINISTRATOR
+            || $this->hasRole(self::ROLE_ADMINISTRATOR)
+            || $this->hasPermissionTo('administer');
     }
 
     public function mayParticipate(string $permission): bool
     {
         return $this->isActive() && isset(self::PARTICIPATION_PERMISSIONS[$permission])
-            && ! in_array($permission, $this->denied_permissions ?? [], true);
+            && ! in_array($permission, $this->denied_permissions ?? [], true)
+            && ($this->role === self::ROLE_USER || $this->hasPermissionTo($permission));
     }
 
     public function canModerate(): bool
     {
-        return $this->isActive() && in_array($this->role, [self::ROLE_ADMINISTRATOR, self::ROLE_MODERATOR], true);
+        return $this->isActive()
+            && (in_array($this->role, [self::ROLE_ADMINISTRATOR, self::ROLE_MODERATOR], true)
+                || $this->hasPermissionTo('moderate-content'));
     }
 
     public function roleLabel(): string
     {
-        return self::ROLE_LABELS[$this->role];
+        return $this->roleModel()?->displayLabel() ?? self::ROLE_LABELS[$this->role] ?? str($this->role)->headline()->toString();
+    }
+
+    public function roleModel(): ?Role
+    {
+        return $this->roles()->where('name', $this->role)->first();
     }
 
     public static function compactCount(int $count): string

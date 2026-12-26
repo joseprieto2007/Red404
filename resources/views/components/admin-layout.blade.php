@@ -45,6 +45,12 @@
             <a class="button primary icon-label" href="{{ route('admin.badges.create') }}"><x-ui-icon name="plus" /> Crear insignia</a>
         </div>
         {{ $slot }}
+    @elseif(request()->routeIs('admin.roles'))
+        <div class="admin-page-heading">
+            <h1>{{ $title }}</h1>
+            <a class="button primary icon-label" href="{{ route('admin.roles.create') }}"><x-ui-icon name="plus" /> Crear rol</a>
+        </div>
+        {{ $slot }}
     @else
         <h1>{{ $title }}</h1>
         {{ $slot }}

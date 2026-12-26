@@ -5,6 +5,7 @@ use App\Models\Badge;
 use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\Role;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -393,6 +394,28 @@ test('administrators can update role colors', function () {
         ->assertRedirect();
 
     $this->assertDatabaseHas('role_colors', ['role' => User::ROLE_MODERATOR, 'color' => '#469F64']);
+});
+
+test('administrators can create roles with permissions and publication colors', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->post(route('admin.roles.store'), [
+            'name' => 'trusted-helper',
+            'label' => 'Ayudante confiable',
+            'description' => 'Puede moderar contenido de la comunidad.',
+            'color' => '#469F64',
+            'post_color_enabled' => '1',
+            'post_color' => '#DCEFE1',
+            'permissions' => ['moderate-content'],
+        ])
+        ->assertRedirectToRoute('admin.roles');
+
+    $role = Role::query()->where('name', 'trusted-helper')->firstOrFail();
+    expect($role->displayLabel())->toBe('Ayudante confiable')
+        ->and($role->postColor())->toBe('#DCEFE1')
+        ->and($role->hasPermissionTo('moderate-content'))->toBeTrue();
 });
 
 test('the last active administrator cannot be disabled or demoted', function () {
