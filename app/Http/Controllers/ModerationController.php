@@ -161,15 +161,17 @@ class ModerationController extends Controller
     public function pinPost(Request $request, int $post): RedirectResponse
     {
         $input = $request->validate([
-            'duration' => ['required', Rule::in(['24', '72', '168', '720'])],
+            'duration' => ['required', Rule::in(['24', '72', '168', '720', 'custom'])],
+            'custom_duration' => ['nullable', 'integer', 'min:1', 'max:8760', Rule::requiredIf($request->input('duration') === 'custom')],
         ]);
+        $duration = $input['duration'] === 'custom' ? (int) $input['custom_duration'] : (int) $input['duration'];
         $record = Post::visible()->findOrFail($post);
         $record->forceFill([
-            'pinned_until' => now()->addHours((int) $input['duration']),
-            'pin_duration_hours' => (int) $input['duration'],
+            'pinned_until' => now()->addHours($duration),
+            'pin_duration_hours' => $duration,
         ])->save();
 
-        return back()->with('status', 'La publicación quedó fijada durante '.$input['duration'].' horas.');
+        return back()->with('status', 'La publicación quedó fijada durante '.$duration.' horas.');
     }
 
     public function unpinPost(int $post): RedirectResponse

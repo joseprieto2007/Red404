@@ -77,7 +77,7 @@ test('pinned posts are prioritized only in the all feed view', function () {
         ->assertSee($pinned->title)
         ->assertSee($recent->title)
         ->assertSee('data-pin-open', escape: false)
-        ->assertSeeHtml('name="duration" value="168" checked')
+        ->assertSeeHtml('name="duration" value="24" checked')
         ->assertSee('Editar periodo')
         ->assertSee('Quitar fijado');
 });

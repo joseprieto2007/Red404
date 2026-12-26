@@ -5,7 +5,8 @@
 ])
 @php($pinDurations = ['24' => '24 horas', '72' => '3 días', '168' => '7 días', '720' => '30 días'])
 @php($isPinned = $post->pinned_until?->isFuture())
-@php($selectedPinDuration = (string) ($post->pin_duration_hours ?? 168))
+@php($selectedPinDuration = (string) ($post->pin_duration_hours ?? 24))
+@php($selectedIsCustom = ! array_key_exists($selectedPinDuration, $pinDurations))
 <button type="button" class="{{ $buttonClass }} icon-label" data-pin-open="#pin-dialog-{{ $post->id }}"
     aria-label="{{ $isPinned ? 'Cambiar duración del pin' : 'Fijar publicación' }}">
     <x-ui-icon name="pin" />{{ $buttonText }}
@@ -22,10 +23,20 @@
         <div class="post-pin-options">
             @foreach($pinDurations as $hours => $label)
                 <label>
-                    <input type="radio" name="duration" value="{{ $hours }}" @checked((string) $hours === $selectedPinDuration)>
+                    <input type="radio" name="duration" value="{{ $hours }}" @checked(! $selectedIsCustom && (string) $hours === $selectedPinDuration)>
                     {{ $label }}
                 </label>
             @endforeach
+            <label>
+                <input type="radio" name="duration" value="custom" data-pin-custom-radio @checked($selectedIsCustom)>
+                Periodo personalizado
+            </label>
+            <div class="post-pin-custom-field">
+                <label for="pin-custom-duration-{{ $post->id }}">Horas</label>
+                <input id="pin-custom-duration-{{ $post->id }}" type="number" name="custom_duration"
+                    min="1" max="8760" value="{{ $selectedIsCustom ? $selectedPinDuration : '' }}"
+                    @disabled(! $selectedIsCustom) data-pin-custom-input>
+            </div>
         </div>
     </form>
     <form id="unpin-form-{{ $post->id }}" class="post-pin-unpin-form" method="post" action="{{ route('admin.posts.unpin', $post) }}">

@@ -90,6 +90,18 @@ test('administrators can pin visible posts for a selected duration', function ()
         ->assertForbidden();
 });
 
+test('administrators can pin visible posts for a custom duration', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $post = Post::factory()->create();
+
+    $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->patch(route('admin.posts.pin', $post), [
+            'duration' => 'custom',
+            'custom_duration' => 240,
+        ])->assertRedirect();
+
+    expect($post->fresh()->pin_duration_hours)->toBe(240);
+});
 test('even a staff author cannot see the reporter or review their own content report', function () {
     $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
     $post = Post::factory()->for($moderator, 'author')->create();

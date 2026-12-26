@@ -508,6 +508,25 @@ const initTagInputs = () => {
 initTagInputs();
 document.addEventListener('livewire:navigated', initTagInputs);
 
+const initPinDurationInputs = () => {
+    document.querySelectorAll('[data-pin-custom-radio]').forEach((radio) => {
+        if (radio.dataset.ready === 'true') return;
+        radio.dataset.ready = 'true';
+        const form = radio.form;
+        const customInput = form?.querySelector('[data-pin-custom-input]');
+        if (!form || !customInput) return;
+        const sync = () => {
+            customInput.disabled = !radio.checked;
+            customInput.required = radio.checked;
+        };
+        form.querySelectorAll('input[name="duration"]').forEach((option) => option.addEventListener('change', sync));
+        sync();
+    });
+};
+
+initPinDurationInputs();
+document.addEventListener('livewire:navigated', initPinDurationInputs);
+
 const openImageLightbox = (image) => {
     if (document.querySelector('.image-lightbox')) return;
 
