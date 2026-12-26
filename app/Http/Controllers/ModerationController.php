@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -124,20 +125,37 @@ class ModerationController extends Controller
         return view('admin.posts', ['posts' => $posts->latest()->orderByDesc('id')->paginate(20)->withQueryString()]);
     }
 
-    public function bulkPosts(Request $request, ModerateContent $content): RedirectResponse
+    public function bulkPosts(Request $request, ModerateContent $content, ModerationLog $log): RedirectResponse
     {
         $input = $request->validate([
             'selected' => ['required', 'array', 'list', 'min:1'],
             'selected.*' => ['required', 'integer', 'distinct'],
-            'action' => ['required', Rule::in(['hide', 'restore', 'remove', 'close', 'reopen'])],
+            'action' => ['required', Rule::in(['hide', 'restore', 'remove', 'delete', 'close', 'reopen'])],
             'reason' => ['required', 'string', 'max:1500'],
         ]);
 
         foreach ($input['selected'] as $postId) {
+            if ($input['action'] === 'delete') {
+                Gate::forUser($request->user())->authorize('administer', User::class);
+                Post::withTrashed()->findOrFail($postId)->forceDelete();
+                $log->record($request->user(), 'post', $postId, 'delete', $input['reason']);
+
+                continue;
+            }
             $content->change($request->user(), 'post', $postId, $input['action'], $input['reason']);
         }
 
         return back()->with('status', count($input['selected']).' publicaciones actualizadas.');
+    }
+
+    public function destroyPost(Request $request, int $post, ModerationLog $log): RedirectResponse
+    {
+        Gate::forUser($request->user())->authorize('administer', User::class);
+        $input = $request->validate(['reason' => ['required', 'string', 'max:1500']]);
+        Post::withTrashed()->findOrFail($post)->forceDelete();
+        $log->record($request->user(), 'post', $post, 'delete', $input['reason']);
+
+        return redirect()->route('admin.posts')->with('status', 'La publicación fue eliminada definitivamente.');
     }
 
     public function pinPost(Request $request, int $post): RedirectResponse

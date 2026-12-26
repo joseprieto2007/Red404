@@ -13,7 +13,7 @@ class ModerationLog
     ];
 
     public const ACTIONS = [
-        'hide' => 'Ocultar', 'restore' => 'Restaurar', 'remove' => 'Retirar',
+        'hide' => 'Ocultar', 'restore' => 'Restaurar', 'remove' => 'Retirar', 'delete' => 'Eliminar definitivamente',
         'close' => 'Cerrar hilo', 'reopen' => 'Reabrir hilo', 'classify' => 'Corregir clasificación',
         'resolved' => 'Resolver reporte', 'dismissed' => 'Desestimar reporte',
         'suspend' => 'Suspender', 'lift' => 'Levantar suspensión', 'disable' => 'Deshabilitar',

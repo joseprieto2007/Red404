@@ -206,6 +206,32 @@ test('administrators can create verified accounts from the accounts section', fu
     expect(User::where('username', 'nueva_cuenta')->sole()->hasVerifiedEmail())->toBeTrue();
 });
 
+test('administrators can permanently delete accounts and their content', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $target = User::factory()->create();
+    $post = Post::factory()->for($target, 'author')->create();
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->delete(route('admin.users.destroy', $target), ['reason' => 'Solicitud de eliminación definitiva.'])
+        ->assertRedirectToRoute('admin.users');
+
+    $this->assertDatabaseMissing('users', ['id' => $target->id]);
+    $this->assertDatabaseMissing('posts', ['id' => $post->id]);
+});
+
+test('administrators can permanently delete posts from moderation', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $post = Post::factory()->create();
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->delete(route('admin.posts.destroy', $post), ['reason' => 'Contenido retirado definitivamente.'])
+        ->assertRedirectToRoute('admin.posts');
+
+    $this->assertDatabaseMissing('posts', ['id' => $post->id]);
+});
+
 test('administrators can create and manage categories from dedicated pages', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $session = ['auth.password_confirmed_at' => now()->timestamp];

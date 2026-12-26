@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ChangeAccountStatus;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -121,6 +123,37 @@ class StaffUserController extends Controller
         ]);
 
         return back()->with('status', 'Se modificó la cuenta y se registró el cambio.');
+    }
+
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        abort_if($request->user()->is($user), 403, 'No puedes eliminar tu propia cuenta.');
+        $input = $request->validate(['reason' => ['required', 'string', 'max:1500']]);
+
+        DB::transaction(function () use ($request, $user, $input): void {
+            $postIds = DB::table('posts')->where('author_id', $user->id)->pluck('id');
+            foreach (Post::withTrashed()->whereIn('id', $postIds)->get() as $post) {
+                $post->forceDelete();
+            }
+            DB::table('answers')->where('author_id', $user->id)->delete();
+            DB::table('comments')->where('author_id', $user->id)->delete();
+            DB::table('media_uploads')->where('user_id', $user->id)->delete();
+            DB::table('reports')->where('reporter_id', $user->id)->delete();
+            DB::table('moderation_actions')->where('actor_id', $user->id)->delete();
+            DB::table('notifications')->where('notifiable_type', User::class)->where('notifiable_id', $user->id)->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            $user->delete();
+            DB::table('moderation_actions')->insert([
+                'actor_id' => $request->user()->id,
+                'target_type' => 'user',
+                'target_id' => $user->id,
+                'action' => 'remove',
+                'reason' => $input['reason'],
+                'created_at' => now(),
+            ]);
+        }, 3);
+
+        return redirect()->route('admin.users')->with('status', 'La cuenta y su contenido fueron eliminados definitivamente.');
     }
 
     public function bulkUpdate(Request $request, ChangeAccountStatus $accounts): RedirectResponse

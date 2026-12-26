@@ -1,4 +1,8 @@
 <x-admin-layout title="Publicaciones">
+    @php($postBulkOptions = ['hide' => 'Ocultar', 'restore' => 'Restaurar', 'remove' => 'Retirar', 'close' => 'Cerrar hilo', 'reopen' => 'Reabrir hilo'])
+    @if(auth()->user()?->isAdministrator())
+        @php($postBulkOptions = ['hide' => 'Ocultar', 'restore' => 'Restaurar', 'remove' => 'Retirar', 'delete' => 'Eliminar definitivamente', 'close' => 'Cerrar hilo', 'reopen' => 'Reabrir hilo'])
+    @endif
     <x-admin-search :url="route('admin.posts')" label="Buscar publicaciones">
         <div>
             <label for="visibility">Visibilidad</label>
@@ -14,7 +18,7 @@
         <div class="paginated-list-skeleton" aria-hidden="true">@for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)<div class="paginated-skeleton-row"><span class="skeleton-block skeleton-title"></span><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-meta-line"></span></div>@endfor</div>
         <div class="paginated-list-content">
     <div data-bulk-scope>
-        <x-bulk-action-bar :action="route('admin.posts.bulk')" :options="['hide' => 'Ocultar', 'restore' => 'Restaurar', 'remove' => 'Retirar', 'close' => 'Cerrar hilo', 'reopen' => 'Reabrir hilo']" reason submit-label="Actualizar publicaciones" />
+        <x-bulk-action-bar :action="route('admin.posts.bulk')" :options="$postBulkOptions" reason submit-label="Actualizar publicaciones" />
     <div class="table-region" tabindex="0" role="region" aria-label="Publicaciones del foro">
         <table>
             <thead>

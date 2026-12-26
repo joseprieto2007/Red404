@@ -114,9 +114,11 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::middleware('can:administer,'.User::class)->group(function (): void {
         Route::patch('/posts/{post}/pin', [ModerationController::class, 'pinPost'])->whereNumber('post')->name('posts.pin');
         Route::delete('/posts/{post}/pin', [ModerationController::class, 'unpinPost'])->whereNumber('post')->name('posts.unpin');
+        Route::delete('/posts/{post}/permanent', [ModerationController::class, 'destroyPost'])->whereNumber('post')->name('posts.destroy');
         Route::view('/roles', 'admin.roles')->name('roles');
         Route::get('/users/create', [StaffUserController::class, 'create'])->name('users.create');
         Route::post('/users', [StaffUserController::class, 'store'])->name('users.store');
+        Route::delete('/users/{user}', [StaffUserController::class, 'destroy'])->whereNumber('user')->name('users.destroy');
         Route::prefix('catalog/{catalog}')->where(['catalog' => 'categories|tags'])->group(function (): void {
             Route::get('/', [CatalogController::class, 'index'])->name('catalog.index');
             Route::get('/create', [CatalogController::class, 'create'])->name('catalog.create');

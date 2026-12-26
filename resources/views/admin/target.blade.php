@@ -42,6 +42,13 @@
                     </form>
                     @if($kind === 'post')
                         <x-post-pin-dialog :post="$post" button-class="button" button-text="{{ $post->pinned_until?->isFuture() ? 'Editar fijado' : 'Fijar publicación' }}" />
+                        @can('administer', \App\Models\User::class)
+                            <form method="post" action="{{ route('admin.posts.destroy', $post->id) }}" class="form-stack" data-confirm="¿Eliminar definitivamente esta publicación? Esta acción no se puede deshacer.">
+                                @csrf @method('DELETE')
+                                <div><label for="delete-post-reason">Motivo de la eliminación definitiva</label><textarea name="reason" id="delete-post-reason" rows="2" maxlength="1500" required data-autosize></textarea></div>
+                                <button type="submit" class="danger">Eliminar definitivamente</button>
+                            </form>
+                        @endcan
                     @endif
                 </section>
                 @if($kind === 'post')
