@@ -8,7 +8,6 @@
                 <table>
                     <thead>
                         <tr>
-                            <th scope="col">Nivel</th>
                             <th scope="col">Rol</th>
                             <th scope="col">Descripción</th>
                             <th scope="col">Permisos</th>
@@ -20,11 +19,8 @@
                     <tbody data-role-sort-list>
                         @forelse($roles as $role)
                             <tr draggable="true" data-role-id="{{ $role->id }}" title="Arrastra para cambiar la jerarquía">
-                                <td class="numeric">{{ $loop->iteration }}</td>
                                 <th scope="row">
-                                    <span class="role-swatch" style="--role-color: {{ $role->color }}"></span>
                                     {{ $role->displayLabel() }}
-                                    <small class="muted">{{ $role->name }}</small>
                                 </th>
                                 <td>{{ $role->description ?: '—' }}</td>
                                 <td>{{ $role->permissions_count }}</td>
@@ -39,7 +35,7 @@
                                 <td><a href="{{ route('admin.roles.edit', $role) }}">Gestionar</a></td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="muted">Todavía no hay roles.</td></tr>
+                            <tr><td colspan="6" class="muted">Todavía no hay roles.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
