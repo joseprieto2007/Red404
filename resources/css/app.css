@@ -883,6 +883,7 @@ summary { color: var(--link); cursor: pointer; }
 .table-region tbody tr { border-top: 1px solid var(--divider); }
 .table-region tbody tr:hover { background: var(--subtle); }
 .table-region .admin-status-disabled { color: var(--danger); font-weight: 600; }
+.table-region .admin-status-suspended { color: var(--saved); font-weight: 600; }
 .table-region .numeric { text-align: end; font-variant-numeric: tabular-nums; }
 .table-region details { min-width: 10rem; }
 .table-empty {
