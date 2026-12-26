@@ -85,18 +85,25 @@ class StaffUserController extends Controller
 
     public function assignBadge(Request $request, User $user): RedirectResponse
     {
-        $input = $request->validate(['badge_id' => ['required', 'integer', 'exists:badges,id']]);
-        $badge = Badge::query()->whereKey($input['badge_id'])->where('is_active', true)->firstOrFail();
-
-        $user->badges()->syncWithoutDetaching([
-            $badge->id => [
+        $input = $request->validate([
+            'badge_ids' => ['required', 'array', 'list', 'min:1'],
+            'badge_ids.*' => ['required', 'integer', 'distinct', 'exists:badges,id'],
+        ]);
+        $badges = Badge::query()
+            ->whereIn('id', $input['badge_ids'])
+            ->where('is_active', true)
+            ->get();
+        $awards = [];
+        foreach ($badges as $badge) {
+            $awards[$badge->id] = [
                 'awarded_by' => $request->user()->id,
                 'awarded_at' => now(),
                 'source' => 'manual',
-            ],
-        ]);
+            ];
+        }
+        $user->badges()->syncWithoutDetaching($awards);
 
-        return back()->with('status', 'La insignia fue agregada a la cuenta.');
+        return back()->with('status', $badges->count().' insignias agregadas a la cuenta.');
     }
 
     public function removeBadge(Request $request, User $user, Badge $badge): RedirectResponse

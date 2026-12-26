@@ -37,17 +37,17 @@
                     <form method="post" action="{{ route('admin.users.badges.store', $target) }}" class="form-stack">
                         @csrf
                         <div>
-                            <label for="account-badge">Agregar por nombre</label>
-                            <select id="account-badge" name="badge_id" required>
-                                <option value="">Selecciona una insignia</option>
+                            <label for="account-badges">Agregar insignias por nombre</label>
+                            <select id="account-badges" name="badge_ids[]" multiple size="4" required>
                                 @foreach($badges as $badge)
                                     @unless($target->badges->contains($badge))
                                         <option value="{{ $badge->id }}">{{ $badge->name }}</option>
                                     @endunless
                                 @endforeach
                             </select>
+                            <small>Mantén presionada la tecla Ctrl o Cmd para seleccionar varias.</small>
                         </div>
-                        <button type="submit">Agregar insignia</button>
+                        <button type="submit">Agregar insignias seleccionadas</button>
                     </form>
                 @endif
             </section>

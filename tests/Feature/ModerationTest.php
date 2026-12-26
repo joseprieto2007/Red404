@@ -324,12 +324,14 @@ test('administrators can create and assign badges to an account', function () {
         ])->assertRedirectToRoute('admin.badges');
 
     $badge = Badge::query()->where('name', 'Primera cuenta')->sole();
+    $secondBadge = Badge::factory()->create(['name' => 'Participante inicial']);
 
     $this->actingAs($administrator)->withSession($session)
-        ->post(route('admin.users.badges.store', $target), ['badge_id' => $badge->id])
+        ->post(route('admin.users.badges.store', $target), ['badge_ids' => [$badge->id, $secondBadge->id]])
         ->assertRedirect();
 
     $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $target->id]);
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $secondBadge->id, 'user_id' => $target->id]);
     $this->get(route('users.show', $target->username))
         ->assertOk()
         ->assertSee('Ver insignia Primera cuenta');
