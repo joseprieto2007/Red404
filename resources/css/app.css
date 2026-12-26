@@ -196,7 +196,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     .home-category-panel, .home-sort-panel { position: sticky; top: 1rem; align-self: start; }
 }
 .notice { border: 1px solid var(--control-border); background: var(--subtle); padding: .55rem .75rem; border-radius: 5px; }
-.email-verification-banner { border-block: 1px solid #d6a700; background: #fff3bf; color: #594600; }
+.email-verification-banner { position: relative; z-index: 3; border-block: 1px solid #d6a700; background: #fff3bf; color: #594600; }
 .email-verification-banner .shell { display: flex; align-items: center; gap: .55rem; min-height: 2.5rem; padding-block: .45rem; font-size: .875rem; }
 .email-verification-banner .ui-icon { flex: none; width: 1rem; height: 1rem; }
 .email-verification-banner a { margin-inline-start: auto; color: #594600; font-weight: 700; white-space: nowrap; }
