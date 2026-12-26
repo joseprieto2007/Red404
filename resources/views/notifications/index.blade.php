@@ -1,6 +1,9 @@
 <x-layout title="Notificaciones">
     <section class="reading" data-notifications-page data-read-all-url="{{ route('notifications.read-all') }}">
         <h1>Notificaciones</h1>
+        @if($hasUnreadNotifications)
+            <p class="notice notification-read-notice" role="status">Las notificaciones nuevas quedarán marcadas como leídas al salir de esta página.</p>
+        @endif
         <div class="paginated-list-state">
             <div class="paginated-list-skeleton" aria-hidden="true">
                 @for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)

@@ -78,6 +78,7 @@ class NotificationController extends Controller
             'notifications' => $notifications,
             'labels' => ForumNotifications::LABELS,
             'postTitles' => $postTitles,
+            'hasUnreadNotifications' => $items->contains(fn ($item): bool => $item->read_at === null),
         ]);
     }
 
@@ -88,14 +89,14 @@ class NotificationController extends Controller
             ->whereKey($record->id);
         $query->whereNull('read_at')->update(['read_at' => now()]);
 
-        return back()->with('status', 'Notificación marcada como leída.');
+        return back();
     }
 
     public function readAll(Request $request): RedirectResponse
     {
         $this->notifications->visible($request->user())->whereNull('read_at')->update(['read_at' => now()]);
 
-        return back()->with('status', 'Notificaciones marcadas como leídas.');
+        return back();
     }
 
     public function readSelected(Request $request): RedirectResponse
@@ -110,6 +111,6 @@ class NotificationController extends Controller
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
-        return back()->with('status', 'Notificaciones seleccionadas marcadas como leídas.');
+        return back();
     }
 }
