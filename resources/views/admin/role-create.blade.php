@@ -22,8 +22,20 @@
                 <div><label for="role-label">Nombre visible</label><input id="role-label" name="label" value="{{ old('label', $role->displayLabel()) }}" maxlength="80" required></div>
                 <div><label for="role-description">Descripción opcional</label><textarea id="role-description" name="description" rows="3" maxlength="1000">{{ old('description', $role->description) }}</textarea></div>
                 <div class="role-color-fields">
-                    <div><label for="role-color">Color del perfil</label><input id="role-color" name="color" value="{{ old('color', $role->color) }}" pattern="#[0-9a-fA-F]{6}" maxlength="7" required></div>
-                    <div><label for="role-post-color">Color de publicaciones</label><input id="role-post-color" name="post_color" value="{{ old('post_color', $role->post_color) }}" pattern="#[0-9a-fA-F]{6}" maxlength="7"></div>
+                    <div>
+                        <label for="role-color">Color del perfil</label>
+                        <div class="role-color-input">
+                            <input id="role-color-picker" type="color" value="{{ old('color', $role->color) }}" aria-label="Seleccionar color del perfil" data-role-color-picker="#role-color">
+                            <input id="role-color" name="color" value="{{ old('color', $role->color) }}" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="role-post-color">Color de publicaciones</label>
+                        <div class="role-color-input">
+                            <input id="role-post-color-picker" type="color" value="{{ old('post_color', $role->post_color ?: $role->color) }}" aria-label="Seleccionar color de publicaciones" data-role-color-picker="#role-post-color">
+                            <input id="role-post-color" name="post_color" value="{{ old('post_color', $role->post_color) }}" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5">
+                        </div>
+                    </div>
                 </div>
                 <label><input type="checkbox" name="post_color_enabled" value="1" @checked(old('post_color_enabled', $role->post_color_enabled))> Usar color en la lista de publicaciones y publicaciones</label>
                 <fieldset>

@@ -748,6 +748,8 @@ const initRolePreview = () => {
     const panel = document.querySelector('.role-preview-panel');
     const color = document.querySelector('#role-color');
     const postColor = document.querySelector('#role-post-color');
+    const colorPicker = document.querySelector('[data-role-color-picker="#role-color"]');
+    const postColorPicker = document.querySelector('[data-role-color-picker="#role-post-color"]');
     const postColorEnabled = document.querySelector('[name="post_color_enabled"]');
     const label = document.querySelector('#role-label');
     if (!panel || panel.dataset.ready === 'true') return;
@@ -761,8 +763,25 @@ const initRolePreview = () => {
         });
     };
 
+    const syncPicker = (input, picker) => {
+        const value = input?.value.trim();
+        if (picker && /^#[0-9a-fA-F]{6}$/.test(value)) picker.value = value;
+    };
+
+    colorPicker?.addEventListener('input', () => {
+        if (color) color.value = colorPicker.value.toUpperCase();
+        update();
+    });
+    postColorPicker?.addEventListener('input', () => {
+        if (postColor) postColor.value = postColorPicker.value.toUpperCase();
+        update();
+    });
+    color?.addEventListener('input', () => syncPicker(color, colorPicker));
+    postColor?.addEventListener('input', () => syncPicker(postColor, postColorPicker));
     [color, postColor, label, postColorEnabled].forEach((input) => input?.addEventListener('input', update));
     postColorEnabled?.addEventListener('change', update);
+    syncPicker(color, colorPicker);
+    syncPicker(postColor, postColorPicker);
     update();
 };
 

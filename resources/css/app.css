@@ -897,6 +897,8 @@ summary { color: var(--link); cursor: pointer; }
 .permission-group + .permission-group { padding-top: .8rem; border-top: 1px solid var(--divider); }
 .permission-group h3 { margin: 0; font-size: .95rem; }
 .role-color-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.role-color-input { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; gap: .5rem; }
+.role-color-input input[type="color"] { width: 2.5rem; height: 2.35rem; padding: .15rem; cursor: pointer; }
 .role-preview-panel { align-self: start; padding: 1.25rem; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); }
 .role-preview-panel h2 { margin-top: 0; }
 .role-preview-example { display: grid; gap: .65rem; margin-top: 1.25rem; }
