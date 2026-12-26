@@ -354,6 +354,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .notification-message { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .notification-actor { display: inline-flex; }
 .notification-actor .author { font-size: .9rem; }
+.notification-actor .author > a:last-child { text-decoration: underline; text-underline-offset: .12em; }
 .notification-reason { display: block; margin-top: .25rem; color: var(--muted); }
 .bulk-action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .75rem; padding: .65rem .75rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--subtle); }
 .bulk-action-bar strong { margin-inline-end: auto; font-size: .82rem; }
