@@ -32,10 +32,11 @@
                 Periodo personalizado
             </label>
             <div class="post-pin-custom-field">
-                <label for="pin-custom-duration-{{ $post->id }}">Horas</label>
+                <label class="sr-only" for="pin-custom-duration-{{ $post->id }}">Duración personalizada en horas</label>
                 <input id="pin-custom-duration-{{ $post->id }}" type="number" name="custom_duration"
                     min="1" max="8760" value="{{ $selectedIsCustom ? $selectedPinDuration : '' }}"
                     @disabled(! $selectedIsCustom) data-pin-custom-input>
+                <small>En horas</small>
             </div>
         </div>
     </form>

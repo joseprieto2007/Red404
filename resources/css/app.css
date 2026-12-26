@@ -609,8 +609,10 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-pin-options { display: grid; gap: .5rem; }
 .post-pin-options label { display: flex; align-items: center; gap: .5rem; padding: .55rem .65rem; border: 1px solid var(--divider); border-radius: 5px; cursor: pointer; }
 .post-pin-options label:has(input:checked) { border-color: var(--focus); background: var(--subtle); }
-.post-pin-custom-field { display: grid; gap: .2rem; }
-.post-pin-custom-field input { max-width: 10rem; }
+.post-pin-custom-field { display: grid; grid-column: 1 / -1; gap: .2rem; }
+.post-pin-custom-field input { width: 100%; max-width: none; }
+.post-pin-custom-field input:disabled { cursor: not-allowed; opacity: .5; background: var(--subtle); color: var(--muted); }
+.post-pin-custom-field small { color: var(--muted); font-size: .78rem; }
 .post-pin-actions { display: flex; justify-content: flex-end; gap: .5rem; padding: 0 1.25rem 1.25rem; }
 .post-pin-unpin.button.primary { border-color: #dc2626 !important; background: #dc2626 !important; color: #fff !important; font-weight: 700; }
 .post-pin-unpin.button.primary:hover { border-color: #b91c1c !important; background: #b91c1c !important; color: #fff !important; }
