@@ -3,7 +3,6 @@
     $previewUsername = $previewUser?->username ?? 'joseprieto';
     $previewFollowers = $previewUser?->followers_count ?? 1;
     $previewBio = $previewUser?->bio ?? 'Estudiante de Análisis y Desarrollo de Software y creador de Red404. Apasionado por el desarrollo web, la arquitectura de software y las bases de datos. Disfruto construir proyectos, compartir conocimientos y aprender de otros desarrolladores.';
-    $previewCreatedAt = $previewUser?->created_at?->format('d/m/Y') ?? '24/12/2026';
 @endphp
 <x-admin-layout :title="$role->exists ? 'Configurar rol' : 'Crear rol'">
     <div class="role-editor-layout">
@@ -56,21 +55,16 @@
                     @else
                         <span class="author author-large role-preview-fallback-author"><span class="role-preview-avatar">JP</span><strong>{{ $previewName }}</strong></span>
                     @endif
-                    <p class="muted">@{{ $previewUsername }} · <span class="profile-role" style="--role-color: var(--role-color)" data-role-preview-label>{{ old('label', $role->displayLabel()) }}</span> · {{ \App\Models\User::compactCount($previewFollowers) }} {{ $previewFollowers === 1 ? 'seguidor' : 'seguidores' }}</p>
+                    <p class="muted">{{ '@'.$previewUsername }} · <span class="profile-role" data-role-preview-label>{{ old('label', $role->displayLabel()) }}</span> · {{ \App\Models\User::compactCount($previewFollowers) }} {{ $previewFollowers === 1 ? 'seguidor' : 'seguidores' }}</p>
                     @if($previewUser?->badges?->isNotEmpty())
                         <div class="profile-badges" aria-label="Insignias reales de {{ $previewName }}">
                             @foreach($previewUser->badges as $badge)
                                 <span class="profile-badge" style="--badge-color: {{ $badge->color }}" title="{{ $badge->name }}">{!! $badge->icon_svg !!}</span>
                             @endforeach
-                            <span class="profile-badge profile-badge-add" aria-hidden="true">+</span>
                         </div>
                     @endif
                     <p class="profile-bio whitespace-pre-line">{{ \Illuminate\Support\Str::limit($previewBio, 180) }}</p>
                     <a class="profile-bio-toggle" href="#" onclick="return false;">Leer más</a>
-                    @if($previewUser?->github_url)
-                        <a class="profile-link icon-label" href="#" onclick="return false;">◉ GitHub</a>
-                    @endif
-                    <p class="profile-joined muted">▣ En Red404 desde {{ $previewCreatedAt }}</p>
                 </aside>
             </div>
 
@@ -95,7 +89,7 @@
 
             <div class="role-preview-example">
                 <h3>Vista en lista</h3>
-                <article class="role-preview-real-list post-row" style="--post-role-color: var(--post-role-color)">
+                <article class="role-preview-real-list post-row">
                     <div class="post-stats"><div class="post-stat"><strong>0</strong><span>soluciones</span></div><div class="post-stat"><strong>0</strong><span>Me gusta</span></div></div>
                     <div class="post-row-content">
                         <div class="post-row-kicker">{{ $previewPost ? \App\Models\Post::TYPE_LABELS[$previewPost->type] : 'Aporte' }}&nbsp;&nbsp; {{ $previewPost?->tags?->first()?->name ?? 'Test' }}</div>
