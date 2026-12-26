@@ -33,6 +33,16 @@
             <livewire:report-button :kind="'comment'" :target="$comment->id"
                 :reported="in_array($comment->id, $reportedCommentIds, true)" wire:key="report-comment-{{ $comment->id }}" />
         </div>
+    @elseif($verificationRequired)
+        <div class="discussion-actions" aria-label="{{ $isReply ? 'Acciones de la respuesta' : 'Acciones del comentario' }}" role="group">
+            <button type="button" class="discussion-action icon-label" data-verification-required
+                data-verification-url="{{ route('verification.notice') }}" data-email-url="{{ route('account.edit', ['section' => 'correo']) }}"
+                aria-label="Verifica tu correo para responder">
+                <x-ui-icon name="reply" /> Responder
+            </button>
+            <livewire:report-button :kind="'comment'" :target="$comment->id"
+                :reported="in_array($comment->id, $reportedCommentIds, true)" wire:key="report-comment-{{ $comment->id }}" />
+        </div>
     @elseif(auth()->guest())
         <div class="discussion-actions" aria-label="{{ $isReply ? 'Acciones de la respuesta' : 'Acciones del comentario' }}" role="group">
             @if(! $post->closed_at)

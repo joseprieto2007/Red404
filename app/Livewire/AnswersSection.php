@@ -227,6 +227,7 @@ class AnswersSection extends Component
             'focused' => $this->focusId !== null,
             'reportedAnswerIds' => $reportedAnswerIds,
             'canAnswer' => $user !== null && Gate::forUser($user)->allows('answer', $post),
+            'verificationRequired' => $user !== null && ! $user->hasVerifiedEmail() && $post->isOpen(),
         ]);
     }
 }

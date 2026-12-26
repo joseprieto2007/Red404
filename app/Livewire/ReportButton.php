@@ -75,13 +75,21 @@ class ReportButton extends Component
     {
         $user = Auth::user();
         $canReport = $user?->mayParticipate('report') ?? false;
+        $verificationRequired = $user !== null
+            && ! $user->hasVerifiedEmail()
+            && $user->disabled_at === null
+            && ! $user->suspended_until?->isFuture();
         if ($canReport && $this->kind === 'post') {
             $canReport = (int) Post::query()->whereKey($this->target)->value('author_id') !== $user->id;
+        }
+        if ($verificationRequired && $this->kind === 'post') {
+            $verificationRequired = (int) Post::query()->whereKey($this->target)->value('author_id') !== $user->id;
         }
 
         return view('livewire.report-button', [
             'reported' => $this->reported,
             'canReport' => $canReport,
+            'verificationRequired' => $verificationRequired,
             'reasons' => ReportController::REASONS,
         ]);
     }

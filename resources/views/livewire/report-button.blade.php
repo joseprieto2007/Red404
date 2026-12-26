@@ -39,5 +39,11 @@
                 @endif
             @endif
         </div>
+    @elseif($verificationRequired)
+        <button type="button" class="discussion-action action-report icon-label" data-verification-required
+            data-verification-url="{{ route('verification.notice') }}" data-email-url="{{ route('account.edit', ['section' => 'correo']) }}"
+            aria-label="Verifica tu correo para reportar">
+            <x-ui-icon name="flag" /> Reportar
+        </button>
     @endif
 </div>

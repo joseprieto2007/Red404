@@ -22,6 +22,11 @@
             <h1>{{ $title }}</h1>
             @if(auth()->user()?->mayParticipate('publish'))
                 <a class="button primary icon-label" href="{{ route('posts.create') }}"><x-ui-icon name="plus" /> Crear publicación</a>
+            @elseif(auth()->user()?->hasVerifiedEmail() === false)
+                <a class="button primary icon-label" href="{{ route('posts.create') }}" data-verification-required
+                    data-verification-url="{{ route('verification.notice') }}" data-email-url="{{ route('account.edit', ['section' => 'correo']) }}">
+                    <x-ui-icon name="plus" /> Crear publicación
+                </a>
             @endif
         </div>
         {{ $slot }}

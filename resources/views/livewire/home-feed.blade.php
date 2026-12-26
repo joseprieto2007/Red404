@@ -61,7 +61,12 @@
         <section class="home-feed-content" aria-label="Publicaciones del foro">
             <div class="feed-heading">
                 <h2 id="publicaciones">Publicaciones</h2>
-                <a class="button primary" href="{{ route('posts.create') }}">Publicar</a>
+                @if(auth()->user()?->hasVerifiedEmail() === false)
+                    <a class="button primary" href="{{ route('posts.create') }}" data-verification-required
+                        data-verification-url="{{ route('verification.notice') }}" data-email-url="{{ route('account.edit', ['section' => 'correo']) }}">Publicar</a>
+                @else
+                    <a class="button primary" href="{{ route('posts.create') }}">Publicar</a>
+                @endif
             </div>
             <div id="home-search" class="home-search" role="search">
                 <div class="home-search-row">

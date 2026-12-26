@@ -9,6 +9,14 @@
         </div>
         @if($focused)
             <p><a href="{{ route('posts.show', $post) }}#respuestas">Ver todas las respuestas</a></p>
+        @elseif($verificationRequired)
+            <div class="discussion-compose">
+                <button type="button" class="discussion-action icon-label" data-verification-required
+                    data-verification-url="{{ route('verification.notice') }}" data-email-url="{{ route('account.edit', ['section' => 'correo']) }}"
+                    aria-label="Verifica tu correo para responder">
+                    <x-ui-icon name="reply" /> Responder
+                </button>
+            </div>
         @elseif($canAnswer)
             <div class="discussion-compose">
                 <button type="button" class="discussion-action icon-label" wire:click="$toggle('composerOpen')"

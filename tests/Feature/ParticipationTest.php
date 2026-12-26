@@ -136,6 +136,24 @@ test('unverified users see the comment button and are asked to verify before usi
         ->assertSeeText('Comentar');
 });
 
+test('unverified users see gated publishing, answering and reporting actions', function () {
+    $user = User::factory()->unverified()->create();
+    $post = Post::factory()->create();
+    Answer::factory()->for($post)->create();
+    Comment::factory()->for($post)->create();
+
+    $this->actingAs($user)->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-verification-required', false)
+        ->assertSeeText('Publicar');
+
+    $this->get(route('posts.show', $post))
+        ->assertOk()
+        ->assertSeeText('Responder')
+        ->assertSeeText('Reportar')
+        ->assertSee('data-verification-required', false);
+});
+
 test('comments render escaped inline code and safe links', function () {
     $post = Post::factory()->create();
     $visitor = User::factory()->create();
