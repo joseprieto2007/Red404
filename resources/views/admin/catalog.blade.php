@@ -1,6 +1,17 @@
 @php($title = $catalog === 'categories' ? 'Categorías' : 'Etiquetas')
 <x-admin-layout :title="$title">
-    <x-admin-search :url="route('admin.catalog.index', $catalog)" :label="'Buscar '.mb_strtolower($title)" />
+    <x-admin-search :url="route('admin.catalog.index', $catalog)" :label="'Buscar '.mb_strtolower($title)">
+        @if($catalog === 'categories')
+            <div>
+                <label for="state">Estado</label>
+                <select name="state" id="state">
+                    <option value="">Todas</option>
+                    <option value="active" @selected(request()->query('state') === 'active')>Disponibles</option>
+                    <option value="disabled" @selected(request()->query('state') === 'disabled')>Deshabilitadas</option>
+                </select>
+            </div>
+        @endif
+    </x-admin-search>
     @if($catalog !== 'categories')
         <details class="section-rule reading">
             <summary>Crear etiqueta</summary>

@@ -252,6 +252,19 @@ test('administrators can update multiple categories at once', function () {
         ->and($second->fresh()->is_active)->toBeFalse();
 });
 
+test('the category catalog filters by status', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $available = Category::factory()->create(['name' => 'Categoría disponible', 'is_active' => true]);
+    $disabled = Category::factory()->create(['name' => 'Categoría deshabilitada', 'is_active' => false]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.catalog.index', ['catalog' => 'categories', 'state' => 'disabled']))
+        ->assertOk()
+        ->assertSee($disabled->name)
+        ->assertDontSee($available->name);
+});
+
 test('the last active administrator cannot be disabled or demoted', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $unverified = User::factory()->unverified()->create(['role' => User::ROLE_ADMINISTRATOR]);

@@ -20,10 +20,16 @@ class CatalogController extends Controller
 
     public function index(Request $request, string $catalog): View
     {
-        $input = $request->validate(['q' => ['nullable', 'string', 'max:120']]);
+        $input = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'state' => ['nullable', Rule::in(['active', 'disabled'])],
+        ]);
         $query = $this->model($catalog)->newQuery();
         if (isset($input['q'])) {
             $query->whereLike('name', '%'.$input['q'].'%');
+        }
+        if ($catalog === 'categories') {
+            $query->when($input['state'] ?? null, fn ($categories, string $state) => $categories->where('is_active', $state === 'active'));
         }
 
         return view('admin.catalog', [
