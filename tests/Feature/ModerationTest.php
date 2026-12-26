@@ -234,6 +234,23 @@ test('administrators can create and manage categories from dedicated pages', fun
         ->assertSee('Editar categoría');
 });
 
+test('administrators can update multiple categories at once', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $first = Category::factory()->create();
+    $second = Category::factory()->create();
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->patch(route('admin.catalog.bulk', 'categories'), [
+            'selected' => [$first->id, $second->id],
+            'action' => 'disable',
+            'reason' => 'Limpieza del catálogo.',
+        ])->assertRedirect();
+
+    expect($first->fresh()->is_active)->toBeFalse()
+        ->and($second->fresh()->is_active)->toBeFalse();
+});
+
 test('the last active administrator cannot be disabled or demoted', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $unverified = User::factory()->unverified()->create(['role' => User::ROLE_ADMINISTRATOR]);

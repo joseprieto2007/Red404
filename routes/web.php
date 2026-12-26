@@ -121,6 +121,7 @@ Route::prefix('admin')->name('admin.')->middleware([
             Route::get('/', [CatalogController::class, 'index'])->name('catalog.index');
             Route::get('/create', [CatalogController::class, 'create'])->name('catalog.create');
             Route::post('/', [CatalogController::class, 'store'])->name('catalog.store');
+            Route::patch('/bulk', [CatalogController::class, 'bulk'])->name('catalog.bulk');
             Route::get('/{item}', [CatalogController::class, 'manage'])->whereNumber('item')->name('catalog.manage');
             Route::patch('/{item}', [CatalogController::class, 'update'])->whereNumber('item')->name('catalog.update');
             Route::delete('/{item}', [CatalogController::class, 'destroy'])->whereNumber('item')->name('catalog.destroy');

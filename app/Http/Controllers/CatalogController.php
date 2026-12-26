@@ -54,6 +54,35 @@ class CatalogController extends Controller
         return $this->save($request, $catalog, $this->model($catalog));
     }
 
+    public function bulk(Request $request, string $catalog): RedirectResponse
+    {
+        abort_unless($catalog === 'categories', 404);
+        $input = $request->validate([
+            'selected' => ['required', 'array', 'list', 'min:1'],
+            'selected.*' => ['required', 'integer', 'distinct'],
+            'action' => ['required', Rule::in(['disable', 'enable', 'remove'])],
+            'reason' => ['required', 'string', 'max:1500'],
+        ]);
+
+        DB::transaction(function () use ($request, $input): void {
+            foreach (Category::query()->whereIn('id', $input['selected'])->lockForUpdate()->get() as $category) {
+                if ($input['action'] === 'remove' && Post::withTrashed()->where('category_id', $category->id)->exists()) {
+                    throw ValidationException::withMessages(['selected' => 'No se puede eliminar una categoría asignada a publicaciones.']);
+                }
+
+                if ($input['action'] === 'remove') {
+                    $category->delete();
+                } else {
+                    $category->forceFill(['is_active' => $input['action'] === 'enable'])->save();
+                }
+
+                $this->log->record($request->user(), 'categories', $category->id, $input['action'], $input['reason']);
+            }
+        }, 3);
+
+        return back()->with('status', count($input['selected']).' categorías actualizadas.');
+    }
+
     public function update(Request $request, string $catalog, int $item): RedirectResponse
     {
         return $this->save($request, $catalog, $this->model($catalog)->newQuery()->findOrFail($item));

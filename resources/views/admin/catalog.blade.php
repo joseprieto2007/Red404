@@ -10,12 +10,17 @@
     <div class="paginated-list-state">
         <div class="paginated-list-skeleton" aria-hidden="true">@for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)<div class="paginated-skeleton-row"><span class="skeleton-block skeleton-title"></span><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-meta-line"></span></div>@endfor</div>
         <div class="paginated-list-content">
+    <div @if($catalog === 'categories') data-bulk-scope @endif>
+        @if($catalog === 'categories')
+            <x-bulk-action-bar :action="route('admin.catalog.bulk', 'categories')" :options="['disable' => 'Deshabilitar', 'enable' => 'Habilitar', 'remove' => 'Eliminar']" reason submit-label="Actualizar categorías" />
+        @endif
     <div class="table-region" tabindex="0" role="region" aria-label="{{ $title }}">
         <table>
-            <thead><tr><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+            <thead><tr>@if($catalog === 'categories')<th scope="col"><input type="checkbox" data-bulk-select-all aria-label="Seleccionar todas las categorías visibles"></th>@endif<th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
             <tbody>
                 @foreach($entries as $entry)
                     <tr>
+                        @if($catalog === 'categories')<td><input type="checkbox" name="selected[]" value="{{ $entry->id }}" data-bulk-item aria-label="Seleccionar categoría {{ $entry->name }}"></td>@endif
                         <td>{{ $entry->name }}</td>
                         <td>{{ $entry->is_active ? 'Disponible' : 'Desactivada' }}</td>
                         <td>
@@ -46,6 +51,7 @@
         @if($entries->isEmpty())
             <x-table-empty>No hay elementos para esta búsqueda.</x-table-empty>
         @endif
+    </div>
     </div>
     {{ $entries->links() }}
         </div>
