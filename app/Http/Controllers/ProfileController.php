@@ -68,7 +68,7 @@ class ProfileController extends Controller
         $isOwnProfile = $request->user()?->is($user) ?? false;
         abort_if(in_array($tab, ['drafts', 'saved'], true) && ! $isOwnProfile, 404);
         $user->loadCount('followers');
-        $user->load(['badges' => fn ($badges) => $badges->withCount('users')->where('is_active', true)->orderBy('name')]);
+        $user->load(['badges' => fn ($badges) => $badges->withCount('users')->where('is_active', true)->orderBy('sort_order')->orderBy('id')]);
         $following = ! $isOwnProfile
             ? $request->user()?->following()->whereKey($user->id)->first()
             : null;

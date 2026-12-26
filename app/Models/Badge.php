@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $icon_svg
  * @property bool $is_active
  */
-#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'is_active', 'rule_type', 'rule_value'])]
+#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'is_active', 'rule_type', 'rule_value', 'sort_order'])]
 class Badge extends Model
 {
     public const RULE_TYPES = [

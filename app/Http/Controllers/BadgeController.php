@@ -16,7 +16,7 @@ class BadgeController extends Controller
 {
     public function index(): View
     {
-        return view('admin.badges', ['badges' => Badge::query()->withCount('users')->orderBy('name')->paginate(20)]);
+        return view('admin.badges', ['badges' => Badge::query()->withCount('users')->orderBy('sort_order')->orderBy('id')->get()]);
     }
 
     public function create(): View
@@ -47,10 +47,27 @@ class BadgeController extends Controller
             'is_active' => true,
             'rule_type' => $input['rule_type'],
             'rule_value' => $input['rule_type'] === 'role' ? $input['rule_value'] : null,
+            'sort_order' => (int) Badge::query()->max('sort_order') + 1,
         ]);
         $syncRoleBadges->all();
 
         return redirect()->route('admin.badges')->with('status', 'La insignia fue creada correctamente.');
+    }
+
+    public function reorder(Request $request): RedirectResponse
+    {
+        $input = $request->validate([
+            'badge_ids' => ['required', 'array', 'list', 'min:1'],
+            'badge_ids.*' => ['required', 'integer', 'distinct', 'exists:badges,id'],
+        ]);
+        $badgeCount = Badge::query()->whereIn('id', $input['badge_ids'])->count();
+        abort_unless($badgeCount === count($input['badge_ids']), 422, 'La lista de insignias no es válida.');
+
+        foreach ($input['badge_ids'] as $index => $badgeId) {
+            Badge::query()->whereKey($badgeId)->update(['sort_order' => $index]);
+        }
+
+        return back()->with('status', 'El orden de las insignias fue guardado.');
     }
 
     public function edit(Badge $badge): View

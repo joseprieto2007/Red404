@@ -123,6 +123,7 @@ Route::prefix('admin')->name('admin.')->middleware([
         Route::get('/badges', [BadgeController::class, 'index'])->name('badges');
         Route::get('/badges/create', [BadgeController::class, 'create'])->name('badges.create');
         Route::post('/badges', [BadgeController::class, 'store'])->name('badges.store');
+        Route::patch('/badges/reorder', [BadgeController::class, 'reorder'])->name('badges.reorder');
         Route::get('/badges/{badge}', [BadgeController::class, 'edit'])->whereNumber('badge')->name('badges.manage');
         Route::patch('/badges/{badge}', [BadgeController::class, 'update'])->whereNumber('badge')->name('badges.update');
         Route::post('/users/{user}/badges', [StaffUserController::class, 'assignBadge'])->whereNumber('user')->name('users.badges.store');

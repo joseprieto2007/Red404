@@ -351,6 +351,14 @@ test('administrators can create and assign badges to an account', function () {
         ->assertSee('Editar insignia');
 
     $this->actingAs($administrator)->withSession($session)
+        ->patch(route('admin.badges.reorder'), ['badge_ids' => [$secondBadge->id, $badge->id, $roleBadge->id]])
+        ->assertRedirect();
+
+    expect($secondBadge->fresh()->sort_order)->toBe(0)
+        ->and($badge->fresh()->sort_order)->toBe(1)
+        ->and($roleBadge->fresh()->sort_order)->toBe(2);
+
+    $this->actingAs($administrator)->withSession($session)
         ->post(route('admin.users.badges.store', $target), ['badge_ids' => [$badge->id, $secondBadge->id]])
         ->assertRedirect();
 

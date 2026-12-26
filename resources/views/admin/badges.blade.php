@@ -1,12 +1,15 @@
 <x-admin-layout title="Insignias">
     <div class="reading">
         <p class="muted">Repositorio de insignias disponibles para asignar a las cuentas.</p>
-        <div class="table-region" tabindex="0" role="region" aria-label="Insignias">
+        <form method="post" action="{{ route('admin.badges.reorder') }}" data-badge-sort-form>
+            @csrf @method('PATCH')
+            <div data-badge-sort-fields></div>
+            <div class="table-region" tabindex="0" role="region" aria-label="Insignias">
             <table>
                 <thead><tr><th scope="col">Icono</th><th scope="col">Nombre</th><th scope="col">Descripción</th><th scope="col">Cuentas</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
-                <tbody>
+                <tbody data-badge-sort-list>
                     @forelse($badges as $badge)
-                        <tr>
+                        <tr draggable="true" data-badge-id="{{ $badge->id }}" title="Arrastra para cambiar la prioridad">
                             <td><span class="badge-icon" style="--badge-color: {{ $badge->color }}">{!! $badge->icon_svg !!}</span></td>
                             <td>{{ $badge->name }}</td>
                             <td>{{ $badge->description }}</td>
@@ -19,7 +22,10 @@
                     @endforelse
                 </tbody>
             </table>
-        </div>
-        {{ $badges->links() }}
+            </div>
+            @if($badges->isNotEmpty())
+                <button class="primary" type="submit">Guardar orden</button>
+            @endif
+        </form>
     </div>
 </x-admin-layout>
