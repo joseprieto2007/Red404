@@ -562,6 +562,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-row-meta .author { gap: .3rem; }
 .post-row-meta .avatar { width: 1.35rem; height: 1.35rem; font-size: .58rem; }
 .post-row-meta .author:is(.role-administrator, .role-moderator) > a { color: #0757b5; }
+[data-theme="dark"] :is(.profile-role.role-administrator, .profile-role.role-moderator, .author.role-administrator > a, .author.role-moderator > a, .post-row-meta .author.role-administrator > a, .post-row-meta .author.role-moderator > a) { color: #58a6ff; }
 .post-row-meta .author:not(.role-administrator):not(.role-moderator) > a { color: var(--muted); }
 .post-row-meta .author:not(.role-administrator):not(.role-moderator) > a:hover { color: var(--link); }
 .post-pin-button { display: inline-flex; width: 1.7rem; height: 1.7rem; align-items: center; justify-content: center; padding: .25rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--muted); }
