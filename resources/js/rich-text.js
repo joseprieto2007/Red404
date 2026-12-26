@@ -7,7 +7,7 @@ export async function highlightCode(container) {
     blocks.forEach((block) => syntax.highlightElement(block));
 }
 
-const openStandardDialog = ({ title, message, value = '', input = false, confirmLabel = 'Aceptar', danger = false }) => new Promise((resolve) => {
+const openStandardDialog = ({ title, message, value = '', input = false, inputRequired = false, inputPlaceholder = '', confirmLabel = 'Aceptar', danger = false }) => new Promise((resolve) => {
     const dialog = document.createElement('dialog');
     dialog.className = 'standard-dialog';
     const form = document.createElement('form');
@@ -22,6 +22,8 @@ const openStandardDialog = ({ title, message, value = '', input = false, confirm
         field.value = value;
         field.maxLength = 255;
         field.autocomplete = 'off';
+        field.required = inputRequired;
+        field.placeholder = inputPlaceholder;
     }
     const actions = document.createElement('div');
     actions.className = 'standard-dialog-actions';
@@ -46,7 +48,11 @@ const openStandardDialog = ({ title, message, value = '', input = false, confirm
     cancel.addEventListener('click', () => finish(null));
     form.addEventListener('submit', (event) => {
         event.preventDefault();
-        finish(field ? field.value : true);
+        if (field && inputRequired && !field.value.trim()) {
+            field.reportValidity();
+            return;
+        }
+        finish(field ? field.value.trim() : true);
     });
     dialog.addEventListener('cancel', (event) => {
         event.preventDefault();
@@ -94,10 +100,18 @@ document.addEventListener('submit', (event) => {
     openStandardDialog({
         title: 'Confirmar acción',
         message: form.dataset.confirm,
+        input: form.dataset.confirmInput === 'reason',
+        inputRequired: form.dataset.confirmInput === 'reason',
+        inputPlaceholder: 'Escribe el motivo',
         confirmLabel: 'Confirmar',
         danger: form.dataset.confirmDanger === 'true',
     }).then((confirmed) => {
         if (!confirmed) return;
+        if (form.dataset.confirmInput === 'reason') {
+            const reason = form.querySelector('input[name="reason"]') ?? Object.assign(document.createElement('input'), { type: 'hidden', name: 'reason' });
+            reason.value = confirmed;
+            if (!reason.isConnected) form.append(reason);
+        }
         form.dataset.confirmed = 'true';
         form.requestSubmit();
         delete form.dataset.confirmed;

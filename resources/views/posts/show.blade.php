@@ -39,6 +39,15 @@
                     <x-author :user="$post->author" />
                     <time datetime="{{ $post->created_at?->toAtomString() }}">{{ $post->created_at?->format('d/m/Y H:i') }} UTC</time>
                     @if($post->edited_at)<span>Editada el {{ $post->edited_at->format('d/m/Y') }}</span>@endif
+                    @can('toggleParticipation', $post)
+                        <form class="post-meta-participation" method="post" action="{{ route('posts.participation', $post) }}">
+                            @csrf @method('PATCH')
+                            <input type="hidden" name="participation" value="{{ $post->closed_at ? 'open' : 'closed' }}">
+                            <button type="submit" class="post-meta-toggle" aria-label="{{ $post->closed_at ? 'Abrir participación' : 'Cerrar participación' }}">
+                                <x-ui-icon name="{{ $post->closed_at ? 'unlock' : 'lock' }}" /> {{ $post->closed_at ? 'Abrir participación' : 'Cerrar participación' }}
+                            </button>
+                        </form>
+                    @endcan
                 </div>
             </header>
             <div class="rich-text post-body">{{ $rendered }}</div>

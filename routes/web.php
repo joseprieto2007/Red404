@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware(['auth', 'verified', 'active'])->group(function (): void {
     Route::resource('posts', PostController::class)->except(['index', 'show'])->middleware(['active:publish', 'throttle:30,1,posts']);
+    Route::patch('/posts/{post}/participation', [PostController::class, 'toggleParticipation'])->middleware('throttle:12,1,participation')->name('posts.participation');
     Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:30,1,media')->name('media.store');
     Route::post('/editor/preview', [MediaController::class, 'preview'])->middleware('throttle:40,1,preview')->name('editor.preview');
     Route::post('/reports/{kind}/{target}', [ReportController::class, 'store'])

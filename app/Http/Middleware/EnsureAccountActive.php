@@ -12,7 +12,7 @@ class EnsureAccountActive
     {
         abort_unless($request->user()?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
         if ($permission !== null) {
-            abort_unless($request->user()->mayParticipate($permission), 403, 'Tu cuenta no dispone de este permiso de participación.');
+            abort_unless($request->user()->isAdministrator() || $request->user()->mayParticipate($permission), 403, 'Tu cuenta no dispone de este permiso de participación.');
         }
 
         return $next($request);

@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
-use Illuminate\Database\Eloquent\Builder;
 
 class PostPolicy
 {
@@ -56,16 +55,29 @@ class PostPolicy
 
     public function delete(User $user, Post $post): Response
     {
-        $authorization = $this->update($user, $post);
-        if ($authorization->denied()) {
-            return $authorization;
+        if ($post->trashed()) {
+            return Response::denyAsNotFound();
         }
 
-        $others = fn (Builder $reply) => $reply->whereNull('author_id')->orWhere('author_id', '!=', $user->id);
+        if ($user->isAdministrator()) {
+            return Response::allow();
+        }
 
-        return $post->answers()->withTrashed()->where($others)->exists()
-            || $post->threadComments()->withTrashed()->where($others)->exists()
-            ? Response::deny('Para retirar una publicación con participación de otras personas, envía un reporte.')
-            : Response::allow();
+        if (! $user->mayParticipate('publish') || $post->author_id !== $user->id) {
+            return Response::deny('Solo puedes eliminar tus propias publicaciones.');
+        }
+
+        return Response::allow();
+    }
+
+    public function toggleParticipation(User $user, Post $post): Response
+    {
+        if ($post->trashed()) {
+            return Response::denyAsNotFound();
+        }
+
+        return $user->isAdministrator() || $post->author_id === $user->id
+            ? Response::allow()
+            : Response::deny('Solo quien creó la publicación o un administrador puede cambiar su participación.');
     }
 }

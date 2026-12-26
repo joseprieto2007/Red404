@@ -29,14 +29,18 @@
             <x-ui-icon name="bookmark" /> Guardar
         </a>
     @endif
+    @can('delete', $post)
+        <form action="{{ route('posts.destroy', $post) }}" method="post"
+            data-confirm="¿Eliminar definitivamente esta publicación? Esta acción no se puede deshacer."
+            data-confirm-danger="true" data-confirm-input="reason">
+            @csrf @method('DELETE')
+            <button class="discussion-action danger icon-label" type="submit">
+                <x-ui-icon name="trash" /> Eliminar definitivamente
+            </button>
+        </form>
+    @endcan
     @can('update', $post)
         <a class="discussion-action icon-label" href="{{ route('posts.edit', $post) }}"><x-ui-icon name="edit" /> Editar publicación</a>
-        @can('delete', $post)
-            <form action="{{ route('posts.destroy', $post) }}" method="post" data-confirm="¿Retirar esta publicación?" data-confirm-danger="true">
-                @csrf @method('DELETE')
-                <button class="discussion-action danger icon-label" type="submit"><x-ui-icon name="trash" /> Retirar</button>
-            </form>
-        @endcan
     @endcan
     <button class="discussion-action icon-label" type="button" data-copy-link="{{ route('posts.show', $post) }}">
         <x-ui-icon name="link" /> <span data-copy-label>Copiar enlace</span>

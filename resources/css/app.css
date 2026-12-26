@@ -623,6 +623,10 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 [data-theme="dark"] .post-kicker .post-category-badge:hover { border-color: hsl(var(--category-hue) 70% 62%); background: hsl(var(--category-hue) 30% 20%); color: hsl(var(--category-hue) 85% 82%); }
 .post-heading h1 { margin: .5rem 0 .65rem; font-size: clamp(1.65rem, 2.8vw, 2.1rem); text-wrap: balance; }
 .post-heading .post-meta { margin: 0; }
+.post-meta-participation { margin-inline-start: auto; }
+.post-meta-toggle { display: inline-flex; align-items: center; gap: .3rem; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .78rem; cursor: pointer; }
+.post-meta-toggle:hover { border: 0; background: transparent; color: var(--link); }
+.post-meta-toggle .ui-icon { width: .9rem; height: .9rem; }
 .post-body { padding-block: 1.15rem .4rem; }
 .post-body > :first-child { margin-top: 0; }
 .post-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; min-width: 0; padding-block: .85rem; border-top: 1px solid var(--divider); }

@@ -48,6 +48,13 @@
                         <p class="muted">Se añadirá al catálogo cuando la comunidad la use con frecuencia.</p>
                     </div>
                 </div>
+                <div>
+                    <label for="participation">Participación</label>
+                    <select id="participation" name="participation">
+                        <option value="open" @selected(old('participation', $post->closed_at ? 'closed' : 'open') === 'open')>Abierta: permite nuevas respuestas y comentarios</option>
+                        <option value="closed" @selected(old('participation', $post->closed_at ? 'closed' : 'open') === 'closed')>Cerrada: solo lectura</option>
+                    </select>
+                </div>
             </div>
             <div class="composer-workspace">
                 <section class="min-w-0" aria-labelledby="composer-content">

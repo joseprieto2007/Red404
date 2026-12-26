@@ -13,6 +13,9 @@ class SavePostRequest extends FormRequest
         if (! $this->has('status')) {
             $this->merge(['status' => 'published']);
         }
+        if (! $this->has('participation')) {
+            $this->merge(['participation' => 'open']);
+        }
     }
 
     public function authorize(): bool
@@ -22,7 +25,7 @@ class SavePostRequest extends FormRequest
             abort(404);
         }
 
-        return $this->user()?->mayParticipate('publish')
+        return ($this->user()?->isAdministrator() || $this->user()?->mayParticipate('publish'))
             && (! $post || $this->user()->can('update', $post));
     }
 
@@ -32,6 +35,7 @@ class SavePostRequest extends FormRequest
         return [
             'type' => $this->route('post') ? ['prohibited'] : ['required', Rule::in(array_keys(Post::TYPE_LABELS))],
             'status' => ['required', Rule::in(['draft', 'published'])],
+            'participation' => ['required', Rule::in(['open', 'closed'])],
             'title' => ['required', 'string', 'min:15', 'max:150'],
             'document' => ['required', 'string', 'max:1200000'],
             'category_id' => ['required_without:category_name', 'nullable', 'integer', 'prohibits:category_name'],

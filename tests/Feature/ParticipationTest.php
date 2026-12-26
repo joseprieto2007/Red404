@@ -65,6 +65,51 @@ test('contributions reject formal answers and closed questions reject comments',
     $this->assertDatabaseCount('comments', 0);
 });
 
+test('authors can choose closed participation when publishing and reopen their thread', function () {
+    $author = User::factory()->create();
+    $category = Category::factory()->create();
+    $tag = Tag::factory()->create();
+
+    $this->actingAs($author)->post(route('posts.store'), [
+        'title' => 'Publicación con participación cerrada',
+        'type' => Post::QUESTION,
+        'category_id' => $category->id,
+        'tag_names' => [$tag->name],
+        'document' => json_encode(Post::factory()->make()->document),
+        'participation' => 'closed',
+    ])->assertRedirect();
+
+    $post = Post::query()->where('title', 'Publicación con participación cerrada')->sole();
+    expect($post->closed_at)->not->toBeNull();
+
+    $this->actingAs($author)->patch(route('posts.participation', $post), ['participation' => 'open'])
+        ->assertRedirect()
+        ->assertSessionHas('status', 'La participación fue reabierta.');
+
+    expect($post->fresh()->closed_at)->toBeNull();
+
+    $this->delete(route('posts.destroy', $post), ['reason' => 'Eliminación solicitada por el autor.'])
+        ->assertRedirectToRoute('home');
+
+    $this->assertDatabaseMissing('posts', ['id' => $post->id]);
+});
+
+test('administrators can toggle participation and permanently delete a closed post with a reason', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $post = Post::factory()->closed()->create();
+
+    $this->actingAs($administrator)->patch(route('posts.participation', $post), ['participation' => 'open'])
+        ->assertRedirect();
+
+    $this->actingAs($administrator)->delete(route('posts.destroy', $post), [])
+        ->assertSessionHasErrors('reason');
+
+    $this->delete(route('posts.destroy', $post), ['reason' => 'Eliminación solicitada por administración.'])
+        ->assertRedirectToRoute('home');
+
+    $this->assertDatabaseMissing('posts', ['id' => $post->id]);
+});
+
 test('guests see comment, like and save buttons that lead to login', function () {
     $post = Post::factory()->create();
     Comment::factory()->for($post)->create();

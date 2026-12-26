@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\ClassifyPost;
 use App\Actions\ForumNotifications;
+use App\Actions\ModerationLog;
 use App\Actions\Thread;
 use App\Http\Requests\SavePostRequest;
 use App\Models\Category;
@@ -11,8 +12,10 @@ use App\Models\Post;
 use App\Models\User;
 use App\Support\RichDocument;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PostController extends Controller
@@ -85,15 +88,30 @@ class PostController extends Controller
         return $this->save($request, $documents, $post);
     }
 
-    public function destroy(Post $post): RedirectResponse
+    public function destroy(Request $request, Post $post, ModerationLog $log): RedirectResponse
     {
+        $input = $request->validate(['reason' => ['required', 'string', 'max:1500']]);
+
         DB::transaction(function () use ($post): void {
             $locked = Post::lockForUpdate()->findOrFail($post->id);
             Gate::authorize('delete', $locked);
-            $locked->delete();
+            $locked->forceDelete();
         }, 3);
+        $log->record($request->user(), 'post', $post->id, 'delete', $input['reason']);
 
-        return redirect()->route('home')->with('status', 'Se retiró la publicación.');
+        return redirect()->route('home')->with('status', 'La publicación fue eliminada definitivamente.');
+    }
+
+    public function toggleParticipation(Request $request, Post $post, ModerationLog $log): RedirectResponse
+    {
+        $input = $request->validate(['participation' => ['required', Rule::in(['open', 'closed'])]]);
+        Gate::authorize('toggleParticipation', $post);
+
+        $isClosed = $input['participation'] === 'closed';
+        $post->forceFill(['closed_at' => $isClosed ? now() : null])->save();
+        $log->record($request->user(), 'post', $post->id, $isClosed ? 'close' : 'reopen', $isClosed ? 'Participación cerrada por el propietario.' : 'Participación reabierta por el propietario.');
+
+        return back()->with('status', $isClosed ? 'La participación fue cerrada.' : 'La participación fue reabierta.');
     }
 
     private function save(SavePostRequest $request, RichDocument $documents, Post $post): RedirectResponse
@@ -123,6 +141,11 @@ class PostController extends Controller
                 'body_text' => $body['text'],
                 'published_at' => $input['status'] === 'published'
                     ? ($record->published_at ?? now())
+                    : null,
+            ]);
+            $record->forceFill([
+                'closed_at' => $input['status'] === 'published' && $input['participation'] === 'closed'
+                    ? ($record->closed_at ?? now())
                     : null,
             ]);
             if (! $record->exists) {
