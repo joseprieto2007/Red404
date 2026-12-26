@@ -617,6 +617,29 @@ if (notificationsPage) {
     });
 }
 
+const focusCommentFromHash = () => {
+    const targetId = window.location.hash.slice(1);
+    if (!targetId.startsWith('comment-')) return;
+    const target = document.getElementById(targetId);
+    if (!target) return;
+
+    let replies = target.closest('.comment-replies');
+    while (replies) {
+        const toggle = replies.previousElementSibling?.previousElementSibling;
+        if (toggle?.matches('.comment-replies-toggle')) toggle.checked = true;
+        replies = replies.parentElement?.closest('.comment-replies');
+    }
+
+    target.classList.remove('notification-focus-target');
+    void target.offsetWidth;
+    target.classList.add('notification-focus-target');
+    target.scrollIntoView({ block: 'center' });
+    window.setTimeout(() => target.classList.remove('notification-focus-target'), 2800);
+};
+
+focusCommentFromHash();
+document.addEventListener('livewire:navigated', focusCommentFromHash);
+
 const initImagePreviews = () => {
     document.querySelectorAll('.post-detail .rich-text img').forEach((image) => {
         if (image.dataset.lightboxReady === 'true') return;

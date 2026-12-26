@@ -20,6 +20,7 @@
                                 @forelse($notifications as $group)
                                     @php($item = $group['notification'])
                                     @php($isUnread = $group['unread'] > 0)
+                                    @php($commentAnchor = isset($item->data['comment_id']) ? '#comment-'.$item->data['comment_id'] : '')
                                     <tr @class(['notification-table-row', 'is-unread' => $isUnread])>
                                         <td>
                                             <div class="notification-message">
@@ -28,14 +29,14 @@
                                                 @endif
                                                 @if(isset($item->data['answer_id']))
                                                     <span>comentó en</span>
-                                                    <a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] ?? $labels[$item->type] }}</a>
+                                                    <a href="{{ route('posts.show', $item->data['post_id']).$commentAnchor }}">{{ $item->data['post_title'] ?? $postTitles[$item->data['post_id']] ?? $labels[$item->type] }}</a>
                                                 @elseif(isset($item->data['post_id']))
                                                     @if($item->type === 'followed-post' && isset($item->data['post_title']))
                                                         <span>publicó</span>
-                                                        <a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] }}</a>
+                                                        <a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] ?? $postTitles[$item->data['post_id']] }}</a>
                                                     @else
                                                         <span>comentó en</span>
-                                                        <a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] ?? $labels[$item->type] }}</a>
+                                                        <a href="{{ route('posts.show', $item->data['post_id']).$commentAnchor }}">{{ $item->data['post_title'] ?? $postTitles[$item->data['post_id']] ?? $labels[$item->type] }}</a>
                                                     @endif
                                                 @else
                                                     <span>{{ $labels[$item->type] }}</span>

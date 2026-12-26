@@ -36,11 +36,12 @@ class NotificationController extends Controller
             ->whereKey($items->pluck('data')->pluck('comment_id')->filter()->unique()->values())
             ->get()
             ->mapWithKeys(fn (Comment $comment): array => [$comment->id => $comment->author]);
-        $postAuthors = Post::query()
+        $posts = Post::query()
             ->with('author')
             ->whereKey($items->pluck('data')->pluck('post_id')->filter()->unique()->values())
-            ->get()
-            ->mapWithKeys(fn (Post $post): array => [$post->id => $post->author]);
+            ->get();
+        $postAuthors = $posts->mapWithKeys(fn (Post $post): array => [$post->id => $post->author]);
+        $postTitles = $posts->pluck('title', 'id');
         $groups = $items
             ->groupBy(fn ($item): string => $item->type === 'like' && isset($item->data['post_id'])
                 ? 'like:'.$item->data['post_id']
@@ -76,6 +77,7 @@ class NotificationController extends Controller
         return view('notifications.index', [
             'notifications' => $notifications,
             'labels' => ForumNotifications::LABELS,
+            'postTitles' => $postTitles,
         ]);
     }
 

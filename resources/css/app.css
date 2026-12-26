@@ -749,6 +749,11 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
 .answer-row + .answer-row { border-top: 1px solid var(--divider); }
 .answer-row > .rich-text { margin-block: .65rem; }
 .comment-list > li { padding-block: .65rem; }
+.notification-focus-target { scroll-margin-block: 5rem; animation: notification-focus 2.8s ease-out; }
+@keyframes notification-focus {
+    0%, 100% { background: transparent; box-shadow: 0 0 0 0 transparent; }
+    18%, 72% { background: var(--subtle); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 45%, transparent); }
+}
 .comment-list > li + li { border-top: 1px solid var(--divider); }
 .comment-replies-toggle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .comment-replies-label { display: inline-flex; align-items: center; gap: .45rem; margin-top: .35rem; padding: .15rem 0; color: var(--muted); font-size: .82rem; font-weight: 600; line-height: 1.4; cursor: pointer; }
