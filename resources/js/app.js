@@ -618,6 +618,8 @@ const initBadgePreview = () => {
     const preview = document.querySelector('#badge-preview-icon');
     const empty = document.querySelector('#badge-preview-empty');
     const color = document.querySelector('#badge-color');
+    const name = document.querySelector('#badge-name');
+    const description = document.querySelector('#badge-description');
     if (!fileInput || !svgInput || !preview || preview.dataset.ready === 'true') return;
     preview.dataset.ready = 'true';
     let fileSvg = '';
@@ -647,7 +649,17 @@ const initBadgePreview = () => {
         update();
     });
     svgInput.addEventListener('input', update);
-    color?.addEventListener('input', () => { preview.style.setProperty('--badge-color', color.value); });
+    color?.addEventListener('input', () => {
+        preview.closest('.badge-editor-modal-preview')?.style.setProperty('--badge-color', color.value);
+    });
+    name?.addEventListener('input', () => {
+        const title = document.querySelector('#badge-preview-title');
+        if (title) title.textContent = name.value || 'Nombre de la insignia';
+    });
+    description?.addEventListener('input', () => {
+        const text = document.querySelector('#badge-preview-description');
+        if (text) text.textContent = description.value || 'Descripción de la insignia';
+    });
     update();
 };
 

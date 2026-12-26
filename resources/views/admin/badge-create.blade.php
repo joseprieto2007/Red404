@@ -1,5 +1,5 @@
 <x-admin-layout title="Crear insignia">
-    <div class="reading">
+    <div class="badge-editor-layout">
         <section class="section-rule">
             <h2>Nueva insignia</h2>
             <form method="post" action="{{ route('admin.badges.store') }}" class="form-stack" enctype="multipart/form-data">
@@ -17,13 +17,20 @@
                     <textarea id="badge-icon-svg" name="icon_svg" rows="8" maxlength="100000" placeholder="<svg viewBox=&quot;0 0 24 24&quot;>...</svg>">{{ old('icon_svg') }}</textarea>
                     <small>Opcional. Si subes un archivo y pegas código, se usará el archivo. El SVG debe ser autocontenido y sin scripts.</small>
                 </div>
-                <div class="badge-editor-preview" aria-live="polite">
-                    <strong>Vista previa</strong>
-                    <span id="badge-preview-icon" class="badge-icon" style="--badge-color: {{ old('color', '#0757b5') }}"></span>
-                    <span id="badge-preview-empty" class="muted">Agrega un archivo o código SVG para previsualizarlo.</span>
-                </div>
                 <button class="primary" type="submit">Guardar insignia</button>
             </form>
+        </section>
+        <section class="section-rule">
+            <h2>Vista previa de la modal</h2>
+            <div class="badge-editor-modal-preview" style="--badge-color: {{ old('color', '#0757b5') }}">
+                <div class="badge-dialog-content">
+                    <h2 id="badge-preview-title">{{ old('name', 'Nombre de la insignia') }}</h2>
+                    <span id="badge-preview-icon" class="badge-dialog-icon"></span>
+                    <span id="badge-preview-empty" class="muted">Agrega un archivo o código SVG.</span>
+                    <p id="badge-preview-description">{{ old('description', 'Descripción de la insignia') }}</p>
+                    <small class="muted">Asignada a este perfil el {{ now()->format('d/m/Y') }}</small>
+                </div>
+            </div>
         </section>
     </div>
 </x-admin-layout>

@@ -407,9 +407,14 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .admin-badge-option { display: inline-flex; align-items: center; gap: .5rem; margin: 0; padding: .45rem .65rem; border: 1px solid var(--divider); border-radius: 6px; background: color-mix(in srgb, var(--subtle) 70%, transparent); cursor: pointer; }
 .admin-badge-option:hover { border-color: var(--focus); background: var(--subtle); }
 .admin-badge-option input { margin: 0; }
-.badge-editor-preview { display: grid; justify-items: center; gap: .5rem; padding: 1rem; border: 1px dashed var(--divider); border-radius: 8px; background: color-mix(in srgb, var(--subtle) 65%, transparent); text-align: center; }
-.badge-editor-preview .badge-icon { width: 64px; height: 64px; }
-.badge-editor-preview .badge-icon svg { width: 64px; height: 64px; }
+.badge-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .8fr); gap: 1.5rem; align-items: start; }
+.badge-editor-modal-preview { max-width: 22rem; margin: 0 auto; border: 3px solid var(--badge-color); border-radius: 10px; background-color: var(--surface); background-image: linear-gradient(135deg, color-mix(in srgb, var(--badge-color) 22%, transparent), transparent 42%), linear-gradient(315deg, color-mix(in srgb, var(--badge-color) 16%, transparent), transparent 55%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--badge-color) 5%, transparent) 0 2px, transparent 2px 6px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--badge-color) 4%, transparent) 0 2px, transparent 2px 6px); box-shadow: 0 1rem 3rem rgb(0 0 0 / .2), 0 0 0 1px color-mix(in srgb, var(--badge-color) 35%, transparent); }
+.badge-editor-modal-preview .badge-dialog-content { min-height: 16rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.badge-editor-modal-preview .badge-dialog-icon { margin-block: .75rem 1rem; }
+.badge-editor-modal-preview #badge-preview-empty { margin-block: -.5rem .75rem; }
+@media (max-width: 760px) {
+    .badge-editor-layout { grid-template-columns: 1fr; }
+}
 .profile-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .9rem; }
 .profile-heading h1 { margin: 0; }
 .profile-heading-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
