@@ -15,10 +15,10 @@
                     <dialog id="badge-dialog-{{ $badge->id }}" class="badge-dialog" style="--badge-color: {{ $badge->color }}">
                         <div class="badge-dialog-content">
                             <button type="button" class="badge-dialog-close" data-badge-close aria-label="Cerrar">×</button>
-                            <span class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
                             <h2>{{ $badge->name }}</h2>
+                            <span class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
                             <p>{{ $badge->description }}</p>
-                            <small class="muted">Obtenida el {{ \Carbon\Carbon::parse($badge->pivot->awarded_at)->format('d/m/Y') }}</small>
+                            <small class="muted">Asignada a este perfil el {{ \Carbon\Carbon::parse($badge->pivot->awarded_at)->format('d/m/Y') }}</small>
                         </div>
                     </dialog>
                 @endforeach
