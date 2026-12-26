@@ -596,8 +596,15 @@ document.addEventListener('click', (event) => {
     if (closeButton) closeButton.closest('dialog')?.close();
 });
 
+const notificationReadStorageKey = 'red404-notifications-read-at';
+const pageLoadedAt = Date.now();
+
 window.addEventListener('pageshow', (event) => {
-    if (event.persisted) window.location.reload();
+    let notificationsReadAt = 0;
+    try { notificationsReadAt = Number(localStorage.getItem(notificationReadStorageKey) || 0); } catch {}
+    if (event.persisted || notificationsReadAt > pageLoadedAt) {
+        window.setTimeout(() => window.location.reload(), 50);
+    }
 });
 
 const notificationsPage = document.querySelector('[data-notifications-page]');
@@ -606,6 +613,7 @@ if (notificationsPage) {
     window.addEventListener('pagehide', () => {
         if (notificationsMarkedAsRead) return;
         notificationsMarkedAsRead = true;
+        try { localStorage.setItem(notificationReadStorageKey, String(Date.now())); } catch {}
         fetch(notificationsPage.dataset.readAllUrl, {
             method: 'PATCH',
             keepalive: true,
