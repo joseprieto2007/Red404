@@ -72,7 +72,7 @@ export const openPrompt = (message, value = '') => openStandardDialog({
 
 const openVerificationDialog = (verificationUrl, emailUrl) => {
     const dialog = document.createElement('dialog');
-    dialog.className = 'standard-dialog';
+    dialog.className = 'standard-dialog verification-dialog';
     const form = document.createElement('form');
     form.method = 'dialog';
     const heading = document.createElement('h2');
