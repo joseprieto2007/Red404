@@ -6,6 +6,7 @@ use App\Models\Badge;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -13,7 +14,7 @@ class BadgeController extends Controller
 {
     public function index(): View
     {
-        return view('admin.badges', ['badges' => Badge::query()->orderBy('name')->paginate(20)]);
+        return view('admin.badges', ['badges' => Badge::query()->withCount('users')->orderBy('name')->paginate(20)]);
     }
 
     public function create(): View
@@ -43,6 +44,37 @@ class BadgeController extends Controller
         ]);
 
         return redirect()->route('admin.badges')->with('status', 'La insignia fue creada correctamente.');
+    }
+
+    public function edit(Badge $badge): View
+    {
+        return view('admin.badge-manage', ['badge' => $badge]);
+    }
+
+    public function update(Request $request, Badge $badge): RedirectResponse
+    {
+        $input = $request->validate([
+            'name' => ['required', 'string', 'max:100', Rule::unique('badges', 'name')->ignore($badge)],
+            'description' => ['required', 'string', 'max:1000'],
+            'color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
+            'icon_svg' => ['nullable', 'string', 'max:100000'],
+            'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml', 'max:1024'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+        $svgSource = $request->file('icon_file')?->get() ?? ($input['icon_svg'] ?? null);
+
+        $badge->fill([
+            'name' => $input['name'],
+            'description' => $input['description'],
+            'color' => $input['color'],
+            'is_active' => $request->boolean('is_active'),
+        ]);
+        if ($svgSource !== null && trim($svgSource) !== '') {
+            $badge->icon_svg = $this->sanitizeSvg($svgSource);
+        }
+        $badge->save();
+
+        return redirect()->route('admin.badges')->with('status', 'La insignia fue actualizada correctamente.');
     }
 
     private function sanitizeSvg(string $svg): string

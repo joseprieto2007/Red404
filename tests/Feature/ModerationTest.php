@@ -327,6 +327,16 @@ test('administrators can create and assign badges to an account', function () {
     $secondBadge = Badge::factory()->create(['name' => 'Participante inicial']);
 
     $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.badges'))
+        ->assertOk()
+        ->assertSee('Gestionar');
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.badges.manage', $badge))
+        ->assertOk()
+        ->assertSee('Editar insignia');
+
+    $this->actingAs($administrator)->withSession($session)
         ->post(route('admin.users.badges.store', $target), ['badge_ids' => [$badge->id, $secondBadge->id]])
         ->assertRedirect();
 
@@ -334,7 +344,8 @@ test('administrators can create and assign badges to an account', function () {
     $this->assertDatabaseHas('badge_user', ['badge_id' => $secondBadge->id, 'user_id' => $target->id]);
     $this->get(route('users.show', $target->username))
         ->assertOk()
-        ->assertSee('Ver insignia Primera cuenta');
+        ->assertSee('Ver insignia Primera cuenta')
+        ->assertSee('1/2 cuentas tienen esta insignia.');
 });
 
 test('the last active administrator cannot be disabled or demoted', function () {

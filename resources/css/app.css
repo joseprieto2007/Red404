@@ -395,6 +395,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-dialog-icon svg { width: 96px; height: 96px; }
 .badge-dialog h2 { margin: 0; text-align: center; }
 .badge-dialog p { margin: 0 0 .65rem; color: var(--muted); }
+.badge-dialog .badge-dialog-count { font-weight: 600; color: var(--badge-color); }
 .admin-badge-list { display: grid; gap: .5rem; margin-block-end: 1rem; }
 .admin-badge-item { display: flex; align-items: center; gap: .65rem; }
 .admin-badge-item form { margin-inline-start: auto; }

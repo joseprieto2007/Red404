@@ -18,6 +18,7 @@
                             <h2>{{ $badge->name }}</h2>
                             <span class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
                             <p>{{ $badge->description }}</p>
+                            <p class="badge-dialog-count">{{ $badge->users_count }}/{{ $totalAccounts }} cuentas tienen esta insignia.</p>
                             <small class="muted">Asignada a este perfil el {{ \Carbon\Carbon::parse($badge->pivot->awarded_at)->format('d/m/Y') }}</small>
                         </div>
                     </dialog>
