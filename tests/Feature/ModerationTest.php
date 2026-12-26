@@ -209,6 +209,7 @@ test('administrators can create verified accounts from the accounts section', fu
 
 test('administrators can permanently delete accounts and their content', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
     $target = User::factory()->create();
     $post = Post::factory()->for($target, 'author')->create();
     $session = ['auth.password_confirmed_at' => now()->timestamp];
@@ -312,6 +313,7 @@ test('the tag catalog has the same management and status controls', function () 
 
 test('administrators can create and assign badges to an account', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
     $target = User::factory()->create();
     $session = ['auth.password_confirmed_at' => now()->timestamp];
 
@@ -334,11 +336,12 @@ test('administrators can create and assign badges to an account', function () {
             'color' => '#469F64',
             'icon_svg' => '<svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 4 8 8 9 4-1 8-4 8-9V7z"/></svg>',
             'rule_type' => 'role',
-            'rule_value' => User::ROLE_ADMINISTRATOR,
+            'rule_values' => [User::ROLE_ADMINISTRATOR, User::ROLE_MODERATOR],
         ])->assertRedirectToRoute('admin.badges');
 
     $roleBadge = Badge::query()->where('name', 'Equipo administrador')->sole();
     $this->assertDatabaseHas('badge_user', ['badge_id' => $roleBadge->id, 'user_id' => $administrator->id, 'source' => 'role']);
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $roleBadge->id, 'user_id' => $moderator->id, 'source' => 'role']);
 
     $this->actingAs($administrator)->withSession($session)
         ->get(route('admin.badges'))

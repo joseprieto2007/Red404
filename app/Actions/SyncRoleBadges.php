@@ -12,7 +12,12 @@ class SyncRoleBadges
         $roleBadges = Badge::query()
             ->where('is_active', true)
             ->where('rule_type', 'role')
-            ->where('rule_value', $user->role)
+            ->where(function ($query) use ($user): void {
+                $query->whereJsonContains('rule_values', $user->role)
+                    ->orWhere(function ($legacy) use ($user): void {
+                        $legacy->whereNull('rule_values')->where('rule_value', $user->role);
+                    });
+            })
             ->get();
 
         if (! $user->isActive()) {

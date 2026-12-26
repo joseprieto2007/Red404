@@ -33,7 +33,8 @@ class BadgeController extends Controller
             'icon_svg' => ['nullable', 'string', 'max:100000'],
             'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml', 'max:1024'],
             'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
-            'rule_value' => ['nullable', 'required_if:rule_type,role', Rule::in(array_keys(User::ROLE_LABELS))],
+            'rule_values' => ['nullable', 'required_if:rule_type,role', 'array', 'list', 'min:1'],
+            'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(User::ROLE_LABELS))],
         ]);
         $svgSource = $request->file('icon_file')?->get() ?? $input['icon_svg'] ?? '';
         $svg = $this->sanitizeSvg($svgSource);
@@ -46,7 +47,8 @@ class BadgeController extends Controller
             'icon_svg' => $svg,
             'is_active' => true,
             'rule_type' => $input['rule_type'],
-            'rule_value' => $input['rule_type'] === 'role' ? $input['rule_value'] : null,
+            'rule_value' => null,
+            'rule_values' => $input['rule_type'] === 'role' ? $input['rule_values'] : null,
             'sort_order' => (int) Badge::query()->max('sort_order') + 1,
         ]);
         $syncRoleBadges->all();
@@ -85,7 +87,8 @@ class BadgeController extends Controller
             'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml', 'max:1024'],
             'is_active' => ['nullable', 'boolean'],
             'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
-            'rule_value' => ['nullable', 'required_if:rule_type,role', Rule::in(array_keys(User::ROLE_LABELS))],
+            'rule_values' => ['nullable', 'required_if:rule_type,role', 'array', 'list', 'min:1'],
+            'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(User::ROLE_LABELS))],
         ]);
         $svgSource = $request->file('icon_file')?->get() ?? ($input['icon_svg'] ?? null);
 
@@ -95,7 +98,8 @@ class BadgeController extends Controller
             'color' => $input['color'],
             'is_active' => $request->boolean('is_active'),
             'rule_type' => $input['rule_type'],
-            'rule_value' => $input['rule_type'] === 'role' ? $input['rule_value'] : null,
+            'rule_value' => null,
+            'rule_values' => $input['rule_type'] === 'role' ? $input['rule_values'] : null,
         ]);
         if ($svgSource !== null && trim($svgSource) !== '') {
             $badge->icon_svg = $this->sanitizeSvg($svgSource);

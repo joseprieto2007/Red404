@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $icon_svg
  * @property bool $is_active
  */
-#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'is_active', 'rule_type', 'rule_value', 'sort_order'])]
+#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'is_active', 'rule_type', 'rule_value', 'rule_values', 'sort_order'])]
 class Badge extends Model
 {
     public const RULE_TYPES = [
@@ -36,7 +36,7 @@ class Badge extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'rule_values' => 'array'];
     }
 
     /** @return BelongsToMany<User, $this> */

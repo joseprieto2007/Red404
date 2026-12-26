@@ -16,14 +16,13 @@
                     </select>
                 </div>
                 <div>
-                    <label for="badge-rule-value">Rol requerido</label>
-                    <select id="badge-rule-value" name="rule_value">
-                        <option value="">Selecciona un rol</option>
+                    <span>Roles requeridos</span>
+                    <div class="badge-rule-options">
                         @foreach(\App\Models\User::ROLE_LABELS as $key => $label)
-                            <option value="{{ $key }}" @selected(old('rule_value', $badge->rule_value) === $key)>{{ $label }}</option>
+                            <label><input type="checkbox" name="rule_values[]" value="{{ $key }}" @checked(in_array($key, old('rule_values', $badge->rule_values ?? ($badge->rule_value ? [$badge->rule_value] : [])), true))> {{ $label }}</label>
                         @endforeach
-                    </select>
-                    <small>Solo se usa cuando la regla es “Por rol”.</small>
+                    </div>
+                    <small>Solo se usan cuando la regla es “Por rol”. Puedes seleccionar varios.</small>
                 </div>
                 <div>
                     <label for="badge-icon-file">Reemplazar archivo SVG</label>
