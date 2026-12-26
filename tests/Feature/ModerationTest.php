@@ -449,6 +449,27 @@ test('new roles default to regular user permissions without publication color', 
     }
 });
 
+test('role preview applies publication color to the list view', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+
+    $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->get(route('admin.roles.create'))
+        ->assertOk()
+        ->assertSee('class="post-list publication-list role-preview-real-list" style="--post-role-color: transparent"', false);
+
+    $role = Role::create([
+        'name' => 'preview-role',
+        'label' => 'Rol de vista previa',
+        'color' => '#469F64',
+        'post_color_enabled' => true,
+        'post_color' => '#DCEFE1',
+        'guard_name' => 'web',
+    ]);
+    $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->get(route('admin.roles.edit', $role))
+        ->assertSee('class="post-list publication-list role-preview-real-list" style="--post-role-color: #DCEFE1"', false);
+});
+
 test('administrators can reorder roles by hierarchy', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $roleIds = Role::query()->orderByDesc('id')->pluck('id')->values()->all();

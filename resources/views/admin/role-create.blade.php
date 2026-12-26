@@ -6,6 +6,9 @@
     $selectedPermissions = old('permissions', $role->exists
         ? $role->permissions?->pluck('name')->all() ?? []
         : array_keys(\App\Models\User::PARTICIPATION_PERMISSIONS));
+    $previewPostColor = old('post_color_enabled', $role->post_color_enabled)
+        ? old('post_color', $role->post_color ?: $role->color)
+        : 'transparent';
 @endphp
 <x-admin-layout :title="$role->exists ? 'Configurar rol' : 'Crear rol'">
     <div class="role-editor-layout">
@@ -58,7 +61,7 @@
                 </div>
             </form>
         </section>
-        <section class="role-preview-panel" style="--role-color: {{ old('color', $role->color) }}; --post-role-color: {{ old('post_color_enabled', $role->post_color_enabled) ? old('post_color', $role->post_color ?: $role->color) : 'transparent' }}">
+        <section class="role-preview-panel" style="--role-color: {{ old('color', $role->color) }}; --post-role-color: {{ $previewPostColor }}">
             <h2>Vista previa del rol</h2>
             <p class="muted">Así aparecerá el rol en el perfil, una publicación y la lista del foro.</p>
 
@@ -103,7 +106,7 @@
 
             <div class="role-preview-example">
                 <h3>Vista en lista</h3>
-                <ul class="post-list publication-list role-preview-real-list">
+                <ul class="post-list publication-list role-preview-real-list" style="--post-role-color: {{ $previewPostColor }}">
                     <li class="post-row">
                         <div class="post-stats"><div class="post-stat"><strong>0</strong><span>soluciones</span></div><div class="post-stat"><strong>0</strong><span>Me gusta</span></div></div>
                         <div class="post-row-content">
