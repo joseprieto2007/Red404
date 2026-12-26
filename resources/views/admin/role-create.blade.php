@@ -106,7 +106,7 @@
 
             <div class="role-preview-example">
                 <h3>Vista en lista</h3>
-                <ul class="post-list publication-list role-preview-real-list" style="--post-role-color: {{ $previewPostColor }}">
+                <ul class="post-list publication-list role-preview-real-list">
                     <li class="post-row">
                         <div class="post-stats"><div class="post-stat"><strong>0</strong><span>soluciones</span></div><div class="post-stat"><strong>0</strong><span>Me gusta</span></div></div>
                         <div class="post-row-content">
