@@ -7,6 +7,63 @@ export async function highlightCode(container) {
     blocks.forEach((block) => syntax.highlightElement(block));
 }
 
+const openStandardDialog = ({ title, message, value = '', input = false, confirmLabel = 'Aceptar' }) => new Promise((resolve) => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'standard-dialog';
+    const form = document.createElement('form');
+    form.method = 'dialog';
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    const text = document.createElement('p');
+    text.textContent = message;
+    const field = input ? document.createElement('input') : null;
+    if (field) {
+        field.type = 'text';
+        field.value = value;
+        field.maxLength = 255;
+        field.autocomplete = 'off';
+    }
+    const actions = document.createElement('div');
+    actions.className = 'standard-dialog-actions';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancelar';
+    const confirm = document.createElement('button');
+    confirm.type = 'submit';
+    confirm.className = 'primary';
+    confirm.textContent = confirmLabel;
+    actions.append(cancel, confirm);
+    form.append(heading, text);
+    if (field) form.append(field);
+    form.append(actions);
+    dialog.append(form);
+    document.body.append(dialog);
+    const finish = (result) => {
+        dialog.close();
+        dialog.remove();
+        resolve(result);
+    };
+    cancel.addEventListener('click', () => finish(null));
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        finish(field ? field.value : true);
+    });
+    dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        finish(null);
+    }, { once: true });
+    dialog.showModal();
+    (field || cancel).focus();
+});
+
+export const openPrompt = (message, value = '') => openStandardDialog({
+    title: 'Editar contenido',
+    message,
+    value,
+    input: true,
+    confirmLabel: 'Guardar',
+});
+
 document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-copy-code], [data-copy-link]');
     if (!button) return;
@@ -30,10 +87,20 @@ document.addEventListener('click', async (event) => {
     }, 1600);
 });
 
-document.querySelectorAll('form[data-confirm]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
-        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+document.addEventListener('submit', (event) => {
+    const form = event.target.closest?.('form[data-confirm]');
+    if (!form || form.dataset.confirmed === 'true') return;
+    event.preventDefault();
+    openStandardDialog({
+        title: 'Confirmar acción',
+        message: form.dataset.confirm,
+        confirmLabel: 'Confirmar',
+    }).then((confirmed) => {
+        if (!confirmed) return;
+        form.dataset.confirmed = 'true';
+        form.requestSubmit();
+        delete form.dataset.confirmed;
     });
-});
+}, true);
 
 highlightCode(document);

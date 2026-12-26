@@ -3,7 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Highlight from '@tiptap/extension-highlight';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { highlightCode } from './rich-text.js';
+import { highlightCode, openPrompt } from './rich-text.js';
 
 const uploadKey = new PluginKey('red404-upload');
 const uploadPosition = Extension.create({
@@ -182,7 +182,7 @@ function activateEditor(root) {
         editor.view.dispatch(editor.state.tr.setMeta(uploadKey, position));
         try {
             for (const file of files) {
-                const alt = window.prompt('Describe la imagen (deja vacío si es decorativa):', '');
+                const alt = await openPrompt('Describe la imagen (deja vacío si es decorativa):');
                 if (alt === null) continue;
                 const src = await uploadImage(root.dataset.upload, file, (progress) => {
                     feedback.textContent = `Subiendo imagen: ${progress} %`;
@@ -260,13 +260,13 @@ function activateEditor(root) {
     };
 
     buttons.forEach((button) => {
-        button.addEventListener('click', () => {
+        button.addEventListener('click', async () => {
             const { command } = button.dataset;
             if (command === 'preview') return togglePreview(button);
             if (command === 'image') return picker.click();
             const chain = editor.chain().focus();
             if (command === 'link') {
-                const href = window.prompt('Enlace (https:// o http://); deja vacío para quitarlo:', editor.getAttributes('link').href || '');
+                const href = await openPrompt('Enlace (https:// o http://); deja vacío para quitarlo:', editor.getAttributes('link').href || '');
                 if (href === null) return;
                 if (!href) return chain.extendMarkRange('link').unsetLink().run();
                 if (!/^https?:\/\//i.test(href)) {
