@@ -21,6 +21,8 @@ test('a second user answers and the author receives a private notification', fun
 
     expect($answer->author_id)->toBe($visitor->id);
     expect($author->notifications()->sole()->type)->toBe('answer');
+    $notification = $author->notifications()->sole();
+    $notification->forceFill(['data' => array_diff_key($notification->data, ['actor_id' => true])])->save();
     $this->get(route('notifications.index'))->assertOk()->assertDontSee('Tu pregunta recibió una respuesta.');
     $this->actingAs($author)->get(route('notifications.index'))
         ->assertOk()

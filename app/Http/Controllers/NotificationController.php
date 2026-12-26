@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ForumNotifications;
+use App\Models\Answer;
+use App\Models\Comment;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,16 +26,38 @@ class NotificationController extends Controller
             ->whereKey($items->pluck('data')->pluck('actor_id')->filter()->unique()->values())
             ->get()
             ->keyBy('id');
+        $answerAuthors = Answer::query()
+            ->with('author')
+            ->whereKey($items->pluck('data')->pluck('answer_id')->filter()->unique()->values())
+            ->get()
+            ->mapWithKeys(fn (Answer $answer): array => [$answer->id => $answer->author]);
+        $commentAuthors = Comment::query()
+            ->with('author')
+            ->whereKey($items->pluck('data')->pluck('comment_id')->filter()->unique()->values())
+            ->get()
+            ->mapWithKeys(fn (Comment $comment): array => [$comment->id => $comment->author]);
+        $postAuthors = Post::query()
+            ->with('author')
+            ->whereKey($items->pluck('data')->pluck('post_id')->filter()->unique()->values())
+            ->get()
+            ->mapWithKeys(fn (Post $post): array => [$post->id => $post->author]);
         $groups = $items
             ->groupBy(fn ($item): string => $item->type === 'like' && isset($item->data['post_id'])
                 ? 'like:'.$item->data['post_id']
                 : 'notification:'.$item->id)
-            ->map(function (Collection $group) use ($actors): array {
+            ->map(function (Collection $group) use ($actors, $answerAuthors, $commentAuthors, $postAuthors): array {
                 $notification = $group->first();
+                $data = $notification->data;
+                $actor = $actors->get($data['actor_id'] ?? null);
+                $actor ??= isset($data['answer_id']) ? $answerAuthors->get($data['answer_id']) : null;
+                $actor ??= isset($data['comment_id']) ? $commentAuthors->get($data['comment_id']) : null;
+                $actor ??= $notification->type === 'followed-post' && isset($data['post_id'])
+                    ? $postAuthors->get($data['post_id'])
+                    : null;
 
                 return [
                     'notification' => $notification,
-                    'actor' => $actors->get($notification->data['actor_id'] ?? null),
+                    'actor' => $actor,
                     'count' => $group->count(),
                     'unread' => $group->whereNull('read_at')->count(),
                 ];
