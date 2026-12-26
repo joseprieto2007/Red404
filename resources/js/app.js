@@ -623,13 +623,14 @@ const initBadgePreview = () => {
     if (!fileInput || !svgInput || !preview || preview.dataset.ready === 'true') return;
     preview.dataset.ready = 'true';
     let fileSvg = '';
+    const initialMarkup = preview.innerHTML;
 
     const render = (svg) => {
         const documentFragment = new DOMParser().parseFromString(svg, 'image/svg+xml');
         const root = documentFragment.documentElement;
         if (!root || root.nodeName.toLowerCase() !== 'svg' || documentFragment.querySelector('parsererror')) {
             preview.replaceChildren();
-            empty.hidden = false;
+            if (empty) empty.hidden = false;
             return;
         }
         root.querySelectorAll('script, style, foreignObject, [onload], [onclick], [onerror]').forEach((node) => node.remove());
@@ -640,9 +641,9 @@ const initBadgePreview = () => {
             });
         });
         preview.innerHTML = root.outerHTML;
-        empty.hidden = true;
+        if (empty) empty.hidden = true;
     };
-    const update = () => render(fileSvg || svgInput.value.trim());
+    const update = () => render(fileSvg || svgInput.value.trim() || initialMarkup);
 
     fileInput.addEventListener('change', async () => {
         fileSvg = fileInput.files?.[0] ? await fileInput.files[0].text() : '';

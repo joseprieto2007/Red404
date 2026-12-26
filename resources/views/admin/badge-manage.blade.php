@@ -41,9 +41,9 @@
             <h2>Vista previa de la modal</h2>
             <div class="badge-editor-modal-preview" style="--badge-color: {{ $badge->color }}">
                 <div class="badge-dialog-content">
-                    <h2>{{ $badge->name }}</h2>
-                    <span class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
-                    <p>{{ $badge->description }}</p>
+                    <h2 id="badge-preview-title">{{ $badge->name }}</h2>
+                    <span id="badge-preview-icon" class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
+                    <p id="badge-preview-description">{{ $badge->description }}</p>
                     <small class="muted">Asignada a este perfil el {{ now()->format('d/m/Y') }}</small>
                 </div>
             </div>
