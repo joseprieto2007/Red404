@@ -424,8 +424,11 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-dialog.badge-creator { box-shadow: 0 1rem 3rem rgb(0 0 0 / .3), 0 0 0 1px var(--creator-accent); }
 .badge-dialog.badge-creator::backdrop { background-color: rgb(0 0 0 / .52); background-image: linear-gradient(var(--creator-accent), var(--creator-accent)), linear-gradient(var(--creator-accent), var(--creator-accent)), linear-gradient(var(--creator-accent), var(--creator-accent)), linear-gradient(var(--creator-accent), var(--creator-accent)), linear-gradient(var(--creator-accent), var(--creator-accent)), linear-gradient(var(--creator-accent), var(--creator-accent)), linear-gradient(var(--creator-accent), var(--creator-accent)), linear-gradient(var(--creator-accent), var(--creator-accent)); background-position: 5% 8%, 94% 12%, 8% 88%, 92% 84%, 50% 3%, 50% 97%, 2% 48%, 98% 54%; background-size: 2px 2px; background-repeat: no-repeat; animation: creator-gold-sparkles 2.4s steps(2, end) infinite; }
 @keyframes creator-gold-sparkles {
-    0%, 100% { opacity: .65; }
-    50% { opacity: 1; }
+    0% { opacity: .15; background-position: 5% 8%, 94% 12%, 8% 88%, 92% 84%, 50% 3%, 50% 97%, 2% 48%, 98% 54%; }
+    25% { opacity: 1; background-position: 7% 10%, 92% 10%, 10% 86%, 90% 82%, 52% 5%, 48% 95%, 4% 46%, 96% 56%; }
+    50% { opacity: .2; background-position: 4% 6%, 96% 14%, 6% 90%, 94% 86%, 48% 2%, 52% 98%, 1% 50%, 99% 52%; }
+    75% { opacity: .9; background-position: 6% 11%, 93% 9%, 9% 87%, 91% 83%, 51% 4%, 49% 96%, 3% 47%, 97% 55%; }
+    100% { opacity: .15; background-position: 5% 8%, 94% 12%, 8% 88%, 92% 84%, 50% 3%, 50% 97%, 2% 48%, 98% 54%; }
 }
 @media (max-width: 760px) {
     .badge-editor-layout { grid-template-columns: 1fr; }
