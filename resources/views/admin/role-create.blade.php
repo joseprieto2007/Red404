@@ -1,4 +1,3 @@
-@php($editing = $role->exists)
 @php
     $previewName = $previewUser?->name ?? 'José Prieto';
     $previewUsername = $previewUser?->username ?? 'joseprieto';
@@ -6,17 +5,17 @@
     $previewBio = $previewUser?->bio ?? 'Estudiante de Análisis y Desarrollo de Software y creador de Red404. Apasionado por el desarrollo web, la arquitectura de software y las bases de datos. Disfruto construir proyectos, compartir conocimientos y aprender de otros desarrolladores.';
     $previewCreatedAt = $previewUser?->created_at?->format('d/m/Y') ?? '24/12/2026';
 @endphp
-<x-admin-layout :title="$editing ? 'Configurar rol' : 'Crear rol'">
+<x-admin-layout :title="$role->exists ? 'Configurar rol' : 'Crear rol'">
     <div class="role-editor-layout">
         <section class="section-rule">
-            <h2>{{ $editing ? 'Configuración del rol' : 'Nuevo rol' }}</h2>
-            <form method="post" action="{{ $editing ? route('admin.roles.update', $role) : route('admin.roles.store') }}" class="form-stack">
+            <h2>{{ $role->exists ? 'Configuración del rol' : 'Nuevo rol' }}</h2>
+            <form method="post" action="{{ $role->exists ? route('admin.roles.update', $role) : route('admin.roles.store') }}" class="form-stack">
                 @csrf
-                @if($editing) @method('PATCH') @endif
+                @if($role->exists) @method('PATCH') @endif
                 <div>
                     <label for="role-name">Identificador</label>
-                    <input id="role-name" name="name" value="{{ old('name', $role->name) }}" pattern="[a-z0-9][a-z0-9_-]*" maxlength="80" @disabled($editing && in_array($role->name, ['user', 'moderator', 'administrator'], true)) required>
-                    @if($editing && in_array($role->name, ['user', 'moderator', 'administrator'], true))
+                    <input id="role-name" name="name" value="{{ old('name', $role->name) }}" pattern="[a-z0-9][a-z0-9_-]*" maxlength="80" @disabled($role->exists && in_array($role->name, ['user', 'moderator', 'administrator'], true)) required>
+                    @if($role->exists && in_array($role->name, ['user', 'moderator', 'administrator'], true))
                         <input type="hidden" name="name" value="{{ $role->name }}">
                     @endif
                     <small>Se usa internamente; solo minúsculas, números, guiones o guiones bajos.</small>
@@ -41,7 +40,7 @@
                 </fieldset>
                 <div class="form-actions">
                     <a class="button" href="{{ route('admin.roles') }}">Cancelar</a>
-                    <button class="primary" type="submit">{{ $editing ? 'Guardar cambios' : 'Crear rol' }}</button>
+                    <button class="primary" type="submit">{{ $role->exists ? 'Guardar cambios' : 'Crear rol' }}</button>
                 </div>
             </form>
         </section>

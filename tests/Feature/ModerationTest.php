@@ -413,6 +413,11 @@ test('administrators can create roles with permissions and publication colors', 
         ->assertRedirectToRoute('admin.roles');
 
     $role = Role::query()->where('name', 'trusted-helper')->firstOrFail();
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.roles.edit', $role))
+        ->assertOk()
+        ->assertSeeText('Configuración del rol');
+
     expect($role->displayLabel())->toBe('Ayudante confiable')
         ->and($role->postColor())->toBe('#DCEFE1')
         ->and($role->hasPermissionTo('moderate-content'))->toBeTrue();
