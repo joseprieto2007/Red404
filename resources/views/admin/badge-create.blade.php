@@ -38,7 +38,7 @@
                 <button class="primary" type="submit">Guardar insignia</button>
             </form>
         </section>
-        <section class="section-rule">
+        <section class="badge-editor-preview-panel">
             <h2>Vista previa de la modal</h2>
             <div class="badge-editor-modal-preview" style="--badge-color: {{ old('color', '#0757b5') }}">
                 <div class="badge-dialog-content">

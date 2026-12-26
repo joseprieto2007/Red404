@@ -37,7 +37,7 @@
                 <button class="primary" type="submit">Guardar cambios</button>
             </form>
         </section>
-        <section class="section-rule">
+        <section class="badge-editor-preview-panel">
             <h2>Vista previa de la modal</h2>
             <div class="badge-editor-modal-preview" style="--badge-color: {{ $badge->color }}">
                 <div class="badge-dialog-content">
