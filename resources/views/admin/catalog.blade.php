@@ -16,13 +16,17 @@
         @endif
     <div class="table-region" tabindex="0" role="region" aria-label="{{ $title }}">
         <table>
-            <thead><tr>@if($catalog === 'categories')<th scope="col"><input type="checkbox" data-bulk-select-all aria-label="Seleccionar todas las categorías visibles"></th>@endif<th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+            <thead><tr>@if($catalog === 'categories')<th scope="col"><input type="checkbox" data-bulk-select-all aria-label="Seleccionar todas las categorías visibles"></th>@endif<th scope="col">Nombre</th><th scope="col">Estado</th>@if($catalog === 'categories')<th scope="col">Creada (UTC)</th><th scope="col">Deshabilitada desde (UTC)</th>@endif<th scope="col">Acciones</th></tr></thead>
             <tbody>
                 @foreach($entries as $entry)
                     <tr>
                         @if($catalog === 'categories')<td><input type="checkbox" name="selected[]" value="{{ $entry->id }}" data-bulk-item aria-label="Seleccionar categoría {{ $entry->name }}"></td>@endif
                         <td>{{ $entry->name }}</td>
                         <td>{{ $entry->is_active ? 'Disponible' : 'Desactivada' }}</td>
+                        @if($catalog === 'categories')
+                            <td>{{ $entry->created_at?->format('d/m/Y') ?? '—' }}</td>
+                            <td>{{ $entry->disabled_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                        @endif
                         <td>
                             @if($catalog === 'categories')
                                 <a href="{{ route('admin.catalog.manage', [$catalog, $entry->id]) }}">Gestionar</a>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property string $slug
  * @property bool $is_active
+ * @property CarbonInterface|null $disabled_at
  */
 #[Fillable(['name', 'slug', 'is_active'])]
 class Category extends Model
@@ -24,7 +26,7 @@ class Category extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'disabled_at' => 'datetime'];
     }
 
     /** @return HasMany<Post, $this> */

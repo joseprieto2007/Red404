@@ -73,7 +73,11 @@ class CatalogController extends Controller
                 if ($input['action'] === 'remove') {
                     $category->delete();
                 } else {
-                    $category->forceFill(['is_active' => $input['action'] === 'enable'])->save();
+                    $isActive = $input['action'] === 'enable';
+                    $category->forceFill([
+                        'is_active' => $isActive,
+                        'disabled_at' => $isActive ? null : ($category->disabled_at ?? now()),
+                    ])->save();
                 }
 
                 $this->log->record($request->user(), 'categories', $category->id, $input['action'], $input['reason']);
@@ -108,7 +112,13 @@ class CatalogController extends Controller
         DB::transaction(function () use ($request, $catalog, $record, $input, $name, $key, $column): void {
             $action = $record->exists ? 'update' : 'create';
             $entry = $record->exists ? $record->newQuery()->lockForUpdate()->findOrFail($record->id) : $record;
-            $entry->fill(['name' => $name, $column => $key, 'is_active' => $request->boolean('is_active')])->save();
+            $isActive = $request->boolean('is_active');
+            $entry->fill([
+                'name' => $name,
+                $column => $key,
+                'is_active' => $isActive,
+                ...($entry instanceof Category ? ['disabled_at' => $isActive ? null : ($entry->disabled_at ?? now())] : []),
+            ])->save();
             $this->log->record($request->user(), $catalog, $entry->id, $action, $input['reason']);
         }, 3);
 

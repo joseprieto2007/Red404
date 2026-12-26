@@ -248,6 +248,7 @@ test('administrators can update multiple categories at once', function () {
         ])->assertRedirect();
 
     expect($first->fresh()->is_active)->toBeFalse()
+        ->and($first->fresh()->disabled_at)->not->toBeNull()
         ->and($second->fresh()->is_active)->toBeFalse();
 });
 
