@@ -29,7 +29,7 @@
                     <div class="discussion-actions" aria-label="Acciones del comentario" role="group">
                         @can('update', [$comment, $post])
                             <a class="discussion-action icon-label" href="{{ route('comments.edit', [$post, $comment]) }}"><x-ui-icon name="edit" /> Editar comentario</a>
-                            <form action="{{ route('comments.destroy', [$post, $comment]) }}" method="post" data-confirm="¿Retirar este comentario?">
+                            <form action="{{ route('comments.destroy', [$post, $comment]) }}" method="post" data-confirm="¿Retirar este comentario?" data-confirm-danger="true">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="discussion-action icon-label danger"><x-ui-icon name="trash" /> Retirar comentario</button>
                             </form>

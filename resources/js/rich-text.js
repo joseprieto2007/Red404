@@ -7,7 +7,7 @@ export async function highlightCode(container) {
     blocks.forEach((block) => syntax.highlightElement(block));
 }
 
-const openStandardDialog = ({ title, message, value = '', input = false, confirmLabel = 'Aceptar' }) => new Promise((resolve) => {
+const openStandardDialog = ({ title, message, value = '', input = false, confirmLabel = 'Aceptar', danger = false }) => new Promise((resolve) => {
     const dialog = document.createElement('dialog');
     dialog.className = 'standard-dialog';
     const form = document.createElement('form');
@@ -30,7 +30,7 @@ const openStandardDialog = ({ title, message, value = '', input = false, confirm
     cancel.textContent = 'Cancelar';
     const confirm = document.createElement('button');
     confirm.type = 'submit';
-    confirm.className = 'primary';
+    confirm.className = danger ? 'danger' : 'primary';
     confirm.textContent = confirmLabel;
     actions.append(cancel, confirm);
     form.append(heading, text);
@@ -95,6 +95,7 @@ document.addEventListener('submit', (event) => {
         title: 'Confirmar acción',
         message: form.dataset.confirm,
         confirmLabel: 'Confirmar',
+        danger: form.dataset.confirmDanger === 'true',
     }).then((confirmed) => {
         if (!confirmed) return;
         form.dataset.confirmed = 'true';

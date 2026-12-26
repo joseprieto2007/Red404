@@ -78,7 +78,7 @@
             <section class="section-rule">
                 <h2>Eliminar cuenta</h2>
                 <p class="muted">Esta acción elimina definitivamente la cuenta, sus publicaciones y toda su actividad relacionada.</p>
-                <form method="post" action="{{ route('admin.users.destroy', $target) }}" class="form-stack" data-confirm="¿Eliminar definitivamente esta cuenta y todo su contenido? Esta acción no se puede deshacer.">
+                <form method="post" action="{{ route('admin.users.destroy', $target) }}" class="form-stack" data-confirm="¿Eliminar definitivamente esta cuenta y todo su contenido? Esta acción no se puede deshacer." data-confirm-danger="true">
                     @csrf @method('DELETE')
                     <div><label for="delete-account-reason">Motivo</label><textarea id="delete-account-reason" name="reason" rows="2" maxlength="1500" required data-autosize></textarea></div>
                     <button type="submit" class="danger">Eliminar definitivamente</button>

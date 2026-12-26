@@ -31,7 +31,7 @@
             <a class="discussion-action icon-label" href="{{ route('answers.edit', [$post, $answer]) }}"><x-ui-icon name="edit" /> Editar respuesta</a>
             @if($focused)
                 @can('delete', [$answer, $post])
-                    <form action="{{ route('answers.destroy', [$post, $answer]) }}" method="post" data-confirm="¿Retirar esta respuesta?">
+                    <form action="{{ route('answers.destroy', [$post, $answer]) }}" method="post" data-confirm="¿Retirar esta respuesta?" data-confirm-danger="true">
                         @csrf @method('DELETE')
                         <button type="submit" class="discussion-action icon-label danger"><x-ui-icon name="trash" /> Retirar respuesta</button>
                     </form>

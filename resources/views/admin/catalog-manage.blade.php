@@ -7,7 +7,7 @@
         </section>
         <section class="section-rule">
             <h2>Eliminar {{ $isCategory ? 'categoría' : 'etiqueta' }}</h2>
-            <form method="post" action="{{ route('admin.catalog.destroy', [$catalog, $entry->id]) }}" class="form-stack" data-confirm="¿Eliminar este elemento del catálogo?">
+            <form method="post" action="{{ route('admin.catalog.destroy', [$catalog, $entry->id]) }}" class="form-stack" data-confirm="¿Eliminar este elemento del catálogo?" data-confirm-danger="true">
                 @csrf @method('DELETE')
                 <div>
                     <label for="delete-catalog-reason">Motivo de la eliminación</label>

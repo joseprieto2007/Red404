@@ -32,7 +32,7 @@
     @can('update', $post)
         <a class="discussion-action icon-label" href="{{ route('posts.edit', $post) }}"><x-ui-icon name="edit" /> Editar publicación</a>
         @can('delete', $post)
-            <form action="{{ route('posts.destroy', $post) }}" method="post" data-confirm="¿Retirar esta publicación?">
+            <form action="{{ route('posts.destroy', $post) }}" method="post" data-confirm="¿Retirar esta publicación?" data-confirm-danger="true">
                 @csrf @method('DELETE')
                 <button class="discussion-action danger icon-label" type="submit"><x-ui-icon name="trash" /> Retirar</button>
             </form>
