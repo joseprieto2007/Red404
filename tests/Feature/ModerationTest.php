@@ -206,6 +206,34 @@ test('administrators can create verified accounts from the accounts section', fu
     expect(User::where('username', 'nueva_cuenta')->sole()->hasVerifiedEmail())->toBeTrue();
 });
 
+test('administrators can create and manage categories from dedicated pages', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.catalog.index', 'categories'))
+        ->assertOk()
+        ->assertSee('href="'.route('admin.catalog.create', 'categories').'"', false);
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.catalog.create', 'categories'))
+        ->assertOk()
+        ->assertSee('Nueva categoría');
+
+    $this->actingAs($administrator)->withSession($session)
+        ->post(route('admin.catalog.store', 'categories'), [
+            'name' => 'Nueva categoría',
+            'is_active' => '1',
+            'reason' => 'Alta inicial del catálogo.',
+        ])->assertRedirect();
+
+    $category = Category::query()->where('name', 'Nueva categoría')->sole();
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.catalog.manage', ['categories', $category->id]))
+        ->assertOk()
+        ->assertSee('Editar categoría');
+});
+
 test('the last active administrator cannot be disabled or demoted', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $unverified = User::factory()->unverified()->create(['role' => User::ROLE_ADMINISTRATOR]);

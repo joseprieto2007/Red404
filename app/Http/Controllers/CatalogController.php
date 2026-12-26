@@ -32,6 +32,23 @@ class CatalogController extends Controller
         ]);
     }
 
+    public function create(string $catalog): View
+    {
+        abort_unless($catalog === 'categories', 404);
+
+        return view('admin.catalog-create', ['catalog' => $catalog]);
+    }
+
+    public function manage(string $catalog, int $item): View
+    {
+        abort_unless($catalog === 'categories', 404);
+
+        return view('admin.catalog-manage', [
+            'catalog' => $catalog,
+            'entry' => $this->model($catalog)->newQuery()->findOrFail($item),
+        ]);
+    }
+
     public function store(Request $request, string $catalog): RedirectResponse
     {
         return $this->save($request, $catalog, $this->model($catalog));

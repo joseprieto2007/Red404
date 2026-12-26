@@ -32,6 +32,12 @@
             @endif
         </div>
         {{ $slot }}
+    @elseif(request()->routeIs('admin.catalog.index') && request()->route('catalog') === 'categories')
+        <div class="admin-page-heading">
+            <h1>{{ $title }}</h1>
+            <a class="button primary icon-label" href="{{ route('admin.catalog.create', 'categories') }}"><x-ui-icon name="plus" /> Crear categoría</a>
+        </div>
+        {{ $slot }}
     @else
         <h1>{{ $title }}</h1>
         {{ $slot }}

@@ -1,10 +1,12 @@
 @php($title = $catalog === 'categories' ? 'Categorías' : 'Etiquetas')
 <x-admin-layout :title="$title">
     <x-admin-search :url="route('admin.catalog.index', $catalog)" :label="'Buscar '.mb_strtolower($title)" />
-    <details class="section-rule reading">
-        <summary>{{ $catalog === 'categories' ? 'Crear categoría' : 'Crear etiqueta' }}</summary>
-        <x-catalog-form :action="route('admin.catalog.store', $catalog)" />
-    </details>
+    @if($catalog !== 'categories')
+        <details class="section-rule reading">
+            <summary>Crear etiqueta</summary>
+            <x-catalog-form :action="route('admin.catalog.store', $catalog)" />
+        </details>
+    @endif
     <div class="paginated-list-state">
         <div class="paginated-list-skeleton" aria-hidden="true">@for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)<div class="paginated-skeleton-row"><span class="skeleton-block skeleton-title"></span><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-meta-line"></span></div>@endfor</div>
         <div class="paginated-list-content">
@@ -17,21 +19,25 @@
                         <td>{{ $entry->name }}</td>
                         <td>{{ $entry->is_active ? 'Disponible' : 'Desactivada' }}</td>
                         <td>
-                            <details>
-                                <summary>Editar</summary>
-                                <x-catalog-form :action="route('admin.catalog.update', [$catalog, $entry->id])" :entry="$entry" />
-                            </details>
-                            <details>
-                                <summary>Eliminar</summary>
-                                <form method="post" action="{{ route('admin.catalog.destroy', [$catalog, $entry->id]) }}" class="form-stack" data-confirm="¿Eliminar este elemento del catálogo?">
-                                    @csrf @method('DELETE')
-                                    <div>
-                                        <label for="delete-reason-{{ $entry->id }}">Motivo de la eliminación</label>
-                                        <input name="reason" id="delete-reason-{{ $entry->id }}" maxlength="1500" required>
-                                    </div>
-                                    <button class="danger" type="submit">Eliminar</button>
-                                </form>
-                            </details>
+                            @if($catalog === 'categories')
+                                <a href="{{ route('admin.catalog.manage', [$catalog, $entry->id]) }}">Gestionar</a>
+                            @else
+                                <details>
+                                    <summary>Editar</summary>
+                                    <x-catalog-form :action="route('admin.catalog.update', [$catalog, $entry->id])" :entry="$entry" />
+                                </details>
+                                <details>
+                                    <summary>Eliminar</summary>
+                                    <form method="post" action="{{ route('admin.catalog.destroy', [$catalog, $entry->id]) }}" class="form-stack" data-confirm="¿Eliminar este elemento del catálogo?">
+                                        @csrf @method('DELETE')
+                                        <div>
+                                            <label for="delete-reason-{{ $entry->id }}">Motivo de la eliminación</label>
+                                            <input name="reason" id="delete-reason-{{ $entry->id }}" maxlength="1500" required>
+                                        </div>
+                                        <button class="danger" type="submit">Eliminar</button>
+                                    </form>
+                                </details>
+                            @endif
                         </td>
                     </tr>
                 @endforeach

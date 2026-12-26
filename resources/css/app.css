@@ -841,6 +841,7 @@ summary { color: var(--link); cursor: pointer; }
 .admin-create-account { max-width: 42rem; }
 .admin-create-account .section-rule { margin-top: 1.25rem; }
 .admin-create-account .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .65rem; }
+.admin-catalog-form-page { max-width: 42rem; }
 .admin-target-layout { width: 100%; }
 .admin-user-summary { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--divider); }
 .admin-user-summary .author-large { flex: 0 0 auto; }
