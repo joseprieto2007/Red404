@@ -6,7 +6,7 @@
                 @csrf
                 <div><label for="badge-name">Nombre</label><input id="badge-name" name="name" value="{{ old('name') }}" maxlength="100" required></div>
                 <div><label for="badge-description">Descripción</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description') }}</textarea></div>
-                <div><label for="badge-color">Color</label><input id="badge-color" name="color" type="color" value="{{ old('color', '#0757b5') }}" required></div>
+                <div><label for="badge-color">Color hexadecimal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', '#0757b5') }}" required></div>
                 <div>
                     <label for="badge-icon-file">Archivo SVG</label>
                     <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,image/svg+xml">

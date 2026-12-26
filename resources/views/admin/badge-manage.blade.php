@@ -6,7 +6,7 @@
                 @csrf @method('PATCH')
                 <div><label for="badge-name">Nombre</label><input id="badge-name" name="name" value="{{ old('name', $badge->name) }}" maxlength="100" required></div>
                 <div><label for="badge-description">Descripción</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description', $badge->description) }}</textarea></div>
-                <div><label for="badge-color">Color del borde de la modal</label><input id="badge-color" name="color" type="color" value="{{ old('color', $badge->color) }}" required></div>
+                <div><label for="badge-color">Color hexadecimal del borde de la modal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', $badge->color) }}" required></div>
                 <div>
                     <label for="badge-icon-file">Reemplazar archivo SVG</label>
                     <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,image/svg+xml">
