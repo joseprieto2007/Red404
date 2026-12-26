@@ -40,7 +40,7 @@ test('the home feed searches and filters in real time', function () {
         ->call('clearFilters')
         ->assertSet('q', '')
         ->assertSet('category', '')
-        ->assertSet('filter', 'recent')
+        ->assertSet('filter', 'all')
         ->assertSee($other->title);
 });
 

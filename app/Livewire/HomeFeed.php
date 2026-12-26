@@ -42,8 +42,8 @@ class HomeFeed extends Component
     #[Url(as: 'type', except: '')]
     public string $type = '';
 
-    #[Url(as: 'filter', except: 'recent')]
-    public string $filter = 'recent';
+    #[Url(as: 'filter', except: 'all')]
+    public string $filter = 'all';
 
     public function updated(string $property): void
     {
@@ -99,7 +99,7 @@ class HomeFeed extends Component
         $tag = trim($this->tag);
         $type = trim($this->type);
         $selectedTypes = array_values(array_filter(explode(',', $type)));
-        $filter = array_key_exists($this->filter, PostController::FILTERS) ? $this->filter : 'recent';
+        $filter = array_key_exists($this->filter, PostController::FILTERS) ? $this->filter : 'all';
 
         $query = Post::visible()->select([
             'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'pinned_until', 'closed_at', 'created_at',
