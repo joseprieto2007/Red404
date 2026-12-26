@@ -3,13 +3,16 @@
         <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
             <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator(), 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR])>{{ $user->roleLabel() }}</span> · {{ \App\Models\User::compactCount($user->followers_count) }} {{ $user->followers_count === 1 ? 'seguidor' : 'seguidores' }}</p>
-            @if($user->badges->isNotEmpty())
+            @if($user->badges->isNotEmpty() || auth()->user()?->isAdministrator())
                 <div class="profile-badges" aria-label="Insignias de {{ $user->name }}">
                     @foreach($user->badges as $badge)
                         <button type="button" class="profile-badge" style="--badge-color: {{ $badge->color }}" data-badge-open="#badge-dialog-{{ $badge->id }}" aria-label="Ver insignia {{ $badge->name }}" title="{{ $badge->name }}">
                             {!! $badge->icon_svg !!}
                         </button>
                     @endforeach
+                    @if(auth()->user()?->isAdministrator())
+                        <a class="profile-badge profile-badge-add" href="{{ route('admin.users.edit', $user) }}" aria-label="Agregar insignia a {{ $user->name }}" title="Agregar insignia">+</a>
+                    @endif
                 </div>
                 @foreach($user->badges as $badge)
                     <dialog id="badge-dialog-{{ $badge->id }}" class="badge-dialog" style="--badge-color: {{ $badge->color }}">
