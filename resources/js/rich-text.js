@@ -77,13 +77,9 @@ const openVerificationDialog = (verificationUrl, emailUrl) => {
     form.method = 'dialog';
     const header = document.createElement('div');
     header.className = 'verification-dialog-header';
-    const icon = document.createElement('span');
-    icon.className = 'verification-dialog-icon';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = '!';
     const heading = document.createElement('h2');
     heading.textContent = 'Verifica tu correo';
-    header.append(icon, heading);
+    header.append(heading);
     const message = document.createElement('p');
     message.className = 'verification-dialog-message';
     message.textContent = 'Necesitas verificar tu correo electrónico para poder realizar esta acción.';

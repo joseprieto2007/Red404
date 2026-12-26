@@ -590,12 +590,11 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .standard-dialog.dialog-danger { border-color: var(--danger); }
 .standard-dialog.dialog-danger button.danger { background: var(--danger); border-color: var(--danger); color: var(--surface); font-weight: 600; }
 .standard-dialog.dialog-danger button.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 85%, black); border-color: color-mix(in srgb, var(--danger) 85%, black); color: var(--surface); }
-.standard-dialog.dialog-warning { border: 2px solid #d6a700; background: var(--surface); color: var(--ink); }
+.standard-dialog.dialog-warning { border: 1px solid #d6a700; border-top-width: 4px; background: var(--surface); color: var(--ink); }
 .verification-dialog { overflow: hidden; }
 .verification-dialog form { background: var(--surface); }
-.verification-dialog-header { display: flex; align-items: center; gap: .7rem; margin-block: -.25rem 1rem; }
+.verification-dialog-header { margin-block: -.25rem 1rem; }
 .verification-dialog-header h2 { margin: 0; }
-.verification-dialog-icon { display: inline-grid; width: 2rem; height: 2rem; flex: none; place-items: center; border-radius: 50%; background: #fff3bf; color: #594600; font-size: 1.25rem; font-weight: 800; line-height: 1; }
 .verification-dialog-message { margin-block-start: 0 !important; color: var(--ink) !important; font-weight: 600; }
 .verification-dialog-help { color: var(--muted) !important; font-size: .9rem; }
 .standard-dialog.dialog-warning .button.primary,
@@ -604,7 +603,6 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .standard-dialog.dialog-warning .button.primary:hover { border-color: #b78e00 !important; background: #b78e00 !important; color: #2b2100 !important; }
 [data-theme="dark"] .standard-dialog.dialog-warning { border-color: #927000; background: var(--surface); color: var(--ink); }
 [data-theme="dark"] .verification-dialog form { background: var(--surface); }
-[data-theme="dark"] .verification-dialog-icon { background: #3a2f0b; color: #f8df82; }
 [data-theme="dark"] .verification-dialog-message { color: var(--ink) !important; }
 [data-theme="dark"] .standard-dialog.dialog-warning .button.primary,
 [data-theme="dark"] .standard-dialog.dialog-warning .button.primary:hover,
