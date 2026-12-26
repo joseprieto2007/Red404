@@ -44,11 +44,12 @@ class ForumNotifications
             'id' => Str::uuid()->toString(),
             'type' => $type,
             'data' => array_filter([
+                'actor_id' => $actor->id,
                 'post_id' => $post?->id,
                 'answer_id' => $answer?->id,
                 'comment_id' => $comment?->id,
                 'reason' => $reason,
-                'post_title' => $type === 'followed-post' ? $post?->title : null,
+                'post_title' => $post?->title,
                 'post_author_username' => $type === 'followed-post' ? $actor->username : null,
             ], fn (mixed $value): bool => $value !== null),
         ]);

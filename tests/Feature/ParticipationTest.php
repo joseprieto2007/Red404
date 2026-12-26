@@ -22,7 +22,11 @@ test('a second user answers and the author receives a private notification', fun
     expect($answer->author_id)->toBe($visitor->id);
     expect($author->notifications()->sole()->type)->toBe('answer');
     $this->get(route('notifications.index'))->assertOk()->assertDontSee('Tu pregunta recibió una respuesta.');
-    $this->actingAs($author)->get(route('notifications.index'))->assertOk()->assertSee('Tu pregunta recibió una respuesta.');
+    $this->actingAs($author)->get(route('notifications.index'))
+        ->assertOk()
+        ->assertSeeText($visitor->name)
+        ->assertSeeText($post->title)
+        ->assertSeeText('comentó en');
 });
 
 test('the post author can mark several comments as answers including their own', function () {
@@ -272,7 +276,8 @@ test('users can follow profiles and receive new publication notifications', func
 
     $this->actingAs($follower)->get(route('notifications.index'))
         ->assertOk()
-        ->assertSeeText('@'.$author->username.' publicó')
+        ->assertSeeText($author->name)
+        ->assertSeeText('publicó')
         ->assertSeeText($post->title);
     $this->get(route('users.show', $follower->username))
         ->assertOk()->assertSee('class="notification-badge"', false);

@@ -600,6 +600,23 @@ window.addEventListener('pageshow', (event) => {
     if (event.persisted) window.location.reload();
 });
 
+const notificationsPage = document.querySelector('[data-notifications-page]');
+if (notificationsPage) {
+    let notificationsMarkedAsRead = false;
+    window.addEventListener('pagehide', () => {
+        if (notificationsMarkedAsRead) return;
+        notificationsMarkedAsRead = true;
+        fetch(notificationsPage.dataset.readAllUrl, {
+            method: 'PATCH',
+            keepalive: true,
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            },
+        });
+    });
+}
+
 const initImagePreviews = () => {
     document.querySelectorAll('.post-detail .rich-text img').forEach((image) => {
         if (image.dataset.lightboxReady === 'true') return;

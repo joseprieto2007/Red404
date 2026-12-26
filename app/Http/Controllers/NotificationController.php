@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ForumNotifications;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -18,15 +19,24 @@ class NotificationController extends Controller
         $items = $this->notifications->visible($request->user())
             ->orderByDesc('created_at')
             ->get();
+        $actors = User::query()
+            ->whereKey($items->pluck('data')->pluck('actor_id')->filter()->unique()->values())
+            ->get()
+            ->keyBy('id');
         $groups = $items
             ->groupBy(fn ($item): string => $item->type === 'like' && isset($item->data['post_id'])
                 ? 'like:'.$item->data['post_id']
                 : 'notification:'.$item->id)
-            ->map(fn (Collection $group): array => [
-                'notification' => $group->first(),
-                'count' => $group->count(),
-                'unread' => $group->whereNull('read_at')->count(),
-            ])
+            ->map(function (Collection $group) use ($actors): array {
+                $notification = $group->first();
+
+                return [
+                    'notification' => $notification,
+                    'actor' => $actors->get($notification->data['actor_id'] ?? null),
+                    'count' => $group->count(),
+                    'unread' => $group->whereNull('read_at')->count(),
+                ];
+            })
             ->values();
         $perPage = 20;
         $page = LengthAwarePaginator::resolveCurrentPage();
