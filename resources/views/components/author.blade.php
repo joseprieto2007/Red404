@@ -1,6 +1,6 @@
 @props(['user', 'large' => false, 'previewColor' => null, 'previewRoleLabel' => null])
 @php($role = $user?->roleModel())
-<span {{ $attributes->class(['author', 'author-large' => $large, 'role-'.($user?->role ?? 'user')]) }} style="--role-color: {{ $previewColor ?? $role?->color ?? 'transparent' }}; --post-role-color: {{ $role?->postColor() ?? 'transparent' }}">
+<span {{ $attributes->class(['author', 'author-large' => $large, 'role-'.($user?->role ?? 'user')]) }} style="--role-color: {{ $previewColor ?? $role?->color ?? 'var(--ink)' }}; --post-role-color: {{ $role?->postColor() ?? 'transparent' }}">
     @if($user)
         <a href="{{ route('users.show', $user->username) }}" aria-label="Perfil de {{ $user->name }}">
             <x-avatar :user="$user" />

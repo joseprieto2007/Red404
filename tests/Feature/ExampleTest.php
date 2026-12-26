@@ -34,11 +34,13 @@ test('accounts without profile photos show initials in profiles and publication 
 
     $this->actingAs($user)->get(route('users.show', $user->username))
         ->assertOk()
-        ->assertSeeText($user->initials());
+        ->assertSeeText($user->initials())
+        ->assertSee('--role-color: var(--ink)', escape: false);
 
     $this->get(route('posts.show', $post))
         ->assertOk()
-        ->assertSeeText($user->initials());
+        ->assertSeeText($user->initials())
+        ->assertSee('--role-color: var(--ink)', escape: false);
 });
 
 test('login and register use the compact auth layout without the site header', function () {
