@@ -114,7 +114,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function mayParticipate(string $permission): bool
     {
-        return $this->isActive() && isset(self::PARTICIPATION_PERMISSIONS[$permission])
+        $canParticipateWithoutVerification = in_array($permission, ['like', 'bookmark'], true);
+        $isEligible = $canParticipateWithoutVerification
+            ? $this->disabled_at === null && ! $this->suspended_until?->isFuture()
+            : $this->isActive();
+
+        return $isEligible && isset(self::PARTICIPATION_PERMISSIONS[$permission])
             && ! in_array($permission, $this->denied_permissions ?? [], true)
             && ($this->role === self::ROLE_USER || $this->hasPermissionTo($permission));
     }

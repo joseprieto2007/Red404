@@ -183,6 +183,24 @@ test('authors cannot like their own posts and suspended accounts cannot react', 
     $this->assertDatabaseCount('post_likes', 0);
 });
 
+test('unverified accounts can like and save without being able to publish', function () {
+    $post = Post::factory()->create();
+    $viewer = User::factory()->unverified()->create();
+
+    $this->actingAs($viewer);
+
+    Livewire::test(PostActions::class, ['postId' => $post->id])
+        ->call('toggleLike')
+        ->call('toggleBookmark')
+        ->assertSee('Guardado');
+
+    Livewire::test(PostLike::class, ['postId' => $post->id, 'canLike' => true])
+        ->call('toggle')
+        ->assertSet('liked', false);
+
+    $this->assertDatabaseHas('bookmarks', ['post_id' => $post->id, 'user_id' => $viewer->id]);
+});
+
 test('answers can be published, liked, solved and deleted through Livewire', function () {
     $question = Post::factory()->create();
     $visitor = User::factory()->create();
