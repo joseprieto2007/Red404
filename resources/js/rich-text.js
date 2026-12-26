@@ -75,11 +75,20 @@ const openVerificationDialog = (verificationUrl, emailUrl) => {
     dialog.className = 'standard-dialog dialog-warning verification-dialog';
     const form = document.createElement('form');
     form.method = 'dialog';
+    const header = document.createElement('div');
+    header.className = 'verification-dialog-header';
+    const icon = document.createElement('span');
+    icon.className = 'verification-dialog-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '!';
     const heading = document.createElement('h2');
     heading.textContent = 'Verifica tu correo';
+    header.append(icon, heading);
     const message = document.createElement('p');
+    message.className = 'verification-dialog-message';
     message.textContent = 'Necesitas verificar tu correo electrónico para poder realizar esta acción.';
     const help = document.createElement('p');
+    help.className = 'verification-dialog-help';
     help.textContent = 'Si escribiste mal tu correo, puedes cambiarlo desde la configuración de tu cuenta.';
     const actions = document.createElement('div');
     actions.className = 'standard-dialog-actions';
@@ -95,7 +104,7 @@ const openVerificationDialog = (verificationUrl, emailUrl) => {
     change.href = emailUrl;
     change.textContent = 'Cambiar correo';
     actions.append(cancel, change, verify);
-    form.append(heading, message, help, actions);
+    form.append(header, message, help, actions);
     dialog.append(form);
     document.body.append(dialog);
     const close = () => {
