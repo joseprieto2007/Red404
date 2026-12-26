@@ -291,6 +291,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .auth-message p + p { margin-top: .6rem; }
 .auth-message .notice { color: var(--ink); }
 .auth-message form[action*="verification-notification"] { justify-items: center; }
+.auth-message form[action*="verification-notification"] button { justify-self: center; }
 .auth-form { gap: .8rem; margin-block: .9rem 0; }
 .auth-form input:not([type="checkbox"]) { min-height: 2.35rem; }
 .auth-form [data-password-toggle] { min-height: 2.35rem; padding-inline: .65rem; font-size: .8rem; }
@@ -578,6 +579,32 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-pin-button:hover { border-color: var(--divider); background: var(--subtle); color: var(--link); }
 .post-pin-button .ui-icon, .post-pin-status .ui-icon { width: .9rem; height: .9rem; }
 .post-pin-status { color: var(--link); font-size: .75rem; }
+/* Confirmación y advertencia */
+.standard-dialog { width: min(28rem, calc(100% - 2rem)); max-width: calc(100% - 2rem); margin: auto; padding: 0; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); }
+.standard-dialog::backdrop { background: rgb(0 0 0 / .45); }
+.standard-dialog form { padding: 1.25rem; }
+.standard-dialog h2 { margin: 0; font-size: 1.1rem; }
+.standard-dialog p { margin: .45rem 0 1rem; color: var(--muted); }
+.standard-dialog input { width: 100%; min-height: 2.5rem; }
+.standard-dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
+.standard-dialog.dialog-danger { border-color: var(--danger); }
+.standard-dialog.dialog-danger button.danger { background: var(--danger); border-color: var(--danger); color: var(--surface); font-weight: 600; }
+.standard-dialog.dialog-danger button.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 85%, black); border-color: color-mix(in srgb, var(--danger) 85%, black); color: var(--surface); }
+.standard-dialog.dialog-warning { border-color: #d6a700; background: #fff3bf; color: #594600; }
+.standard-dialog.dialog-warning form { background: #fff3bf; }
+.standard-dialog.dialog-warning p { color: #594600; }
+.standard-dialog.dialog-warning .button.primary,
+.standard-dialog.dialog-warning .button.primary:hover,
+.standard-dialog.dialog-warning .button.primary:focus-visible { border-color: #d6a700 !important; background: #d6a700 !important; color: #3b2f00 !important; font-weight: 700; }
+.standard-dialog.dialog-warning .button.primary:hover { border-color: #b78e00 !important; background: #b78e00 !important; color: #2b2100 !important; }
+[data-theme="dark"] .standard-dialog.dialog-warning { border-color: #927000; background: #3a2f0b; color: #f8df82; }
+[data-theme="dark"] .standard-dialog.dialog-warning form { background: #3a2f0b; }
+[data-theme="dark"] .standard-dialog.dialog-warning p { color: #f8df82; }
+[data-theme="dark"] .standard-dialog.dialog-warning .button.primary,
+[data-theme="dark"] .standard-dialog.dialog-warning .button.primary:hover,
+[data-theme="dark"] .standard-dialog.dialog-warning .button.primary:focus-visible { border-color: #d6a700 !important; background: #d6a700 !important; color: #2b2100 !important; }
+
+/* Acción de fijar publicaciones */
 .post-pin-dialog { position: fixed; inset: 50% auto auto 50%; width: min(25rem, calc(100% - 2rem)); max-width: calc(100% - 2rem); margin: 0; padding: 0; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); transform: translate(-50%, -50%); }
 .post-pin-dialog::backdrop { background: rgb(0 0 0 / .45); }
 .post-pin-dialog form { padding: 1.25rem; }
@@ -592,20 +619,6 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-pin-actions { display: flex; justify-content: flex-end; gap: .5rem; padding: 0 1.25rem 1.25rem; }
 .post-pin-unpin.button.primary { border-color: #dc2626 !important; background: #dc2626 !important; color: #fff !important; font-weight: 700; }
 .post-pin-unpin.button.primary:hover { border-color: #b91c1c !important; background: #b91c1c !important; color: #fff !important; }
-.standard-dialog { width: min(28rem, calc(100% - 2rem)); max-width: calc(100% - 2rem); margin: auto; padding: 0; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); }
-.standard-dialog::backdrop { background: rgb(0 0 0 / .45); }
-.standard-dialog form { padding: 1.25rem; }
-.standard-dialog h2 { margin: 0; font-size: 1.1rem; }
-.standard-dialog p { margin: .45rem 0 1rem; color: var(--muted); }
-.standard-dialog input { width: 100%; min-height: 2.5rem; }
-.standard-dialog button.danger { background: var(--danger); border-color: var(--danger); color: var(--surface); font-weight: 600; }
-.standard-dialog button.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 85%, black); border-color: color-mix(in srgb, var(--danger) 85%, black); color: var(--surface); }
-.standard-dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
-.verification-dialog { border-color: #d6a700; }
-.verification-dialog .button.primary { border-color: #d6a700; background: #d6a700; color: #3b2f00; font-weight: 700; }
-.verification-dialog .button.primary:hover { border-color: #b78e00; background: #b78e00; color: #2b2100; }
-[data-theme="dark"] .verification-dialog { border-color: #927000; }
-[data-theme="dark"] .verification-dialog .button.primary { border-color: #d6a700; background: #d6a700; color: #2b2100; }
 @media (max-width: 35.99rem) {
     .publication-list > .post-row { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .post-stats { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .3rem; }

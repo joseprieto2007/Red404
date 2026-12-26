@@ -9,7 +9,7 @@ export async function highlightCode(container) {
 
 const openStandardDialog = ({ title, message, value = '', input = false, inputRequired = false, inputPlaceholder = '', confirmLabel = 'Aceptar', danger = false }) => new Promise((resolve) => {
     const dialog = document.createElement('dialog');
-    dialog.className = 'standard-dialog';
+    dialog.className = `standard-dialog ${danger ? 'dialog-danger' : 'dialog-confirmation'}`;
     const form = document.createElement('form');
     form.method = 'dialog';
     const heading = document.createElement('h2');
@@ -72,7 +72,7 @@ export const openPrompt = (message, value = '') => openStandardDialog({
 
 const openVerificationDialog = (verificationUrl, emailUrl) => {
     const dialog = document.createElement('dialog');
-    dialog.className = 'standard-dialog verification-dialog';
+    dialog.className = 'standard-dialog dialog-warning verification-dialog';
     const form = document.createElement('form');
     form.method = 'dialog';
     const heading = document.createElement('h2');
