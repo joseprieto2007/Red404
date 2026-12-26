@@ -19,7 +19,6 @@ class ForumNotifications
         'comment-reply' => 'Alguien respondió a tu comentario.',
         'comment-answer' => 'Tu comentario fue marcado como respuesta.',
         'accepted' => 'Tu respuesta fue marcada como solución.',
-        'like' => 'A alguien le gustó tu publicación.',
         'answer-like' => 'A alguien le gustó tu respuesta.',
         'removal' => 'Un miembro del equipo retiró contenido que publicaste.',
         'suspension' => 'Tu participación ha sido suspendida temporalmente.',
@@ -58,7 +57,7 @@ class ForumNotifications
     /** @return Builder<DatabaseNotification> */
     public function visible(User $user): Builder
     {
-        return $user->notifications()->getQuery()->where(function (Builder $notifications): void {
+        return $user->notifications()->getQuery()->whereNotIn('type', ['like'])->where(function (Builder $notifications): void {
             $notifications->whereNull('data->post_id')
                 ->orWhere(function (Builder $activity): void {
                     $activity->whereExists(Post::visible()->whereColumn('posts.id', 'notifications.data->post_id')->selectRaw('1'))

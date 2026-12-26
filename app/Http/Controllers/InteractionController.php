@@ -54,13 +54,13 @@ class InteractionController extends Controller
                 $answer === null ? 'post_likes' : 'answer_likes',
                 [$answer === null ? 'post_id' : 'answer_id' => $target->id, 'user_id' => $user->id],
             );
-            if ($added) {
+            if ($added && $answer !== null) {
                 $this->notifications->send(
                     $target->author,
                     $user,
-                    $answer === null ? 'like' : 'answer-like',
+                    'answer-like',
                     $locked,
-                    $answer === null ? null : $target,
+                    $target,
                 );
             }
         });

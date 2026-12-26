@@ -49,11 +49,6 @@ class NotificationController extends Controller
         $record = $this->notifications->visible($request->user())->findOrFail($notification);
         $query = $this->notifications->visible($request->user())
             ->whereKey($record->id);
-        if ($record->type === 'like' && isset($record->data['post_id'])) {
-            $query = $this->notifications->visible($request->user())
-                ->where('type', 'like')
-                ->where('data->post_id', $record->data['post_id']);
-        }
         $query->whereNull('read_at')->update(['read_at' => now()]);
 
         return back()->with('status', 'Notificación marcada como leída.');

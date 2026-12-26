@@ -36,8 +36,6 @@
                                                     @if($item->type === 'followed-post' && isset($item->data['post_title']))
                                                         <strong>{{ '@'.$item->data['post_author_username'] }}</strong> publicó
                                                         <strong>{{ $item->data['post_title'] }}</strong>
-                                                    @elseif($item->type === 'like' && $group['count'] > 1)
-                                                        A {{ $group['count'] }} personas les gustó tu publicación.
                                                     @else
                                                         {{ $labels[$item->type] }}
                                                     @endif

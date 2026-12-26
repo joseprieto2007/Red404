@@ -596,6 +596,10 @@ document.addEventListener('click', (event) => {
     if (closeButton) closeButton.closest('dialog')?.close();
 });
 
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) window.location.reload();
+});
+
 const initImagePreviews = () => {
     document.querySelectorAll('.post-detail .rich-text img').forEach((image) => {
         if (image.dataset.lightboxReady === 'true') return;
