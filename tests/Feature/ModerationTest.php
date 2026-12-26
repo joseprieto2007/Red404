@@ -274,6 +274,7 @@ test('the tag catalog has the same management and status controls', function () 
         ->get(route('admin.catalog.index', 'tags'))
         ->assertOk()
         ->assertSee('Crear etiqueta')
+        ->assertSee('Estado')
         ->assertSee('Gestionar');
 
     $this->actingAs($administrator)->withSession($session)

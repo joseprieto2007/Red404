@@ -1,16 +1,14 @@
 @php($title = $catalog === 'categories' ? 'Categorías' : 'Etiquetas')
 <x-admin-layout :title="$title">
     <x-admin-search :url="route('admin.catalog.index', $catalog)" :label="'Buscar '.mb_strtolower($title)">
-        @if($catalog === 'categories')
-            <div>
-                <label for="state">Estado</label>
-                <select name="state" id="state">
-                    <option value="">Todas</option>
-                    <option value="active" @selected(request()->query('state') === 'active')>Disponibles</option>
-                    <option value="disabled" @selected(request()->query('state') === 'disabled')>Deshabilitadas</option>
-                </select>
-            </div>
-        @endif
+        <div>
+            <label for="state">Estado</label>
+            <select name="state" id="state">
+                <option value="">Todas</option>
+                <option value="active" @selected(request()->query('state') === 'active')>Disponibles</option>
+                <option value="disabled" @selected(request()->query('state') === 'disabled')>Deshabilitadas</option>
+            </select>
+        </div>
     </x-admin-search>
     <div class="paginated-list-state">
         <div class="paginated-list-skeleton" aria-hidden="true">@for($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++)<div class="paginated-skeleton-row"><span class="skeleton-block skeleton-title"></span><span class="skeleton-block skeleton-line"></span><span class="skeleton-block skeleton-meta-line"></span></div>@endfor</div>
