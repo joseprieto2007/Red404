@@ -64,7 +64,6 @@
                         </div>
                     @endif
                     <p class="profile-bio whitespace-pre-line">{{ \Illuminate\Support\Str::limit($previewBio, 180) }}</p>
-                    <a class="profile-bio-toggle" href="#" onclick="return false;">Leer más</a>
                 </aside>
             </div>
 
@@ -89,21 +88,25 @@
 
             <div class="role-preview-example">
                 <h3>Vista en lista</h3>
-                <article class="role-preview-real-list post-row">
-                    <div class="post-stats"><div class="post-stat"><strong>0</strong><span>soluciones</span></div><div class="post-stat"><strong>0</strong><span>Me gusta</span></div></div>
-                    <div class="post-row-content">
-                        <div class="post-row-kicker">{{ $previewPost ? \App\Models\Post::TYPE_LABELS[$previewPost->type] : 'Aporte' }}&nbsp;&nbsp; {{ $previewPost?->tags?->first()?->name ?? 'Test' }}</div>
-                        <h4><a href="#" onclick="return false;">{{ $previewPost?->title ?? 'Lorem text example' }}</a></h4>
-                        <p class="post-excerpt">{{ \Illuminate\Support\Str::limit($previewPost?->body_text ?? 'Lorem ipsum dolor sit amet consectetur adipiscing elit parturient pellentesque, lectus tincidunt porttitor lacus lobortis fermentum conubia.', 180) }}</p>
-                        <div class="post-row-footer">
-                            <span class="post-row-tags">{{ $previewPost?->tags?->first()?->name ?? 'test' }}</span>
-                            @if($previewUser)
-                                <x-author :user="$previewUser" :preview-color="old('color', $role->color)" :preview-role-label="old('label', $role->displayLabel())" />
-                            @endif
-                            <small>{{ $previewPost?->created_at?->format('d/m/Y') ?? '25/12/2026' }}</small>
+                <ul class="post-list publication-list role-preview-real-list">
+                    <li class="post-row">
+                        <div class="post-stats"><div class="post-stat"><strong>0</strong><span>soluciones</span></div><div class="post-stat"><strong>0</strong><span>Me gusta</span></div></div>
+                        <div class="post-row-content">
+                            <div class="post-row-kicker"><span>{{ $previewPost ? \App\Models\Post::TYPE_LABELS[$previewPost->type] : 'Aporte' }}</span><span>{{ $previewPost?->tags?->first()?->name ?? 'Test' }}</span></div>
+                            <h4><a href="#" onclick="return false;">{{ $previewPost?->title ?? 'Lorem text example' }}</a></h4>
+                            <p class="post-excerpt">{{ \Illuminate\Support\Str::limit($previewPost?->body_text ?? 'Lorem ipsum dolor sit amet consectetur adipiscing elit parturient pellentesque, lectus tincidunt porttitor lacus lobortis fermentum conubia.', 180) }}</p>
+                            <div class="post-row-footer">
+                                <ul class="post-row-tags"><li>{{ $previewPost?->tags?->first()?->name ?? 'test' }}</li></ul>
+                                <div class="post-row-meta">
+                                    @if($previewUser)
+                                        <x-author :user="$previewUser" :preview-color="old('color', $role->color)" :preview-role-label="old('label', $role->displayLabel())" />
+                                    @endif
+                                    <small>{{ $previewPost?->created_at?->format('d/m/Y') ?? '25/12/2026' }}</small>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </article>
+                    </li>
+                </ul>
             </div>
 
             <p class="muted">En tema oscuro el sistema aclara automáticamente los colores para conservar el contraste.</p>

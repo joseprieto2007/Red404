@@ -935,7 +935,8 @@ summary { color: var(--link); cursor: pointer; }
 .role-preview-real-post .post-heading h4 { margin: .5rem 0 .65rem; color: var(--ink); font-size: 1.35rem; }
 .role-preview-real-post .post-meta { display: flex; align-items: center; gap: .5rem; }
 .role-preview-real-post > .role-preview-post-excerpt { margin: .85rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
-.role-preview-real-list { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: start; gap: .75rem; margin: 0; padding: 1rem; border: 1px solid var(--divider); border-radius: 7px; background: color-mix(in srgb, var(--surface) 92%, var(--post-role-color) 8%); }
+.role-preview-real-list { margin: 0; border: 1px solid var(--divider); border-radius: 7px; background: color-mix(in srgb, var(--surface) 92%, var(--post-role-color) 8%); }
+.role-preview-real-list .post-row { padding: 1rem .75rem; }
 .role-preview-real-list .post-stats { display: grid; }
 .role-preview-real-list .post-row-content h4 { margin: .35rem 0 0; }
 .role-preview-real-list .post-row-content h4 a { color: var(--link); font-size: 1.05rem; text-decoration: none; }
@@ -943,7 +944,7 @@ summary { color: var(--link); cursor: pointer; }
 .role-swatch { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .35rem; border-radius: 50%; background: var(--role-color); vertical-align: middle; }
 .table-region small { display: block; font-weight: 400; }
 @media (min-width: 64rem) {
-    .role-editor-layout { grid-template-columns: minmax(20rem, 1fr) minmax(30rem, 40rem); gap: 2rem; }
+    .role-editor-layout { grid-template-columns: minmax(20rem, 1fr) minmax(36rem, 48rem); gap: 2rem; }
     .role-preview-panel { position: sticky; top: 1rem; }
 }
 .admin-catalog-form-page { max-width: 42rem; }
