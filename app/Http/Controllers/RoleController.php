@@ -38,7 +38,7 @@ class RoleController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $input = $this->validated($request);
-        $role = Role::create($this->attributes($input) + ['sort_order' => (int) Role::query()->max('sort_order') + 1]);
+        $role = Role::create($this->attributes($input, isNewRole: true) + ['sort_order' => (int) Role::query()->max('sort_order') + 1]);
         $role->syncPermissions($input['permissions'] ?? []);
 
         return redirect()->route('admin.roles')->with('status', 'El rol fue creado correctamente.');
@@ -115,15 +115,18 @@ class RoleController extends Controller
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    private function attributes(array $input): array
+    private function attributes(array $input, bool $isNewRole = false): array
     {
+        $postColor = $input['post_color'] ?? null;
+
         return [
             'name' => Str::lower($input['name']),
             'label' => Str::squish($input['label']),
             'description' => $input['description'] ?? null,
             'color' => $input['color'],
-            'post_color_enabled' => (bool) ($input['post_color_enabled'] ?? false),
-            'post_color' => $input['post_color'] ?? null,
+            'post_color_enabled' => (bool) ($input['post_color_enabled'] ?? false)
+                || ($isNewRole && is_string($postColor) && $postColor !== ''),
+            'post_color' => $postColor,
             'guard_name' => 'web',
         ];
     }

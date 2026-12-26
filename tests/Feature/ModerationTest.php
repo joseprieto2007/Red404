@@ -435,6 +435,21 @@ test('administrators can create roles with permissions and publication colors', 
         ->and($role->hasPermissionTo('moderate-content'))->toBeTrue();
 });
 
+test('a new role enables its publication color when a color is submitted directly', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+
+    $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->post(route('admin.roles.store'), [
+            'name' => 'colored-helper',
+            'label' => 'Ayudante con color',
+            'color' => '#469F64',
+            'post_color' => '#DCEFE1',
+        ])->assertRedirectToRoute('admin.roles');
+
+    $role = Role::query()->where('name', 'colored-helper')->firstOrFail();
+    expect($role->postColor())->toBe('#DCEFE1');
+});
+
 test('new roles default to regular user permissions without publication color', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
 
