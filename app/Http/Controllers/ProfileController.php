@@ -117,7 +117,6 @@ class ProfileController extends Controller
 
         return view('users.show', [
             'user' => $user,
-            'totalAccounts' => User::query()->count(),
             'tab' => $tab,
             'counts' => $counts,
             'items' => $items,

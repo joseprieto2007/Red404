@@ -345,7 +345,7 @@ test('administrators can create and assign badges to an account', function () {
     $this->get(route('users.show', $target->username))
         ->assertOk()
         ->assertSee('Ver insignia Primera cuenta')
-        ->assertSee('1/2 cuentas tienen esta insignia.');
+        ->assertSee('Insignia única');
 });
 
 test('the last active administrator cannot be disabled or demoted', function () {
