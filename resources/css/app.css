@@ -407,6 +407,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .admin-badge-option { display: inline-flex; align-items: center; gap: .5rem; margin: 0; padding: .45rem .65rem; border: 1px solid var(--divider); border-radius: 6px; background: color-mix(in srgb, var(--subtle) 70%, transparent); cursor: pointer; }
 .admin-badge-option:hover { border-color: var(--focus); background: var(--subtle); }
 .admin-badge-option input { margin: 0; }
+.badge-editor-preview { display: grid; justify-items: center; gap: .5rem; padding: 1rem; border: 1px dashed var(--divider); border-radius: 8px; background: color-mix(in srgb, var(--subtle) 65%, transparent); text-align: center; }
+.badge-editor-preview .badge-icon { width: 64px; height: 64px; }
+.badge-editor-preview .badge-icon svg { width: 64px; height: 64px; }
 .profile-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .9rem; }
 .profile-heading h1 { margin: 0; }
 .profile-heading-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

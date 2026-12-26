@@ -612,5 +612,45 @@ const initImagePreviews = () => {
     });
 };
 
+const initBadgePreview = () => {
+    const fileInput = document.querySelector('#badge-icon-file');
+    const svgInput = document.querySelector('#badge-icon-svg');
+    const preview = document.querySelector('#badge-preview-icon');
+    const empty = document.querySelector('#badge-preview-empty');
+    const color = document.querySelector('#badge-color');
+    if (!fileInput || !svgInput || !preview || preview.dataset.ready === 'true') return;
+    preview.dataset.ready = 'true';
+    let fileSvg = '';
+
+    const render = (svg) => {
+        const documentFragment = new DOMParser().parseFromString(svg, 'image/svg+xml');
+        const root = documentFragment.documentElement;
+        if (!root || root.nodeName.toLowerCase() !== 'svg' || documentFragment.querySelector('parsererror')) {
+            preview.replaceChildren();
+            empty.hidden = false;
+            return;
+        }
+        root.querySelectorAll('script, style, foreignObject, [onload], [onclick], [onerror]').forEach((node) => node.remove());
+        root.querySelectorAll('[href], [xlink\\:href]').forEach((node) => {
+            ['href', 'xlink:href'].forEach((attribute) => {
+                const value = node.getAttribute(attribute);
+                if (value && !value.startsWith('#')) node.removeAttribute(attribute);
+            });
+        });
+        preview.innerHTML = root.outerHTML;
+        empty.hidden = true;
+    };
+    const update = () => render(fileSvg || svgInput.value.trim());
+
+    fileInput.addEventListener('change', async () => {
+        fileSvg = fileInput.files?.[0] ? await fileInput.files[0].text() : '';
+        update();
+    });
+    svgInput.addEventListener('input', update);
+    color?.addEventListener('input', () => { preview.style.setProperty('--badge-color', color.value); });
+    update();
+};
+
 initImagePreviews();
+initBadgePreview();
 document.addEventListener('livewire:navigated', initImagePreviews);

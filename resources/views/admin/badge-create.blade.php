@@ -17,6 +17,11 @@
                     <textarea id="badge-icon-svg" name="icon_svg" rows="8" maxlength="100000" placeholder="<svg viewBox=&quot;0 0 24 24&quot;>...</svg>">{{ old('icon_svg') }}</textarea>
                     <small>Opcional. Si subes un archivo y pegas código, se usará el archivo. El SVG debe ser autocontenido y sin scripts.</small>
                 </div>
+                <div class="badge-editor-preview" aria-live="polite">
+                    <strong>Vista previa</strong>
+                    <span id="badge-preview-icon" class="badge-icon" style="--badge-color: {{ old('color', '#0757b5') }}"></span>
+                    <span id="badge-preview-empty" class="muted">Agrega un archivo o código SVG para previsualizarlo.</span>
+                </div>
                 <button class="primary" type="submit">Guardar insignia</button>
             </form>
         </section>
