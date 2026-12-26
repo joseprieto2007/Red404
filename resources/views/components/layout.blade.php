@@ -36,19 +36,19 @@
 </head>
     <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    @auth
-        @unless(auth()->user()->hasVerifiedEmail())
-            <div class="email-verification-banner" role="status">
-                <div class="shell icon-label">
-                    <x-ui-icon name="mail" />
-                    <span>Tu correo electrónico está pendiente de verificación.</span>
-                    <a href="{{ route('verification.notice') }}">Verificar correo</a>
-                </div>
-            </div>
-        @endunless
-    @endauth
     @if($header)
         <header @class(['site-header', 'site-header-home' => request()->routeIs('home')])>
+            @auth
+                @unless(auth()->user()->hasVerifiedEmail())
+                    <div class="email-verification-banner" role="status">
+                        <div class="shell icon-label">
+                            <x-ui-icon name="mail" />
+                            <span>Tu correo electrónico está pendiente de verificación.</span>
+                            <a href="{{ route('verification.notice') }}">Verificar correo</a>
+                        </div>
+                    </div>
+                @endunless
+            @endauth
             <nav class="shell flex flex-wrap items-center gap-x-3 gap-y-2 py-3" aria-label="Navegación principal">
                 @unless(request()->routeIs('home'))
                     <a href="{{ route('home') }}" aria-label="Red404, inicio"><x-logo class="w-14" /></a>
@@ -72,6 +72,14 @@
                 @endauth
             </nav>
         </header>
+    @elseif(auth()->check() && ! auth()->user()->hasVerifiedEmail())
+        <div class="email-verification-banner" role="status">
+            <div class="shell icon-label">
+                <x-ui-icon name="mail" />
+                <span>Tu correo electrónico está pendiente de verificación.</span>
+                <a href="{{ route('verification.notice') }}">Verificar correo</a>
+            </div>
+        </div>
     @endif
     @if(session('status') || (isset($errors) && $errors->any()))
         <div class="toast-region">
