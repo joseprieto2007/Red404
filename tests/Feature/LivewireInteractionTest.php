@@ -64,6 +64,7 @@ test('pinned posts are prioritized only in the all feed view', function () {
         'title' => 'Publicación fijada',
         'created_at' => now()->subDay(),
         'pinned_until' => now()->addDay(),
+        'pin_duration_hours' => 80,
     ]);
     $recent = Post::factory()->create([
         'title' => 'Publicación reciente',
@@ -77,7 +78,9 @@ test('pinned posts are prioritized only in the all feed view', function () {
         ->assertSee($pinned->title)
         ->assertSee($recent->title)
         ->assertSee('data-pin-open', escape: false)
-        ->assertSeeHtml('name="duration" value="24" checked')
+        ->assertSeeHtml('value="custom" data-pin-custom-radio checked')
+        ->assertSeeHtml('name="custom_duration"')
+        ->assertSeeHtml('value="80"')
         ->assertSee('Editar periodo')
         ->assertSee('Quitar fijado');
 });

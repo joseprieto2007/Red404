@@ -102,7 +102,7 @@ class HomeFeed extends Component
         $filter = array_key_exists($this->filter, PostController::FILTERS) ? $this->filter : 'all';
 
         $query = Post::visible()->select([
-            'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'pinned_until', 'closed_at', 'created_at',
+            'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'pinned_until', 'pin_duration_hours', 'closed_at', 'created_at',
         ])->with([
             'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
             'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
