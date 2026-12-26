@@ -409,7 +409,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .admin-badge-option input { margin: 0; }
 .badge-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .8fr); gap: 1.5rem; align-items: start; }
 .badge-editor-preview-panel { position: sticky; top: 1rem; align-self: start; min-height: 20rem; padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--divider); }
-.badge-editor-preview-panel > h2 { margin-bottom: 3rem; }
+.badge-editor-preview-panel > h2 { margin: 0; padding-bottom: 3rem; }
 .badge-editor-modal-preview { max-width: 22rem; margin: 0 auto; border: 3px solid var(--badge-color); border-radius: 10px; background-color: var(--surface); background-image: linear-gradient(135deg, color-mix(in srgb, var(--badge-color) 22%, transparent), transparent 42%), linear-gradient(315deg, color-mix(in srgb, var(--badge-color) 16%, transparent), transparent 55%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--badge-color) 5%, transparent) 0 2px, transparent 2px 6px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--badge-color) 4%, transparent) 0 2px, transparent 2px 6px); box-shadow: 0 1rem 3rem rgb(0 0 0 / .2), 0 0 0 1px color-mix(in srgb, var(--badge-color) 35%, transparent); }
 .badge-editor-modal-preview .badge-dialog-content { min-height: 16rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .badge-editor-modal-preview .badge-dialog-icon { margin-block: .75rem 1rem; }
