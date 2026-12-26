@@ -22,20 +22,25 @@
                                     @php($isUnread = $group['unread'] > 0)
                                     <tr @class(['notification-table-row', 'is-unread' => $isUnread])>
                                         <td>
-                                            @if($group['actor'])
-                                                <div class="notification-actor"><x-author :user="$group['actor']" /></div>
-                                            @endif
-                                            @if(isset($item->data['answer_id']))
-                                                <span>comentó en </span><a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] ?? $labels[$item->type] }}</a>
-                                            @elseif(isset($item->data['post_id']))
+                                            <div class="notification-message">
+                                                @if($group['actor'])
+                                                    <span class="notification-actor"><x-author :user="$group['actor']" /></span>
+                                                @endif
+                                                @if(isset($item->data['answer_id']))
+                                                    <span>comentó en</span>
+                                                    <a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] ?? $labels[$item->type] }}</a>
+                                                @elseif(isset($item->data['post_id']))
                                                     @if($item->type === 'followed-post' && isset($item->data['post_title']))
-                                                        publicó <a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] }}</a>
+                                                        <span>publicó</span>
+                                                        <a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] }}</a>
                                                     @else
-                                                        <span>comentó en </span><a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] ?? $labels[$item->type] }}</a>
+                                                        <span>comentó en</span>
+                                                        <a href="{{ route('posts.show', $item->data['post_id']) }}">{{ $item->data['post_title'] ?? $labels[$item->type] }}</a>
                                                     @endif
-                                            @else
-                                                {{ $labels[$item->type] }}
-                                            @endif
+                                                @else
+                                                    <span>{{ $labels[$item->type] }}</span>
+                                                @endif
+                                            </div>
                                             @if(isset($item->data['reason']))<small class="notification-reason">{{ $item->data['reason'] }}</small>@endif
                                         </td>
                                         <td><time datetime="{{ $item->created_at?->toAtomString() }}">{{ $item->created_at?->format('d/m/Y H:i') }}</time></td>
