@@ -15,6 +15,11 @@
                     <p>Busca «Verifica tu correo en Red404» en el registro y abre el enlace en este navegador.</p>
                 @else
                     <p>Abre el enlace que enviamos a tu correo para poder participar en el foro. Si no lo encuentras, revisa la carpeta de correo no deseado.</p>
+                    <form method="post" action="{{ route('verification.send') }}" class="form-stack">
+                        @csrf
+                        <button class="primary" type="submit">Reenviar correo de verificación</button>
+                    </form>
+                    <p class="muted">¿Escribiste mal tu correo? <a href="{{ route('account.edit', ['section' => 'correo']) }}">Cámbialo desde tu cuenta</a>.</p>
                 @endif
             </div>
         </section>

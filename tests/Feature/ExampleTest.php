@@ -98,11 +98,17 @@ test('the email verification notice stays inside the auth card with only a messa
         ->assertSee('auth-shell', false)
         ->assertSee('auth-card', false)
         ->assertDontSee('auth-form', false)
-        ->assertDontSee('<form', false)
-        ->assertDontSee('<input', false)
+        ->assertSee('action="'.route('verification.send').'"', false)
+        ->assertSee('method="post"', false)
         ->assertDontSee('site-header', false)
         ->assertSeeText('Verifica tu correo electrónico')
-        ->assertSeeText('Abre el enlace que enviamos a tu correo');
+        ->assertSeeText('Abre el enlace que enviamos a tu correo')
+        ->assertSeeText('Reenviar correo de verificación')
+        ->assertSeeText('Cámbialo desde tu cuenta');
+
+    $this->actingAs($user)->post(route('verification.send'))
+        ->assertRedirect()
+        ->assertSessionHas('status');
 
     $user->forceFill(['email_verified_at' => now()])->save();
 

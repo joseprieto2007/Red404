@@ -22,6 +22,14 @@
                     </form>
                 @endif
             </div>
+        @elseif($verificationRequired)
+            <div class="discussion-compose">
+                <button type="button" class="discussion-action icon-label" data-verification-required
+                    data-verification-url="{{ route('verification.notice') }}" data-email-url="{{ route('account.edit', ['section' => 'correo']) }}"
+                    aria-label="Verifica tu correo para comentar">
+                    <x-ui-icon name="comment" /> Comentar
+                </button>
+            </div>
         @elseif(auth()->guest())
             <div class="discussion-compose">
                 <a class="discussion-action icon-label" href="{{ route('login') }}" aria-label="Inicia sesión para comentar">

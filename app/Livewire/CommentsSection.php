@@ -242,6 +242,7 @@ class CommentsSection extends Component
             'replyChildren' => $replyChildren,
             'reportedCommentIds' => $reportedCommentIds,
             'canReply' => $user !== null && Gate::forUser($user)->allows('reply', $post),
+            'verificationRequired' => $user !== null && ! $user->hasVerifiedEmail() && $post->isOpen(),
             'commentText' => app(CommentText::class),
         ]);
     }

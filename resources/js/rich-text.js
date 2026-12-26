@@ -70,6 +70,54 @@ export const openPrompt = (message, value = '') => openStandardDialog({
     confirmLabel: 'Guardar',
 });
 
+const openVerificationDialog = (verificationUrl, emailUrl) => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'standard-dialog';
+    const form = document.createElement('form');
+    form.method = 'dialog';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Verifica tu correo';
+    const message = document.createElement('p');
+    message.textContent = 'Necesitas verificar tu correo electrónico para poder realizar esta acción.';
+    const help = document.createElement('p');
+    help.textContent = 'Si escribiste mal tu correo, puedes cambiarlo desde la configuración de tu cuenta.';
+    const actions = document.createElement('div');
+    actions.className = 'standard-dialog-actions';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancelar';
+    const verify = document.createElement('a');
+    verify.className = 'button primary';
+    verify.href = verificationUrl;
+    verify.textContent = 'Verificar correo';
+    const change = document.createElement('a');
+    change.className = 'button';
+    change.href = emailUrl;
+    change.textContent = 'Cambiar correo';
+    actions.append(cancel, change, verify);
+    form.append(heading, message, help, actions);
+    dialog.append(form);
+    document.body.append(dialog);
+    const close = () => {
+        dialog.close();
+        dialog.remove();
+    };
+    cancel.addEventListener('click', close);
+    dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        close();
+    }, { once: true });
+    dialog.showModal();
+    cancel.focus();
+};
+
+document.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-verification-required]');
+    if (!button) return;
+    event.preventDefault();
+    openVerificationDialog(button.dataset.verificationUrl, button.dataset.emailUrl);
+});
+
 document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-copy-code], [data-copy-link]');
     if (!button) return;

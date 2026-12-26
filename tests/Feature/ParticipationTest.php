@@ -126,6 +126,16 @@ test('guests see comment, like and save buttons that lead to login', function ()
         ->assertDontSee('wire:click="toggleBookmark"', false);
 });
 
+test('unverified users see the comment button and are asked to verify before using it', function () {
+    $user = User::factory()->unverified()->create();
+    $post = Post::factory()->create();
+
+    $this->actingAs($user)->get(route('posts.show', $post))
+        ->assertOk()
+        ->assertSee('data-verification-required', false)
+        ->assertSeeText('Comentar');
+});
+
 test('comments render escaped inline code and safe links', function () {
     $post = Post::factory()->create();
     $visitor = User::factory()->create();
