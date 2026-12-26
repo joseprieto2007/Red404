@@ -418,10 +418,12 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-editor-modal-preview .badge-dialog-icon { margin-block: .75rem 1rem; }
 .badge-editor-modal-preview #badge-preview-empty { margin-block: -.5rem .75rem; }
 .badge-creator { --creator-gold: #d6a84f; }
-.badge-dialog.badge-creator, .badge-editor-modal-preview.badge-creator { background-image: linear-gradient(135deg, color-mix(in srgb, var(--creator-gold) 34%, transparent), transparent 42%), linear-gradient(315deg, color-mix(in srgb, var(--creator-gold) 26%, transparent), transparent 55%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--creator-gold) 10%, transparent) 0 2px, transparent 2px 6px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--creator-gold) 9%, transparent) 0 2px, transparent 2px 6px); background-size: 180% 180%, 180% 180%, 8px 8px, 8px 8px; animation: creator-badge-background 8s ease-in-out infinite alternate; }
+.badge-dialog.badge-creator, .badge-editor-modal-preview.badge-creator { position: relative; overflow: hidden; isolation: isolate; background: var(--surface); }
+.badge-dialog.badge-creator::before, .badge-editor-modal-preview.badge-creator::before { position: absolute; inset: -50%; z-index: 0; background-image: linear-gradient(135deg, color-mix(in srgb, var(--creator-gold) 34%, transparent), transparent 42%), linear-gradient(315deg, color-mix(in srgb, var(--creator-gold) 26%, transparent), transparent 55%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--creator-gold) 10%, transparent) 0 2px, transparent 2px 6px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--creator-gold) 9%, transparent) 0 2px, transparent 2px 6px); content: ""; animation: creator-badge-background 18s linear infinite; }
+.badge-dialog.badge-creator .badge-dialog-content, .badge-editor-modal-preview.badge-creator .badge-dialog-content { z-index: 1; }
 @keyframes creator-badge-background {
-    from { background-position: 0% 0%, 100% 100%, 0 0, 0 0; }
-    to { background-position: 100% 100%, 0% 0%, 8px 8px, -8px -8px; }
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 @media (max-width: 760px) {
     .badge-editor-layout { grid-template-columns: 1fr; }
