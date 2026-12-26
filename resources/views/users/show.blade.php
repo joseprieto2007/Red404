@@ -11,7 +11,7 @@
                         </button>
                     @endforeach
                     @if(auth()->user()?->isAdministrator())
-                        <a class="profile-badge profile-badge-add" href="{{ route('admin.users.edit', $user) }}" aria-label="Agregar insignia a {{ $user->name }}" title="Agregar insignia">+</a>
+                        <a class="profile-badge profile-badge-add" href="{{ route('admin.users.edit', $user) }}" aria-label="Agregar insignia a {{ $user->name }}" title="Agregar insignia"><x-ui-icon name="plus" /></a>
                     @endif
                 </div>
                 @foreach($user->badges as $badge)
