@@ -290,6 +290,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .auth-message p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .auth-message p + p { margin-top: .6rem; }
 .auth-message .notice { color: var(--ink); }
+.auth-message .verification-email-change { text-align: center; }
 .auth-message form[action*="verification-notification"] { justify-items: center; }
 .auth-message form[action*="verification-notification"] button { justify-self: center; }
 .auth-form { gap: .8rem; margin-block: .9rem 0; }

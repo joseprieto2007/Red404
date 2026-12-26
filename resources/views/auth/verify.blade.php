@@ -19,7 +19,7 @@
                         @csrf
                         <button class="primary" type="submit">Reenviar correo de verificación</button>
                     </form>
-                    <p class="muted">¿Escribiste mal tu correo? <a href="{{ route('account.edit', ['section' => 'correo']) }}">Cámbialo desde tu cuenta</a>.</p>
+                    <p class="muted verification-email-change">¿Escribiste mal tu correo? <a href="{{ route('account.edit', ['section' => 'correo']) }}">Cámbialo desde tu cuenta</a>.</p>
                 @endif
             </div>
         </section>
