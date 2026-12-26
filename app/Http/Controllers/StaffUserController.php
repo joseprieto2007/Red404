@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ChangeAccountStatus;
+use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
 use App\Models\Post;
 use App\Models\User;
@@ -113,7 +114,7 @@ class StaffUserController extends Controller
         return back()->with('status', 'La insignia fue retirada de la cuenta.');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SyncRoleBadges $syncRoleBadges): RedirectResponse
     {
         $input = $request->validate([
             'name' => ['required', 'string', 'max:80'],
@@ -135,6 +136,7 @@ class StaffUserController extends Controller
             'role' => $input['role'],
             'email_verified_at' => now(),
         ])->save();
+        $syncRoleBadges->forUser($user->fresh());
 
         return redirect()->route('admin.users.edit', $user)->with('status', 'La cuenta fue creada correctamente.');
     }

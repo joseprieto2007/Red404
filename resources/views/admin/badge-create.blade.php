@@ -8,6 +8,24 @@
                 <div><label for="badge-description">Descripción</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description') }}</textarea></div>
                 <div><label for="badge-color">Color hexadecimal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', '#0757b5') }}" required></div>
                 <div>
+                    <label for="badge-rule-type">Regla de asignación</label>
+                    <select id="badge-rule-type" name="rule_type" required>
+                        @foreach(\App\Models\Badge::RULE_TYPES as $key => $label)
+                            <option value="{{ $key }}" @selected(old('rule_type', 'manual') === $key) @disabled(! in_array($key, ['manual', 'role'], true))>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="badge-rule-value">Rol requerido</label>
+                    <select id="badge-rule-value" name="rule_value">
+                        <option value="">Selecciona un rol</option>
+                        @foreach(\App\Models\User::ROLE_LABELS as $key => $label)
+                            <option value="{{ $key }}" @selected(old('rule_value') === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <small>Solo se usa cuando la regla es “Por rol”.</small>
+                </div>
+                <div>
                     <label for="badge-icon-file">Archivo SVG</label>
                     <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,image/svg+xml">
                     <small>Opcional. Máximo 1 MB.</small>

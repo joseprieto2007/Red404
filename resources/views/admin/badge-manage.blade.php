@@ -1,5 +1,5 @@
 <x-admin-layout :title="'Gestionar '.$badge->name">
-    <div class="reading">
+    <div class="badge-editor-layout">
         <section class="section-rule">
             <h2>Editar insignia</h2>
             <form method="post" action="{{ route('admin.badges.update', $badge) }}" class="form-stack" enctype="multipart/form-data">
@@ -7,6 +7,24 @@
                 <div><label for="badge-name">Nombre</label><input id="badge-name" name="name" value="{{ old('name', $badge->name) }}" maxlength="100" required></div>
                 <div><label for="badge-description">Descripción</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description', $badge->description) }}</textarea></div>
                 <div><label for="badge-color">Color hexadecimal del borde de la modal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', $badge->color) }}" required></div>
+                <div>
+                    <label for="badge-rule-type">Regla de asignación</label>
+                    <select id="badge-rule-type" name="rule_type" required>
+                        @foreach(\App\Models\Badge::RULE_TYPES as $key => $label)
+                            <option value="{{ $key }}" @selected(old('rule_type', $badge->rule_type) === $key) @disabled(! in_array($key, ['manual', 'role'], true))>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="badge-rule-value">Rol requerido</label>
+                    <select id="badge-rule-value" name="rule_value">
+                        <option value="">Selecciona un rol</option>
+                        @foreach(\App\Models\User::ROLE_LABELS as $key => $label)
+                            <option value="{{ $key }}" @selected(old('rule_value', $badge->rule_value) === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <small>Solo se usa cuando la regla es “Por rol”.</small>
+                </div>
                 <div>
                     <label for="badge-icon-file">Reemplazar archivo SVG</label>
                     <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,image/svg+xml">
@@ -18,6 +36,17 @@
                 <label><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $badge->is_active))> Disponible para nuevas asignaciones</label>
                 <button class="primary" type="submit">Guardar cambios</button>
             </form>
+        </section>
+        <section class="section-rule">
+            <h2>Vista previa de la modal</h2>
+            <div class="badge-editor-modal-preview" style="--badge-color: {{ $badge->color }}">
+                <div class="badge-dialog-content">
+                    <h2>{{ $badge->name }}</h2>
+                    <span class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
+                    <p>{{ $badge->description }}</p>
+                    <small class="muted">Asignada a este perfil el {{ now()->format('d/m/Y') }}</small>
+                </div>
+            </div>
         </section>
     </div>
 </x-admin-layout>

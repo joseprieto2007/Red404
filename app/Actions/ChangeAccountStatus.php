@@ -13,6 +13,7 @@ class ChangeAccountStatus
         private ProtectAdministrators $protection,
         private ModerationLog $log,
         private ForumNotifications $notifications,
+        private SyncRoleBadges $syncRoleBadges,
     ) {}
 
     /**
@@ -37,6 +38,7 @@ class ChangeAccountStatus
                 default => abort(422),
             };
             $locked->forceFill($changes)->save();
+            $this->syncRoleBadges->forUser($locked->fresh());
 
             if ($action === 'disable') {
                 DB::table('sessions')->where('user_id', $locked->id)->delete();

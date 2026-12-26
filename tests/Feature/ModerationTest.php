@@ -321,10 +321,24 @@ test('administrators can create and assign badges to an account', function () {
             'description' => 'Una insignia especial.',
             'color' => '#d97706',
             'icon_svg' => '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>',
+            'rule_type' => 'manual',
         ])->assertRedirectToRoute('admin.badges');
 
     $badge = Badge::query()->where('name', 'Primera cuenta')->sole();
     $secondBadge = Badge::factory()->create(['name' => 'Participante inicial']);
+
+    $this->actingAs($administrator)->withSession($session)
+        ->post(route('admin.badges.store'), [
+            'name' => 'Equipo administrador',
+            'description' => 'Insignia automática por rol.',
+            'color' => '#469F64',
+            'icon_svg' => '<svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 4 8 8 9 4-1 8-4 8-9V7z"/></svg>',
+            'rule_type' => 'role',
+            'rule_value' => User::ROLE_ADMINISTRATOR,
+        ])->assertRedirectToRoute('admin.badges');
+
+    $roleBadge = Badge::query()->where('name', 'Equipo administrador')->sole();
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $roleBadge->id, 'user_id' => $administrator->id, 'source' => 'role']);
 
     $this->actingAs($administrator)->withSession($session)
         ->get(route('admin.badges'))

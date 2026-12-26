@@ -17,9 +17,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $icon_svg
  * @property bool $is_active
  */
-#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'is_active'])]
+#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'is_active', 'rule_type', 'rule_value'])]
 class Badge extends Model
 {
+    public const RULE_TYPES = [
+        'manual' => 'Asignación manual',
+        'role' => 'Por rol',
+        'posts_count' => 'Por cantidad de publicaciones (próximamente)',
+        'account_age' => 'Por antigüedad de cuenta (próximamente)',
+        'first_account' => 'Primera cuenta registrada (próximamente)',
+        'event' => 'Por evento (próximamente)',
+    ];
+
+    public const AUTOMATED_RULE_TYPES = ['role'];
+
     /** @use HasFactory<BadgeFactory> */
     use HasFactory;
 

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -22,7 +24,7 @@ class BadgeController extends Controller
         return view('admin.badge-create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SyncRoleBadges $syncRoleBadges): RedirectResponse
     {
         $input = $request->validate([
             'name' => ['required', 'string', 'max:100', 'unique:badges,name'],
@@ -30,6 +32,8 @@ class BadgeController extends Controller
             'color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'icon_svg' => ['nullable', 'string', 'max:100000'],
             'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml', 'max:1024'],
+            'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
+            'rule_value' => ['nullable', 'required_if:rule_type,role', Rule::in(array_keys(User::ROLE_LABELS))],
         ]);
         $svgSource = $request->file('icon_file')?->get() ?? $input['icon_svg'] ?? '';
         $svg = $this->sanitizeSvg($svgSource);
@@ -41,7 +45,10 @@ class BadgeController extends Controller
             'color' => $input['color'],
             'icon_svg' => $svg,
             'is_active' => true,
+            'rule_type' => $input['rule_type'],
+            'rule_value' => $input['rule_type'] === 'role' ? $input['rule_value'] : null,
         ]);
+        $syncRoleBadges->all();
 
         return redirect()->route('admin.badges')->with('status', 'La insignia fue creada correctamente.');
     }
@@ -51,7 +58,7 @@ class BadgeController extends Controller
         return view('admin.badge-manage', ['badge' => $badge]);
     }
 
-    public function update(Request $request, Badge $badge): RedirectResponse
+    public function update(Request $request, Badge $badge, SyncRoleBadges $syncRoleBadges): RedirectResponse
     {
         $input = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('badges', 'name')->ignore($badge)],
@@ -60,6 +67,8 @@ class BadgeController extends Controller
             'icon_svg' => ['nullable', 'string', 'max:100000'],
             'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml', 'max:1024'],
             'is_active' => ['nullable', 'boolean'],
+            'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
+            'rule_value' => ['nullable', 'required_if:rule_type,role', Rule::in(array_keys(User::ROLE_LABELS))],
         ]);
         $svgSource = $request->file('icon_file')?->get() ?? ($input['icon_svg'] ?? null);
 
@@ -68,11 +77,14 @@ class BadgeController extends Controller
             'description' => $input['description'],
             'color' => $input['color'],
             'is_active' => $request->boolean('is_active'),
+            'rule_type' => $input['rule_type'],
+            'rule_value' => $input['rule_type'] === 'role' ? $input['rule_value'] : null,
         ]);
         if ($svgSource !== null && trim($svgSource) !== '') {
             $badge->icon_svg = $this->sanitizeSvg($svgSource);
         }
         $badge->save();
+        $syncRoleBadges->all();
 
         return redirect()->route('admin.badges')->with('status', 'La insignia fue actualizada correctamente.');
     }
