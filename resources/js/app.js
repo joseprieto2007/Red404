@@ -704,7 +704,30 @@ const initBadgeSorting = () => {
     updateFields();
 };
 
+const initRolePreview = () => {
+    const panel = document.querySelector('.role-preview-panel');
+    const color = document.querySelector('#role-color');
+    const postColor = document.querySelector('#role-post-color');
+    const postColorEnabled = document.querySelector('[name="post_color_enabled"]');
+    const label = document.querySelector('#role-label');
+    if (!panel || panel.dataset.ready === 'true') return;
+    panel.dataset.ready = 'true';
+
+    const update = () => {
+        panel.style.setProperty('--role-color', color?.value || '#0757b5');
+        panel.style.setProperty('--post-role-color', postColorEnabled?.checked ? (postColor?.value || color?.value || '#0757b5') : 'transparent');
+        panel.querySelectorAll('[data-role-preview-label]').forEach((element) => {
+            element.textContent = label?.value || 'Nombre visible';
+        });
+    };
+
+    [color, postColor, label, postColorEnabled].forEach((input) => input?.addEventListener('input', update));
+    postColorEnabled?.addEventListener('change', update);
+    update();
+};
+
 initImagePreviews();
 initBadgePreview();
 initBadgeSorting();
+initRolePreview();
 document.addEventListener('livewire:navigated', initImagePreviews);

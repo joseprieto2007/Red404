@@ -899,10 +899,32 @@ summary { color: var(--link); cursor: pointer; }
 .role-color-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .role-preview-panel { align-self: start; padding: 1.25rem; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); }
 .role-preview-panel h2 { margin-top: 0; }
-.role-preview-card { display: grid; justify-items: center; gap: .5rem; padding: 2rem 1rem; border: 1px solid var(--divider); border-radius: 8px; }
-.role-preview-avatar { display: grid; width: 4rem; height: 4rem; place-items: center; border-radius: 50%; background: var(--role-color); color: white; font-size: 1.4rem; font-weight: 700; }
-.role-preview-profile { color: var(--role-color); }
-.role-preview-post { width: 100%; margin-top: .75rem; padding: .8rem; border-radius: 6px; background: color-mix(in srgb, var(--surface) 92%, var(--post-role-color) 8%); color: var(--ink); }
+.role-preview-example { display: grid; gap: .65rem; margin-top: 1.25rem; }
+.role-preview-example h3 { margin: 0; font-size: .95rem; }
+.role-preview-profile-card, .role-preview-post-card, .role-preview-list-card { padding: 1rem; border: 1px solid var(--divider); border-radius: 7px; background: var(--surface); }
+.role-preview-profile-card { display: grid; justify-items: start; gap: .55rem; }
+.role-preview-profile-card h4, .role-preview-post-card h4, .role-preview-list-card h4 { margin: 0; color: var(--ink); font-size: 1.15rem; }
+.role-preview-avatar { display: grid; width: 4.5rem; height: 4.5rem; place-items: center; border: 2px solid color-mix(in srgb, var(--role-color) 55%, white); border-radius: 50%; background: color-mix(in srgb, var(--role-color) 18%, var(--surface)); color: var(--role-color); font-size: 1.05rem; font-weight: 700; }
+.role-preview-meta { margin: 0; color: var(--muted); font-size: .8rem; }
+.role-preview-meta strong, .role-preview-author strong, .role-preview-list-footer strong { color: var(--role-color); }
+.role-preview-badges { display: flex; gap: .3rem; }
+.role-preview-badges span { display: grid; width: 1.7rem; height: 1.7rem; place-items: center; border: 1px solid var(--divider); border-radius: 5px; background: var(--subtle); color: var(--role-color); }
+.role-preview-profile-card p:not(.role-preview-meta) { margin: .25rem 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.role-preview-profile-card a { color: var(--link); font-size: .82rem; text-decoration: none; }
+.role-preview-profile-card small { color: var(--muted); font-size: .75rem; }
+.role-preview-post-card { display: grid; gap: .65rem; }
+.role-preview-breadcrumb { color: var(--muted); font-size: .72rem; }
+.role-preview-kicker { display: flex; flex-wrap: wrap; gap: .35rem; font-size: .72rem; }
+.role-preview-kicker span { padding: .2rem .4rem; border: 1px solid color-mix(in srgb, var(--role-color) 35%, var(--divider)); border-radius: 5px; color: var(--role-color); }
+.role-preview-author { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; color: var(--muted); font-size: .75rem; }
+.role-preview-mini-avatar { display: grid; width: 1.45rem; height: 1.45rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--role-color) 20%, var(--surface)); color: var(--role-color); font-size: .55rem; font-weight: 700; }
+.role-preview-list-card { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: .75rem; background: color-mix(in srgb, var(--surface) 92%, var(--post-role-color) 8%); }
+.role-preview-list-stats { display: grid; align-content: start; justify-items: center; gap: .15rem; color: var(--muted); font-size: .65rem; text-align: center; }
+.role-preview-list-stats strong { margin-top: .2rem; color: var(--ink); font-size: .9rem; }
+.role-preview-list-kicker { color: var(--muted); font-size: .7rem; }
+.role-preview-list-card p { margin: .35rem 0 .65rem; color: var(--muted); font-size: .75rem; line-height: 1.4; }
+.role-preview-list-footer { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; color: var(--muted); font-size: .7rem; }
+.role-preview-list-footer > span { padding: .15rem .35rem; border-radius: 4px; background: var(--subtle); }
 .role-swatch { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .35rem; border-radius: 50%; background: var(--role-color); vertical-align: middle; }
 .table-region small { display: block; font-weight: 400; }
 @media (min-width: 48rem) {

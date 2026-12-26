@@ -17,12 +17,22 @@ class Role extends SpatieRole
             'label' => 'Moderación',
             'permissions' => [
                 'moderate-content' => 'Revisar reportes, moderar hilos y corregir clasificaciones',
+                'review-reports' => 'Revisar, aceptar y descartar reportes',
+                'moderate-posts' => 'Ocultar, restaurar y gestionar publicaciones',
+                'classify-posts' => 'Corregir categorías y etiquetas de publicaciones',
+                'suspend-users' => 'Suspender temporalmente cuentas regulares',
             ],
         ],
         'administration' => [
             'label' => 'Administración',
             'permissions' => [
                 'administer' => 'Gestionar cuentas, roles, permisos y catálogos',
+                'manage-users' => 'Crear, editar y eliminar cuentas',
+                'manage-catalog' => 'Gestionar categorías y etiquetas',
+                'manage-badges' => 'Crear, asignar y administrar insignias',
+                'manage-roles' => 'Crear y configurar roles y permisos',
+                'pin-posts' => 'Fijar y desfijar publicaciones',
+                'delete-posts' => 'Eliminar publicaciones definitivamente',
             ],
         ],
     ];
