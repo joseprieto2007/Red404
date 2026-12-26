@@ -387,7 +387,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .profile-badge { cursor: pointer; }
 .profile-badge:hover { background: transparent; color: var(--badge-color); }
 .profile-badge svg, .badge-icon svg { width: 25px; height: 25px; }
-.badge-dialog { width: min(22rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--badge-color); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); }
+.badge-dialog { position: fixed; inset: 0; width: min(22rem, calc(100% - 2rem)); max-width: calc(100% - 2rem); height: fit-content; max-height: calc(100% - 2rem); margin: auto; padding: 0; border: 1px solid var(--badge-color); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); }
 .badge-dialog::backdrop { background: rgb(0 0 0 / .45); }
 .badge-dialog-content { position: relative; padding: 1.5rem; text-align: center; }
 .badge-dialog-close { position: absolute; inset-block-start: .5rem; inset-inline-end: .65rem; border: 0; background: transparent; color: var(--muted); font-size: 1.5rem; line-height: 1; }
