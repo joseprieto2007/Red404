@@ -23,7 +23,7 @@
                     <tr>
                         <td><input type="checkbox" name="selected[]" value="{{ $entry->id }}" data-bulk-item aria-label="Seleccionar {{ $catalog === 'categories' ? 'categoría' : 'etiqueta' }} {{ $entry->name }}"></td>
                         <td>{{ $entry->name }}</td>
-                        <td>{{ $entry->is_active ? 'Disponible' : 'Desactivada' }}</td>
+                        <td @class(['admin-status-disabled' => ! $entry->is_active])>{{ $entry->is_active ? 'Disponible' : 'Desactivada' }}</td>
                         <td>{{ $entry->created_at?->format('d/m/Y') ?? '—' }}</td>
                         <td>{{ $entry->disabled_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td>

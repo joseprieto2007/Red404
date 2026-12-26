@@ -27,7 +27,7 @@
                         <td>{{ $post->title }} <small>· {{ \App\Models\Post::TYPE_LABELS[$post->type] }}</small></td>
                         <td><x-author :user="$post->author" /></td>
                         <td>{{ $post->category->name }}</td>
-                        <td>{{ $post->trashed() ? 'Retirada' : ($post->hidden_at ? 'Oculta' : 'Visible') }}</td>
+                        <td @class(['admin-status-disabled' => $post->trashed() || $post->hidden_at !== null])>{{ $post->trashed() ? 'Retirada' : ($post->hidden_at ? 'Oculta' : 'Visible') }}</td>
                         <td>{{ $post->closed_at ? 'Cerrada' : 'Abierta' }}</td>
                         <td><a href="{{ route('admin.target', ['post', $post->id]) }}">Gestionar</a></td>
                     </tr>

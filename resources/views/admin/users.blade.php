@@ -41,7 +41,7 @@
                         <td><input type="checkbox" name="selected[]" value="{{ $user->id }}" data-bulk-item aria-label="Seleccionar cuenta {{ $user->username }}"></td>
                         <td><x-author :user="$user" /> <small>{{ '@'.$user->username }}</small></td>
                         <td>{{ $user->roleLabel() }}</td>
-                        <td>{{ $user->disabled_at ? 'Deshabilitada' : ($user->hasVerifiedEmail() ? ($user->isActive() ? 'Activa' : 'Suspendida') : 'Pendiente') }}</td>
+                        <td @class(['admin-status-disabled' => $user->disabled_at !== null])>{{ $user->disabled_at ? 'Deshabilitada' : ($user->hasVerifiedEmail() ? ($user->isActive() ? 'Activa' : 'Suspendida') : 'Pendiente') }}</td>
                         @if($admin)<td>{{ $user->email }}</td>@endif
                         <td>{{ $user->suspended_until?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td><a href="{{ route('admin.users.edit', $user) }}">Gestionar</a></td>
