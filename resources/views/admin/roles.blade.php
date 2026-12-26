@@ -1,5 +1,19 @@
 <x-admin-layout title="Roles y permisos">
     <p>Estos son los permisos predeterminados de cada rol. Puedes retirar o restablecer permisos de participación desde la ficha de cada cuenta.</p>
+    <section class="section-rule">
+        <h2>Colores de los roles</h2>
+        <p>El color se usa en perfiles, autores y listas de publicaciones. En tema oscuro se adapta automáticamente para mejorar el contraste.</p>
+        <div class="role-color-list">
+            @foreach(\App\Models\User::ROLE_LABELS as $key => $label)
+                <form method="post" action="{{ route('admin.roles.color.update', $key) }}" class="role-color-form">
+                    @csrf @method('PATCH')
+                    <label for="role-color-{{ $key }}">{{ $label }}</label>
+                    <input id="role-color-{{ $key }}" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" value="{{ $roleColors[$key] ?? '#0757b5' }}" required>
+                    <button class="primary" type="submit">Guardar</button>
+                </form>
+            @endforeach
+        </div>
+    </section>
     <div class="table-region" tabindex="0" role="region" aria-label="Permisos por rol">
         <table>
             <thead><tr><th scope="col">Permiso</th><th scope="col">Usuario</th><th scope="col">Moderador</th><th scope="col">Administrador</th></tr></thead>

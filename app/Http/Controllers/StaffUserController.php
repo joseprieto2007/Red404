@@ -6,6 +6,7 @@ use App\Actions\ChangeAccountStatus;
 use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
 use App\Models\Post;
+use App\Models\RoleColor;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -82,6 +83,22 @@ class StaffUserController extends Controller
     public function create(): View
     {
         return view('admin.user-create', ['roles' => User::ROLE_LABELS]);
+    }
+
+    public function roles(): View
+    {
+        return view('admin.roles', ['roleColors' => RoleColor::palette()]);
+    }
+
+    public function updateRoleColor(Request $request, string $role): RedirectResponse
+    {
+        abort_unless(array_key_exists($role, User::ROLE_LABELS), 404);
+        $input = $request->validate(['color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/']]);
+
+        RoleColor::updateOrCreate(['role' => $role], ['color' => $input['color']]);
+        RoleColor::clearPaletteCache();
+
+        return back()->with('status', 'El color del rol fue actualizado.');
     }
 
     public function assignBadge(Request $request, User $user): RedirectResponse

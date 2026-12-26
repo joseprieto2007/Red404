@@ -384,6 +384,17 @@ test('administrators can create and assign badges to an account', function () {
     $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id]);
 });
 
+test('administrators can update role colors', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->patch(route('admin.roles.color.update', User::ROLE_MODERATOR), ['color' => '#469F64'])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('role_colors', ['role' => User::ROLE_MODERATOR, 'color' => '#469F64']);
+});
+
 test('the last active administrator cannot be disabled or demoted', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $unverified = User::factory()->unverified()->create(['role' => User::ROLE_ADMINISTRATOR]);

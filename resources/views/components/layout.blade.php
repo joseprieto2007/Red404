@@ -7,6 +7,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · Red404</title>
     <link rel="icon" href="{{ asset('red404-favicon.ico') }}" sizes="any">
+    @php($roleColors = \App\Models\RoleColor::palette())
+    <style>
+        :root {
+            --role-user-color: {{ $roleColors['user'] ?? '#59636e' }};
+            --role-moderator-color: {{ $roleColors['moderator'] ?? '#0757b5' }};
+            --role-administrator-color: {{ $roleColors['administrator'] ?? '#0757b5' }};
+        }
+        [data-theme="dark"] {
+            --role-user-color-dark: color-mix(in srgb, var(--role-user-color) 68%, white);
+            --role-moderator-color-dark: color-mix(in srgb, var(--role-moderator-color) 68%, white);
+            --role-administrator-color-dark: color-mix(in srgb, var(--role-administrator-color) 68%, white);
+        }
+    </style>
     <script>
         (() => {
             let theme = 'light';
