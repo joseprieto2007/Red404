@@ -620,6 +620,7 @@ const initBadgePreview = () => {
     const color = document.querySelector('#badge-color');
     const name = document.querySelector('#badge-name');
     const description = document.querySelector('#badge-description');
+    const previewPanel = preview.closest('.badge-editor-modal-preview');
     if (!fileInput || !svgInput || !preview || preview.dataset.ready === 'true') return;
     preview.dataset.ready = 'true';
     let fileSvg = '';
@@ -656,7 +657,9 @@ const initBadgePreview = () => {
     name?.addEventListener('input', () => {
         const title = document.querySelector('#badge-preview-title');
         if (title) title.textContent = name.value || 'Nombre de la insignia';
+        previewPanel?.classList.toggle('badge-creator', name.value.trim() === 'Creador de Red404');
     });
+    previewPanel?.classList.toggle('badge-creator', name?.value.trim() === 'Creador de Red404');
     description?.addEventListener('input', () => {
         const text = document.querySelector('#badge-preview-description');
         if (text) text.textContent = description.value || 'Descripción de la insignia';

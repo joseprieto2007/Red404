@@ -1,5 +1,6 @@
 <x-admin-layout :title="'Gestionar '.$badge->name">
     <div class="badge-editor-layout">
+        <div class="badge-editor-form-column">
         <section class="section-rule">
             <h2>Editar insignia</h2>
             <form method="post" action="{{ route('admin.badges.update', $badge) }}" class="form-stack" enctype="multipart/form-data">
@@ -45,9 +46,10 @@
                 <button type="submit" class="danger">Eliminar insignia definitivamente</button>
             </form>
         </section>
+        </div>
         <section class="badge-editor-preview-panel">
             <h2>Vista previa de la modal</h2>
-            <div class="badge-editor-modal-preview" style="--badge-color: {{ $badge->color }}">
+            <div @class(['badge-editor-modal-preview', 'badge-creator' => $badge->name === 'Creador de Red404']) style="--badge-color: {{ $badge->color }}">
                 <div class="badge-dialog-content">
                     <h2 id="badge-preview-title">{{ $badge->name }}</h2>
                     <span id="badge-preview-icon" class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
