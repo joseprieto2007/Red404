@@ -34,7 +34,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-    <body>
+<body @class(['has-email-verification-banner' => auth()->check() && ! auth()->user()->hasVerifiedEmail()])>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     @if($header)
         <header @class(['site-header', 'site-header-home' => request()->routeIs('home')])>

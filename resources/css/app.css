@@ -281,6 +281,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     z-index: 50;
     display: inline-flex;
 }
+.has-email-verification-banner .auth-brand { inset-block-start: 3.5rem; }
 .auth-brand .logo { width: 4.25rem; }
 .auth-heading { margin-bottom: 1rem; padding-bottom: .85rem; border-bottom: 1px solid var(--divider); text-align: center; }
 .auth-heading h1 { margin: 0 0 .2rem; font-size: 1.35rem; }
