@@ -568,51 +568,10 @@ const openImageLightbox = (image) => {
     close.focus();
 };
 
-const createCreatorParticles = (dialog) => {
-    dialog.querySelectorAll('.creator-particle').forEach((particle) => particle.remove());
-    const sides = ['top', 'right', 'bottom', 'left'];
-    for (let index = 0; index < 14; index++) {
-        const particle = document.createElement('span');
-        const side = sides[Math.floor(Math.random() * sides.length)];
-        const size = `${Math.round(2 + Math.random() * 4)}px`;
-        const distance = Math.round(12 + Math.random() * 28);
-        const direction = Math.round((Math.random() - .5) * 28);
-        particle.className = 'creator-particle';
-        particle.style.setProperty('--particle-size', size);
-        particle.style.setProperty('--particle-duration', `${(1.2 + Math.random() * 2.8).toFixed(2)}s`);
-        particle.style.setProperty('--particle-delay', `${(Math.random() * 2.4).toFixed(2)}s`);
-        particle.style.setProperty('--particle-rotation', `${Math.round(Math.random() * 180)}deg`);
-        if (side === 'top') {
-            particle.style.left = `${Math.round(Math.random() * 100)}%`;
-            particle.style.top = '-3px';
-            particle.style.setProperty('--particle-x', `${direction}px`);
-            particle.style.setProperty('--particle-y', `-${distance}px`);
-        } else if (side === 'right') {
-            particle.style.left = 'calc(100% + 1px)';
-            particle.style.top = `${Math.round(Math.random() * 100)}%`;
-            particle.style.setProperty('--particle-x', `${distance}px`);
-            particle.style.setProperty('--particle-y', `${direction}px`);
-        } else if (side === 'bottom') {
-            particle.style.left = `${Math.round(Math.random() * 100)}%`;
-            particle.style.top = 'calc(100% + 1px)';
-            particle.style.setProperty('--particle-x', `${direction}px`);
-            particle.style.setProperty('--particle-y', `${distance}px`);
-        } else {
-            particle.style.left = '-3px';
-            particle.style.top = `${Math.round(Math.random() * 100)}%`;
-            particle.style.setProperty('--particle-x', `-${distance}px`);
-            particle.style.setProperty('--particle-y', `${direction}px`);
-        }
-        dialog.append(particle);
-    }
-};
-
 document.addEventListener('click', (event) => {
     const badgeButton = event.target.closest('[data-badge-open]');
     if (badgeButton) {
-        const dialog = document.querySelector(badgeButton.dataset.badgeOpen);
-        if (dialog?.classList.contains('badge-creator')) createCreatorParticles(dialog);
-        dialog?.showModal();
+        document.querySelector(badgeButton.dataset.badgeOpen)?.showModal();
         return;
     }
 
@@ -661,7 +620,6 @@ const initBadgePreview = () => {
     const color = document.querySelector('#badge-color');
     const name = document.querySelector('#badge-name');
     const description = document.querySelector('#badge-description');
-    const previewPanel = preview.closest('.badge-editor-modal-preview');
     if (!fileInput || !svgInput || !preview || preview.dataset.ready === 'true') return;
     preview.dataset.ready = 'true';
     let fileSvg = '';
@@ -698,9 +656,7 @@ const initBadgePreview = () => {
     name?.addEventListener('input', () => {
         const title = document.querySelector('#badge-preview-title');
         if (title) title.textContent = name.value || 'Nombre de la insignia';
-        previewPanel?.classList.toggle('badge-creator', name.value.trim() === 'Creador de Red404');
     });
-    previewPanel?.classList.toggle('badge-creator', name?.value.trim() === 'Creador de Red404');
     description?.addEventListener('input', () => {
         const text = document.querySelector('#badge-preview-description');
         if (text) text.textContent = description.value || 'Descripción de la insignia';

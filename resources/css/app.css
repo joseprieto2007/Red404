@@ -417,20 +417,6 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-editor-modal-preview .badge-dialog-content { min-height: 16rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .badge-editor-modal-preview .badge-dialog-icon { margin-block: .75rem 1rem; }
 .badge-editor-modal-preview #badge-preview-empty { margin-block: -.5rem .75rem; }
-.badge-creator { --creator-accent: #d6a84f; }
-[data-theme="dark"] .badge-creator { --creator-accent: #f4c95d; }
-.badge-dialog.badge-creator, .badge-editor-modal-preview.badge-creator { position: relative; overflow: visible; isolation: isolate; background-color: var(--surface); background-image: linear-gradient(135deg, color-mix(in srgb, var(--creator-accent) 22%, transparent), transparent 42%), linear-gradient(315deg, color-mix(in srgb, var(--creator-accent) 16%, transparent), transparent 55%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--creator-accent) 5%, transparent) 0 2px, transparent 2px 6px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--creator-accent) 4%, transparent) 0 2px, transparent 2px 6px); }
-.badge-dialog.badge-creator, .badge-editor-modal-preview.badge-creator { border-color: var(--creator-accent); }
-.badge-dialog.badge-creator { box-shadow: 0 1rem 3rem rgb(0 0 0 / .3), 0 0 0 1px var(--creator-accent); }
-.creator-particle { position: absolute; z-index: 2; width: var(--particle-size); height: var(--particle-size); border-radius: 1px; background: var(--creator-accent); box-shadow: 0 0 2px color-mix(in srgb, var(--creator-accent) 55%, transparent); pointer-events: none; animation: creator-particle-flight var(--particle-duration) ease-out var(--particle-delay) infinite; }
-.badge-dialog.badge-creator .badge-dialog-content { z-index: 1; }
-.badge-dialog.badge-creator::backdrop { background: rgb(0 0 0 / .52); }
-@keyframes creator-particle-flight {
-    0% { opacity: 0; transform: translate(0, 0) scale(.45) rotate(0deg); }
-    15% { opacity: 1; }
-    65% { opacity: .8; }
-    100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(.1) rotate(var(--particle-rotation)); }
-}
 @media (max-width: 760px) {
     .badge-editor-layout { grid-template-columns: 1fr; }
     .badge-editor-preview-panel { position: static; min-height: 0; padding-block-start: 1rem; padding-inline-start: 0; border-top: 1px solid var(--divider); border-inline-start: 0; }

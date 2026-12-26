@@ -6,7 +6,7 @@
             @if($user->badges->isNotEmpty() || auth()->user()?->isAdministrator())
                 <div class="profile-badges" aria-label="Insignias de {{ $user->name }}">
                     @foreach($user->badges as $badge)
-                        <button @class(['profile-badge', 'badge-creator' => $badge->name === 'Creador de Red404']) type="button" style="--badge-color: {{ $badge->color }}" data-badge-open="#badge-dialog-{{ $badge->id }}" aria-label="Ver insignia {{ $badge->name }}" title="{{ $badge->name }}">
+                        <button type="button" class="profile-badge" style="--badge-color: {{ $badge->color }}" data-badge-open="#badge-dialog-{{ $badge->id }}" aria-label="Ver insignia {{ $badge->name }}" title="{{ $badge->name }}">
                             {!! $badge->icon_svg !!}
                         </button>
                     @endforeach
@@ -15,7 +15,7 @@
                     @endif
                 </div>
                 @foreach($user->badges as $badge)
-                    <dialog id="badge-dialog-{{ $badge->id }}" @class(['badge-dialog', 'badge-creator' => $badge->name === 'Creador de Red404']) style="--badge-color: {{ $badge->color }}">
+                    <dialog id="badge-dialog-{{ $badge->id }}" class="badge-dialog" style="--badge-color: {{ $badge->color }}">
                         <div class="badge-dialog-content">
                             <button type="button" class="badge-dialog-close" data-badge-close aria-label="Cerrar">×</button>
                             <h2>{{ $badge->name }}</h2>
