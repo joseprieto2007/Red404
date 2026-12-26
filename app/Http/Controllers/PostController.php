@@ -40,6 +40,9 @@ class PostController extends Controller
     public function show(Post $post, RichDocument $documents): View
     {
         abort_unless($post->isVisible(), 404);
+        if (request()->user() !== null) {
+            $this->notifications->readForPost(request()->user(), $post);
+        }
 
         return $this->discussion($post, $documents);
     }
@@ -47,6 +50,9 @@ class PostController extends Controller
     public function answer(Post $post, int $answer, Thread $threads): RedirectResponse
     {
         abort_unless($post->isVisible(), 404);
+        if (request()->user() !== null) {
+            $this->notifications->readForPost(request()->user(), $post);
+        }
         $threads->answer($post, $answer);
 
         return redirect()->to(route('posts.show', $post).'#comentarios');

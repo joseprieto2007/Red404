@@ -220,6 +220,22 @@ test('post likes do not create notifications', function () {
     expect($post->author->notifications()->where('type', 'like')->count())->toBe(0);
 });
 
+test('visiting a post marks its related notifications as read', function () {
+    $post = Post::factory()->create();
+    $visitor = User::factory()->create();
+
+    $this->actingAs($visitor)->post(route('answers.store', $post), [
+        'document' => json_encode(Answer::factory()->make()->document),
+    ])->assertRedirect();
+
+    $notification = $post->author->notifications()->sole();
+    expect($notification->read_at)->toBeNull();
+
+    $this->actingAs($post->author)->get(route('posts.show', $post))->assertOk();
+
+    expect($notification->fresh()->read_at)->not->toBeNull();
+});
+
 test('saved publications are a private tab on the owner profile', function () {
     $owner = User::factory()->create();
     $otherUser = User::factory()->create();

@@ -69,4 +69,12 @@ class ForumNotifications
                 });
         });
     }
+
+    public function readForPost(User $user, Post $post): void
+    {
+        $this->visible($user)
+            ->where('data->post_id', $post->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+    }
 }
