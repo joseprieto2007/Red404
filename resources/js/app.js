@@ -575,6 +575,11 @@ document.addEventListener('click', (event) => {
         return;
     }
 
+    if (event.target.matches('dialog.badge-dialog')) {
+        event.target.close();
+        return;
+    }
+
     const badgeClose = event.target.closest('[data-badge-close]');
     if (badgeClose) {
         badgeClose.closest('dialog')?.close();
