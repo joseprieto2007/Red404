@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Spatie\Permission\Models\Role as SpatieRole;
 
-#[Fillable(['name', 'label', 'description', 'color', 'post_color_enabled', 'post_color', 'guard_name'])]
+#[Fillable(['name', 'label', 'description', 'color', 'post_color_enabled', 'post_color', 'guard_name', 'sort_order'])]
 class Role extends SpatieRole
 {
     public const PERMISSION_GROUPS = [

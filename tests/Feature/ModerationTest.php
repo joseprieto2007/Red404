@@ -423,6 +423,20 @@ test('administrators can create roles with permissions and publication colors', 
         ->and($role->hasPermissionTo('moderate-content'))->toBeTrue();
 });
 
+test('administrators can reorder roles by hierarchy', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $roleIds = Role::query()->orderByDesc('id')->pluck('id')->values()->all();
+
+    $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->patch(route('admin.roles.reorder'), ['role_ids' => $roleIds])
+        ->assertRedirect()
+        ->assertSessionHas('status', 'La jerarquía de roles fue guardada.');
+
+    foreach ($roleIds as $index => $roleId) {
+        $this->assertDatabaseHas('roles', ['id' => $roleId, 'sort_order' => $index]);
+    }
+});
+
 test('the last active administrator cannot be disabled or demoted', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $unverified = User::factory()->unverified()->create(['role' => User::ROLE_ADMINISTRATOR]);

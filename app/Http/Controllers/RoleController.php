@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -16,7 +17,7 @@ class RoleController extends Controller
     public function index(): View
     {
         return view('admin.roles', [
-            'roles' => Role::query()->withCount(['users', 'permissions'])->orderBy('name')->get(),
+            'roles' => Role::query()->withCount(['users', 'permissions'])->orderBy('sort_order')->orderBy('id')->get(),
             'permissionGroups' => Role::PERMISSION_GROUPS,
         ]);
     }
@@ -37,7 +38,7 @@ class RoleController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $input = $this->validated($request);
-        $role = Role::create($this->attributes($input));
+        $role = Role::create($this->attributes($input) + ['sort_order' => (int) Role::query()->max('sort_order') + 1]);
         $role->syncPermissions($input['permissions'] ?? []);
 
         return redirect()->route('admin.roles')->with('status', 'El rol fue creado correctamente.');
@@ -68,6 +69,24 @@ class RoleController extends Controller
         $role->delete();
 
         return back()->with('status', 'El rol fue eliminado.');
+    }
+
+    public function reorder(Request $request): RedirectResponse
+    {
+        $input = $request->validate([
+            'role_ids' => ['required', 'array', 'list', 'min:1'],
+            'role_ids.*' => ['required', 'integer', 'distinct', 'exists:roles,id'],
+        ]);
+
+        abort_unless(Role::query()->whereIn('id', $input['role_ids'])->count() === count($input['role_ids']), 422, 'La lista de roles no es válida.');
+
+        DB::transaction(function () use ($input): void {
+            foreach ($input['role_ids'] as $index => $roleId) {
+                Role::query()->whereKey($roleId)->update(['sort_order' => $index]);
+            }
+        });
+
+        return back()->with('status', 'La jerarquía de roles fue guardada.');
     }
 
     /**

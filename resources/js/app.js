@@ -704,6 +704,46 @@ const initBadgeSorting = () => {
     updateFields();
 };
 
+const initRoleSorting = () => {
+    const list = document.querySelector('[data-role-sort-list]');
+    const form = document.querySelector('[data-role-sort-form]');
+    const fields = form?.querySelector('[data-role-sort-fields]');
+    if (!list || !form || !fields || list.dataset.ready === 'true') return;
+    list.dataset.ready = 'true';
+    let dragged = null;
+
+    const updateFields = () => {
+        fields.replaceChildren(...[...list.querySelectorAll('[data-role-id]')].map((row) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'role_ids[]';
+            input.value = row.dataset.roleId;
+            return input;
+        }));
+    };
+
+    list.querySelectorAll('[data-role-id]').forEach((row) => {
+        row.addEventListener('dragstart', (event) => {
+            dragged = row;
+            row.classList.add('is-dragging');
+            event.dataTransfer.effectAllowed = 'move';
+        });
+        row.addEventListener('dragend', () => {
+            row.classList.remove('is-dragging');
+            dragged = null;
+        });
+        row.addEventListener('dragover', (event) => event.preventDefault());
+        row.addEventListener('drop', (event) => {
+            event.preventDefault();
+            if (!dragged || dragged === row) return;
+            const bounds = row.getBoundingClientRect();
+            row.parentNode.insertBefore(dragged, event.clientY < bounds.top + bounds.height / 2 ? row : row.nextSibling);
+            updateFields();
+        });
+    });
+    updateFields();
+};
+
 const initRolePreview = () => {
     const panel = document.querySelector('.role-preview-panel');
     const color = document.querySelector('#role-color');
@@ -729,5 +769,6 @@ const initRolePreview = () => {
 initImagePreviews();
 initBadgePreview();
 initBadgeSorting();
+initRoleSorting();
 initRolePreview();
 document.addEventListener('livewire:navigated', initImagePreviews);
