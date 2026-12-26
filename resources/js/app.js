@@ -845,10 +845,15 @@ const initRolePreview = () => {
     });
     postColorPicker?.addEventListener('input', () => {
         if (postColor) postColor.value = postColorPicker.value.toUpperCase();
+        if (postColorEnabled) postColorEnabled.checked = true;
         update();
     });
     color?.addEventListener('input', () => syncPicker(color, colorPicker));
-    postColor?.addEventListener('input', () => syncPicker(postColor, postColorPicker));
+    postColor?.addEventListener('input', () => {
+        syncPicker(postColor, postColorPicker);
+        if (postColorEnabled && postColor.value.trim() !== '') postColorEnabled.checked = true;
+        update();
+    });
     [color, postColor, label, postColorEnabled].forEach((input) => input?.addEventListener('input', update));
     postColorEnabled?.addEventListener('change', update);
     syncPicker(color, colorPicker);
