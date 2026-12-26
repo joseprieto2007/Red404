@@ -403,6 +403,10 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .admin-badge-list { display: grid; gap: .5rem; margin-block-end: 1rem; }
 .admin-badge-item { display: flex; align-items: center; gap: .65rem; }
 .admin-badge-item form { margin-inline-start: auto; }
+.admin-badge-picker { display: flex; flex-wrap: wrap; gap: .5rem; }
+.admin-badge-option { display: inline-flex; align-items: center; gap: .5rem; margin: 0; padding: .45rem .65rem; border: 1px solid var(--divider); border-radius: 6px; background: color-mix(in srgb, var(--subtle) 70%, transparent); cursor: pointer; }
+.admin-badge-option:hover { border-color: var(--focus); background: var(--subtle); }
+.admin-badge-option input { margin: 0; }
 .profile-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .9rem; }
 .profile-heading h1 { margin: 0; }
 .profile-heading-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

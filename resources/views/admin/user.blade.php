@@ -33,22 +33,28 @@
                 @else
                     <p class="muted">Esta cuenta todavía no tiene insignias.</p>
                 @endif
-                @if($badges->reject(fn ($badge) => $target->badges->contains($badge))->isNotEmpty())
+                @php($availableBadges = $badges->reject(fn ($badge) => $target->badges->contains($badge)))
+                @if($availableBadges->isNotEmpty())
                     <form method="post" action="{{ route('admin.users.badges.store', $target) }}" class="form-stack">
                         @csrf
                         <div>
                             <label for="account-badges">Agregar insignias por nombre</label>
-                            <select id="account-badges" name="badge_ids[]" multiple size="4" required>
-                                @foreach($badges as $badge)
-                                    @unless($target->badges->contains($badge))
-                                        <option value="{{ $badge->id }}">{{ $badge->name }}</option>
-                                    @endunless
+                            <div class="admin-badge-picker" id="account-badges">
+                                @foreach($availableBadges as $badge)
+                                    <label class="admin-badge-option">
+                                        <input type="checkbox" name="badge_ids[]" value="{{ $badge->id }}">
+                                        <span class="badge-icon" style="--badge-color: {{ $badge->color }}">{!! $badge->icon_svg !!}</span>
+                                        <span>{{ $badge->name }}</span>
+                                    </label>
                                 @endforeach
-                            </select>
-                            <small>Mantén presionada la tecla Ctrl o Cmd para seleccionar varias.</small>
+                            </div>
+                            <small>Selecciona una o varias insignias para agregarlas en un solo envío.</small>
                         </div>
                         <button type="submit">Agregar insignias seleccionadas</button>
                     </form>
+                @else
+                    <p class="muted">No hay más insignias disponibles para asignar.</p>
+                    <a class="button primary" href="{{ route('admin.badges.create') }}">Crear nueva insignia</a>
                 @endif
             </section>
         @endif
