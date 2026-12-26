@@ -50,58 +50,64 @@
 
             <div class="role-preview-example">
                 <h3>Perfil de ejemplo</h3>
-                <div class="role-preview-profile-card">
+                <aside class="role-preview-real-profile profile-sidebar">
                     @if($previewUser)
-                        <x-avatar :user="$previewUser" class="role-preview-avatar" />
+                        <x-author :user="$previewUser" large :preview-color="old('color', $role->color)" :preview-role-label="old('label', $role->displayLabel())" />
                     @else
-                        <span class="role-preview-avatar">JP</span>
+                        <span class="author author-large role-preview-fallback-author"><span class="role-preview-avatar">JP</span><strong>{{ $previewName }}</strong></span>
                     @endif
-                    <h4>{{ $previewName }}</h4>
-                    <p class="role-preview-meta">@{{ $previewUsername }} · <strong data-role-preview-label>{{ old('label', $role->displayLabel()) }}</strong> · {{ \App\Models\User::compactCount($previewFollowers) }} {{ $previewFollowers === 1 ? 'seguidor' : 'seguidores' }}</p>
+                    <p class="muted">@{{ $previewUsername }} · <span class="profile-role" style="--role-color: var(--role-color)" data-role-preview-label>{{ old('label', $role->displayLabel()) }}</span> · {{ \App\Models\User::compactCount($previewFollowers) }} {{ $previewFollowers === 1 ? 'seguidor' : 'seguidores' }}</p>
                     @if($previewUser?->badges?->isNotEmpty())
-                        <div class="role-preview-badges" aria-label="Insignias reales del perfil">
+                        <div class="profile-badges" aria-label="Insignias reales de {{ $previewName }}">
                             @foreach($previewUser->badges as $badge)
-                                <span style="--badge-color: {{ $badge->color }}" title="{{ $badge->name }}">{!! $badge->icon_svg !!}</span>
+                                <span class="profile-badge" style="--badge-color: {{ $badge->color }}" title="{{ $badge->name }}">{!! $badge->icon_svg !!}</span>
                             @endforeach
+                            <span class="profile-badge profile-badge-add" aria-hidden="true">+</span>
                         </div>
                     @endif
-                    <p>{{ \Illuminate\Support\Str::limit($previewBio, 180) }}</p>
-                    <a href="#" onclick="return false;">Leer más</a>
+                    <p class="profile-bio whitespace-pre-line">{{ \Illuminate\Support\Str::limit($previewBio, 180) }}</p>
+                    <a class="profile-bio-toggle" href="#" onclick="return false;">Leer más</a>
                     @if($previewUser?->github_url)
-                        <a href="#" onclick="return false;">◉ GitHub</a>
+                        <a class="profile-link icon-label" href="#" onclick="return false;">◉ GitHub</a>
                     @endif
-                    <small>▣ En Red404 desde {{ $previewCreatedAt }}</small>
-                </div>
+                    <p class="profile-joined muted">▣ En Red404 desde {{ $previewCreatedAt }}</p>
+                </aside>
             </div>
 
             <div class="role-preview-example">
                 <h3>Publicación de ejemplo</h3>
-                <article class="role-preview-post-card">
-                    <div class="role-preview-breadcrumb">Foro / {{ $previewPost?->category?->name ?? 'Test' }}</div>
-                    <div class="role-preview-kicker"><span>☼ {{ $previewPost ? \App\Models\Post::TYPE_LABELS[$previewPost->type] : 'Aporte' }}</span><span>◇ {{ $previewPost?->tags?->first()?->name ?? 'Test' }}</span></div>
-                    <h4>{{ $previewPost?->title ?? 'Lorem text example' }}</h4>
-                    <div class="role-preview-author">
+                <article class="role-preview-real-post post-detail">
+                    <nav class="post-breadcrumb" aria-label="Ruta de navegación">Foro / {{ $previewPost?->category?->name ?? 'Test' }}</nav>
+                    <header class="post-heading">
+                        <div class="post-kicker">
+                            <span class="post-type post-type-contribution"><span class="post-badge-icon">☼</span><span>{{ $previewPost ? \App\Models\Post::TYPE_LABELS[$previewPost->type] : 'Aporte' }}</span></span>
+                            <span class="post-category-badge"><span class="post-badge-icon">◇</span><span>{{ $previewPost?->tags?->first()?->name ?? 'Test' }}</span></span>
+                        </div>
+                        <h4>{{ $previewPost?->title ?? 'Lorem text example' }}</h4>
                         @if($previewUser)
-                            <x-avatar :user="$previewUser" class="role-preview-mini-avatar" />
-                        @else
-                            <span class="role-preview-mini-avatar">JP</span>
+                            <x-author :user="$previewUser" :preview-color="old('color', $role->color)" :preview-role-label="old('label', $role->displayLabel())" />
                         @endif
-                        <strong style="--role-color: var(--role-color)">{{ $previewName }}</strong>
                         <small>{{ $previewPost?->created_at?->format('d/m/Y H:i') ?? '25/12/2026 23:04' }} UTC</small>
-                    </div>
+                    </header>
                     <p class="role-preview-post-excerpt">{{ \Illuminate\Support\Str::limit($previewPost?->body_text ?? 'Lorem ipsum dolor sit amet consectetur adipiscing elit parturient pellentesque.', 180) }}</p>
                 </article>
             </div>
 
             <div class="role-preview-example">
                 <h3>Vista en lista</h3>
-                <article class="role-preview-list-card">
-                    <div class="role-preview-list-stats"><strong>0</strong><small>soluciones</small><strong>0</strong><small>Me gusta</small></div>
-                    <div>
-                        <div class="role-preview-list-kicker">{{ $previewPost ? \App\Models\Post::TYPE_LABELS[$previewPost->type] : 'Aporte' }}&nbsp;&nbsp; {{ $previewPost?->tags?->first()?->name ?? 'Test' }}</div>
-                        <h4>{{ $previewPost?->title ?? 'Lorem text example' }}</h4>
-                        <p>{{ \Illuminate\Support\Str::limit($previewPost?->body_text ?? 'Lorem ipsum dolor sit amet consectetur adipiscing elit parturient pellentesque, lectus tincidunt porttitor lacus lobortis fermentum conubia.', 180) }}</p>
-                        <div class="role-preview-list-footer"><span>{{ $previewPost?->tags?->first()?->name ?? 'test' }}</span><strong style="--role-color: var(--role-color)">◉ {{ $previewName }}</strong><small>{{ $previewPost?->created_at?->format('d/m/Y') ?? '25/12/2026' }}</small></div>
+                <article class="role-preview-real-list post-row" style="--post-role-color: var(--post-role-color)">
+                    <div class="post-stats"><div class="post-stat"><strong>0</strong><span>soluciones</span></div><div class="post-stat"><strong>0</strong><span>Me gusta</span></div></div>
+                    <div class="post-row-content">
+                        <div class="post-row-kicker">{{ $previewPost ? \App\Models\Post::TYPE_LABELS[$previewPost->type] : 'Aporte' }}&nbsp;&nbsp; {{ $previewPost?->tags?->first()?->name ?? 'Test' }}</div>
+                        <h4><a href="#" onclick="return false;">{{ $previewPost?->title ?? 'Lorem text example' }}</a></h4>
+                        <p class="post-excerpt">{{ \Illuminate\Support\Str::limit($previewPost?->body_text ?? 'Lorem ipsum dolor sit amet consectetur adipiscing elit parturient pellentesque, lectus tincidunt porttitor lacus lobortis fermentum conubia.', 180) }}</p>
+                        <div class="post-row-footer">
+                            <span class="post-row-tags">{{ $previewPost?->tags?->first()?->name ?? 'test' }}</span>
+                            @if($previewUser)
+                                <x-author :user="$previewUser" :preview-color="old('color', $role->color)" :preview-role-label="old('label', $role->displayLabel())" />
+                            @endif
+                            <small>{{ $previewPost?->created_at?->format('d/m/Y') ?? '25/12/2026' }}</small>
+                        </div>
                     </div>
                 </article>
             </div>

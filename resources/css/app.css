@@ -926,6 +926,20 @@ summary { color: var(--link); cursor: pointer; }
 .role-preview-list-card p { margin: .35rem 0 .65rem; color: var(--muted); font-size: .75rem; line-height: 1.4; }
 .role-preview-list-footer { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; color: var(--muted); font-size: .7rem; }
 .role-preview-list-footer > span { padding: .15rem .35rem; border-radius: 4px; background: var(--subtle); }
+.role-preview-real-profile { margin: 0; padding: 1rem; border: 1px solid var(--divider); border-radius: 7px; background: var(--surface); }
+.role-preview-real-profile .profile-badges { margin-block: .75rem; }
+.role-preview-real-profile .profile-bio { max-width: none; }
+.role-preview-fallback-author { gap: .75rem; }
+.role-preview-real-post { margin: 0; padding: 1rem; border: 1px solid var(--divider); border-radius: 7px; background: var(--surface); }
+.role-preview-real-post .post-heading { margin-top: .5rem; padding-bottom: .75rem; }
+.role-preview-real-post .post-heading h4 { margin: .5rem 0 .65rem; color: var(--ink); font-size: 1.35rem; }
+.role-preview-real-post .post-meta { display: flex; align-items: center; gap: .5rem; }
+.role-preview-real-post > .role-preview-post-excerpt { margin: .85rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.role-preview-real-list { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: start; gap: .75rem; margin: 0; padding: 1rem; border: 1px solid var(--divider); border-radius: 7px; background: color-mix(in srgb, var(--surface) 92%, var(--post-role-color) 8%); }
+.role-preview-real-list .post-stats { display: grid; }
+.role-preview-real-list .post-row-content h4 { margin: .35rem 0 0; }
+.role-preview-real-list .post-row-content h4 a { color: var(--link); font-size: 1.05rem; text-decoration: none; }
+.role-preview-real-list .post-row-footer .author { gap: .3rem; }
 .role-swatch { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .35rem; border-radius: 50%; background: var(--role-color); vertical-align: middle; }
 .table-region small { display: block; font-weight: 400; }
 @media (min-width: 64rem) {
