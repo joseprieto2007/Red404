@@ -110,6 +110,14 @@ class BadgeController extends Controller
         return redirect()->route('admin.badges')->with('status', 'La insignia fue actualizada correctamente.');
     }
 
+    public function destroy(Request $request, Badge $badge): RedirectResponse
+    {
+        $request->validate(['reason' => ['required', 'string', 'max:1500']]);
+        $badge->delete();
+
+        return redirect()->route('admin.badges')->with('status', 'La insignia y sus vínculos fueron eliminados.');
+    }
+
     private function sanitizeSvg(string $svg): string
     {
         $svg = trim($svg);

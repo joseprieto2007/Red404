@@ -36,6 +36,15 @@
                 <button class="primary" type="submit">Guardar cambios</button>
             </form>
         </section>
+        <section class="section-rule">
+            <h2>Eliminar insignia</h2>
+            <p class="muted">Esta acción elimina la insignia y la desvincula de todos los perfiles. No se puede deshacer.</p>
+            <form method="post" action="{{ route('admin.badges.destroy', $badge) }}" class="form-stack" data-confirm="¿Eliminar esta insignia y desvincularla de todos los perfiles? Esta acción no se puede deshacer." data-confirm-danger="true">
+                @csrf @method('DELETE')
+                <div><label for="delete-badge-reason">Motivo</label><textarea id="delete-badge-reason" name="reason" rows="2" maxlength="1500" required></textarea></div>
+                <button type="submit" class="danger">Eliminar insignia definitivamente</button>
+            </form>
+        </section>
         <section class="badge-editor-preview-panel">
             <h2>Vista previa de la modal</h2>
             <div class="badge-editor-modal-preview" style="--badge-color: {{ $badge->color }}">

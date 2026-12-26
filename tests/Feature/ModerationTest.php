@@ -375,6 +375,13 @@ test('administrators can create and assign badges to an account', function () {
     $this->actingAs($administrator)->get(route('users.show', $target->username))
         ->assertOk()
         ->assertSee(route('admin.users.edit', $target), false);
+
+    $this->actingAs($administrator)->withSession($session)
+        ->delete(route('admin.badges.destroy', $badge), ['reason' => 'Insignia obsoleta.'])
+        ->assertRedirectToRoute('admin.badges');
+
+    $this->assertDatabaseMissing('badges', ['id' => $badge->id]);
+    $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id]);
 });
 
 test('the last active administrator cannot be disabled or demoted', function () {

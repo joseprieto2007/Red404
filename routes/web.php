@@ -126,6 +126,7 @@ Route::prefix('admin')->name('admin.')->middleware([
         Route::patch('/badges/reorder', [BadgeController::class, 'reorder'])->name('badges.reorder');
         Route::get('/badges/{badge}', [BadgeController::class, 'edit'])->whereNumber('badge')->name('badges.manage');
         Route::patch('/badges/{badge}', [BadgeController::class, 'update'])->whereNumber('badge')->name('badges.update');
+        Route::delete('/badges/{badge}', [BadgeController::class, 'destroy'])->whereNumber('badge')->name('badges.destroy');
         Route::post('/users/{user}/badges', [StaffUserController::class, 'assignBadge'])->whereNumber('user')->name('users.badges.store');
         Route::delete('/users/{user}/badges/{badge}', [StaffUserController::class, 'removeBadge'])->whereNumber('user')->whereNumber('badge')->name('users.badges.destroy');
         Route::prefix('catalog/{catalog}')->where(['catalog' => 'categories|tags'])->group(function (): void {
