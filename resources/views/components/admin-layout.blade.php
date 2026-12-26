@@ -8,6 +8,7 @@
         @can('administer', \App\Models\User::class)
             <a href="{{ route('admin.catalog.index', 'categories') }}" @if(request()->routeIs('admin.catalog.*') && request()->route('catalog') === 'categories') aria-current="page" @endif>Categorías</a>
             <a href="{{ route('admin.catalog.index', 'tags') }}" @if(request()->routeIs('admin.catalog.*') && request()->route('catalog') === 'tags') aria-current="page" @endif>Etiquetas</a>
+            <a href="{{ route('admin.badges') }}" @if(request()->routeIs('admin.badges*')) aria-current="page" @endif>Insignias</a>
             <a href="{{ route('admin.roles') }}" @if(request()->routeIs('admin.roles*')) aria-current="page" @endif>Roles y permisos</a>
         @endcan
     </nav>
@@ -36,6 +37,12 @@
         <div class="admin-page-heading">
             <h1>{{ $title }}</h1>
             <a class="button primary icon-label" href="{{ route('admin.catalog.create', request()->route('catalog')) }}"><x-ui-icon name="plus" /> Crear {{ request()->route('catalog') === 'categories' ? 'categoría' : 'etiqueta' }}</a>
+        </div>
+        {{ $slot }}
+    @elseif(request()->routeIs('admin.badges'))
+        <div class="admin-page-heading">
+            <h1>{{ $title }}</h1>
+            <a class="button primary icon-label" href="{{ route('admin.badges.create') }}"><x-ui-icon name="plus" /> Crear insignia</a>
         </div>
         {{ $slot }}
     @else

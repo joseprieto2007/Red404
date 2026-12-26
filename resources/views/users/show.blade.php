@@ -3,6 +3,26 @@
         <aside class="profile-sidebar" aria-label="Información del perfil">
             <x-author :user="$user" large />
             <p class="muted">{{ '@'.$user->username }} · <span @class(['profile-role', 'role-administrator' => $user->isAdministrator(), 'role-moderator' => $user->role === \App\Models\User::ROLE_MODERATOR])>{{ $user->roleLabel() }}</span> · {{ \App\Models\User::compactCount($user->followers_count) }} {{ $user->followers_count === 1 ? 'seguidor' : 'seguidores' }}</p>
+            @if($user->badges->isNotEmpty())
+                <div class="profile-badges" aria-label="Insignias de {{ $user->name }}">
+                    @foreach($user->badges as $badge)
+                        <button type="button" class="profile-badge" style="--badge-color: {{ $badge->color }}" data-badge-open="#badge-dialog-{{ $badge->id }}" aria-label="Ver insignia {{ $badge->name }}" title="{{ $badge->name }}">
+                            {!! $badge->icon_svg !!}
+                        </button>
+                    @endforeach
+                </div>
+                @foreach($user->badges as $badge)
+                    <dialog id="badge-dialog-{{ $badge->id }}" class="badge-dialog" style="--badge-color: {{ $badge->color }}">
+                        <div class="badge-dialog-content">
+                            <button type="button" class="badge-dialog-close" data-badge-close aria-label="Cerrar">×</button>
+                            <span class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
+                            <h2>{{ $badge->name }}</h2>
+                            <p>{{ $badge->description }}</p>
+                            <small class="muted">Obtenida el {{ \Carbon\Carbon::parse($badge->pivot->awarded_at)->format('d/m/Y') }}</small>
+                        </div>
+                    </dialog>
+                @endforeach
+            @endif
             @if($user->bio)
                 @php
                     $bio = $user->bio;

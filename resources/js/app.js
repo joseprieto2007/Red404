@@ -569,6 +569,18 @@ const openImageLightbox = (image) => {
 };
 
 document.addEventListener('click', (event) => {
+    const badgeButton = event.target.closest('[data-badge-open]');
+    if (badgeButton) {
+        document.querySelector(badgeButton.dataset.badgeOpen)?.showModal();
+        return;
+    }
+
+    const badgeClose = event.target.closest('[data-badge-close]');
+    if (badgeClose) {
+        badgeClose.closest('dialog')?.close();
+        return;
+    }
+
     const openButton = event.target.closest('[data-pin-open]');
     if (openButton) {
         document.querySelector(openButton.dataset.pinOpen)?.showModal();

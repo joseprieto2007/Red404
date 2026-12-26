@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Answer;
+use App\Models\Badge;
 use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Post;
@@ -307,6 +308,31 @@ test('the tag catalog has the same management and status controls', function () 
         ->get(route('admin.catalog.manage', ['tags', $tag->id]))
         ->assertOk()
         ->assertSee('Editar etiqueta');
+});
+
+test('administrators can create and assign badges to an account', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $target = User::factory()->create();
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->post(route('admin.badges.store'), [
+            'name' => 'Primera cuenta',
+            'description' => 'Una insignia especial.',
+            'color' => '#d97706',
+            'icon_svg' => '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>',
+        ])->assertRedirectToRoute('admin.badges');
+
+    $badge = Badge::query()->where('name', 'Primera cuenta')->sole();
+
+    $this->actingAs($administrator)->withSession($session)
+        ->post(route('admin.users.badges.store', $target), ['badge_id' => $badge->id])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $target->id]);
+    $this->get(route('users.show', $target->username))
+        ->assertOk()
+        ->assertSee('Ver insignia Primera cuenta');
 });
 
 test('the last active administrator cannot be disabled or demoted', function () {

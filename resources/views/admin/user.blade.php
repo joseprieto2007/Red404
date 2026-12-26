@@ -14,6 +14,44 @@
         @if($target->suspended_until?->isFuture())
             <p class="notice">Suspendida hasta {{ $target->suspended_until->format('d/m/Y H:i') }} UTC.</p>
         @endif
+        @if($admin)
+            <section class="section-rule">
+                <h2>Insignias</h2>
+                @if($target->badges->isNotEmpty())
+                    <div class="admin-badge-list" aria-label="Insignias asignadas">
+                        @foreach($target->badges as $badge)
+                            <div class="admin-badge-item">
+                                <span class="badge-icon" style="--badge-color: {{ $badge->color }}">{!! $badge->icon_svg !!}</span>
+                                <span>{{ $badge->name }}</span>
+                                <form method="post" action="{{ route('admin.users.badges.destroy', [$target, $badge]) }}" data-confirm="¿Retirar esta insignia de la cuenta?" data-confirm-danger="true">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="danger">Retirar</button>
+                                </form>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="muted">Esta cuenta todavía no tiene insignias.</p>
+                @endif
+                @if($badges->reject(fn ($badge) => $target->badges->contains($badge))->isNotEmpty())
+                    <form method="post" action="{{ route('admin.users.badges.store', $target) }}" class="form-stack">
+                        @csrf
+                        <div>
+                            <label for="account-badge">Agregar por nombre</label>
+                            <select id="account-badge" name="badge_id" required>
+                                <option value="">Selecciona una insignia</option>
+                                @foreach($badges as $badge)
+                                    @unless($target->badges->contains($badge))
+                                        <option value="{{ $badge->id }}">{{ $badge->name }}</option>
+                                    @endunless
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit">Agregar insignia</button>
+                    </form>
+                @endif
+            </section>
+        @endif
         @can('suspend', $target)
             <section class="section-rule">
                 <h2>Suspensión temporal</h2>

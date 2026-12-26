@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ChangeAccountStatus;
+use App\Models\Badge;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,18 +67,43 @@ class StaffUserController extends Controller
         if (! $admin) {
             Gate::authorize('suspend', $user);
         }
+        $user->load('badges');
 
         return view('admin.user', [
             'target' => $user,
             'admin' => $admin,
             'roles' => User::ROLE_LABELS,
             'permissions' => User::PARTICIPATION_PERMISSIONS,
+            'badges' => Badge::query()->where('is_active', true)->orderBy('name')->get(),
         ]);
     }
 
     public function create(): View
     {
         return view('admin.user-create', ['roles' => User::ROLE_LABELS]);
+    }
+
+    public function assignBadge(Request $request, User $user): RedirectResponse
+    {
+        $input = $request->validate(['badge_id' => ['required', 'integer', 'exists:badges,id']]);
+        $badge = Badge::query()->whereKey($input['badge_id'])->where('is_active', true)->firstOrFail();
+
+        $user->badges()->syncWithoutDetaching([
+            $badge->id => [
+                'awarded_by' => $request->user()->id,
+                'awarded_at' => now(),
+                'source' => 'manual',
+            ],
+        ]);
+
+        return back()->with('status', 'La insignia fue agregada a la cuenta.');
+    }
+
+    public function removeBadge(Request $request, User $user, Badge $badge): RedirectResponse
+    {
+        $user->badges()->detach($badge);
+
+        return back()->with('status', 'La insignia fue retirada de la cuenta.');
     }
 
     public function store(Request $request): RedirectResponse

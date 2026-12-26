@@ -382,6 +382,22 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 }
 .profile-logout button:hover { border-color: transparent; background: transparent; color: var(--danger); text-decoration: underline; }
 .profile-logout button .ui-icon { width: .85rem; height: .85rem; }
+.profile-badges { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .75rem; }
+.profile-badge, .badge-icon { display: inline-grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 1px solid color-mix(in srgb, var(--badge-color) 55%, var(--divider)); border-radius: 50%; background: color-mix(in srgb, var(--badge-color) 12%, transparent); color: var(--badge-color); }
+.profile-badge { cursor: pointer; }
+.profile-badge:hover { border-color: var(--badge-color); background: color-mix(in srgb, var(--badge-color) 22%, transparent); }
+.profile-badge svg, .badge-icon svg { width: 25px; height: 25px; }
+.badge-dialog { width: min(22rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--badge-color); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem rgb(0 0 0 / .25); }
+.badge-dialog::backdrop { background: rgb(0 0 0 / .45); }
+.badge-dialog-content { position: relative; padding: 1.5rem; text-align: center; }
+.badge-dialog-close { position: absolute; inset-block-start: .5rem; inset-inline-end: .65rem; border: 0; background: transparent; color: var(--muted); font-size: 1.5rem; line-height: 1; }
+.badge-dialog-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto .75rem; border-radius: 50%; background: color-mix(in srgb, var(--badge-color) 14%, transparent); color: var(--badge-color); }
+.badge-dialog-icon svg { width: 48px; height: 48px; }
+.badge-dialog h2 { margin: 0 0 .4rem; }
+.badge-dialog p { margin: 0 0 .65rem; color: var(--muted); }
+.admin-badge-list { display: grid; gap: .5rem; margin-block-end: 1rem; }
+.admin-badge-item { display: flex; align-items: center; gap: .65rem; }
+.admin-badge-item form { margin-inline-start: auto; }
 .profile-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .9rem; }
 .profile-heading h1 { margin: 0; }
 .profile-heading-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

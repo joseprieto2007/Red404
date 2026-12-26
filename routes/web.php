@@ -4,6 +4,7 @@ use App\Actions\ModerateContent;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\InteractionController;
@@ -119,6 +120,11 @@ Route::prefix('admin')->name('admin.')->middleware([
         Route::get('/users/create', [StaffUserController::class, 'create'])->name('users.create');
         Route::post('/users', [StaffUserController::class, 'store'])->name('users.store');
         Route::delete('/users/{user}', [StaffUserController::class, 'destroy'])->whereNumber('user')->name('users.destroy');
+        Route::get('/badges', [BadgeController::class, 'index'])->name('badges');
+        Route::get('/badges/create', [BadgeController::class, 'create'])->name('badges.create');
+        Route::post('/badges', [BadgeController::class, 'store'])->name('badges.store');
+        Route::post('/users/{user}/badges', [StaffUserController::class, 'assignBadge'])->whereNumber('user')->name('users.badges.store');
+        Route::delete('/users/{user}/badges/{badge}', [StaffUserController::class, 'removeBadge'])->whereNumber('user')->whereNumber('badge')->name('users.badges.destroy');
         Route::prefix('catalog/{catalog}')->where(['catalog' => 'categories|tags'])->group(function (): void {
             Route::get('/', [CatalogController::class, 'index'])->name('catalog.index');
             Route::get('/create', [CatalogController::class, 'create'])->name('catalog.create');
