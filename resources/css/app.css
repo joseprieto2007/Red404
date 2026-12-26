@@ -882,8 +882,6 @@ summary { color: var(--link); cursor: pointer; }
 .table-region .author { white-space: nowrap; }
 .table-region tbody tr { border-top: 1px solid var(--divider); }
 .table-region tbody tr:hover { background: var(--subtle); }
-.table-region .table-selection-column { width: 1%; padding-inline: .65rem; white-space: nowrap; }
-.table-region .table-selection-column input { margin: 0; }
 .table-region .numeric { text-align: end; font-variant-numeric: tabular-nums; }
 .table-region details { min-width: 10rem; }
 .table-empty {
