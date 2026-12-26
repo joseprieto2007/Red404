@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +30,7 @@ class RoleController extends Controller
                 'post_color_enabled' => true,
             ]),
             'permissionGroups' => Role::PERMISSION_GROUPS,
+            ...$this->previewData(),
         ]);
     }
 
@@ -46,6 +48,7 @@ class RoleController extends Controller
         return view('admin.role-create', [
             'role' => $role->load('permissions'),
             'permissionGroups' => Role::PERMISSION_GROUPS,
+            ...$this->previewData(),
         ]);
     }
 
@@ -103,6 +106,31 @@ class RoleController extends Controller
             'post_color_enabled' => (bool) ($input['post_color_enabled'] ?? false),
             'post_color' => $input['post_color'] ?? null,
             'guard_name' => 'web',
+        ];
+    }
+
+    /**
+     * @return array{previewUser: User|null, previewPost: Post|null}
+     */
+    private function previewData(): array
+    {
+        $previewUser = User::query()
+            ->where('username', 'joseprieto')
+            ->withCount('followers')
+            ->with(['badges' => fn ($badges) => $badges->where('is_active', true)->orderBy('sort_order')->orderBy('id')])
+            ->first();
+
+        if (! $previewUser) {
+            return ['previewUser' => null, 'previewPost' => null];
+        }
+
+        return [
+            'previewUser' => $previewUser,
+            'previewPost' => Post::visible()
+                ->whereBelongsTo($previewUser, 'author')
+                ->with(['category', 'tags'])
+                ->latest('id')
+                ->first(),
         ];
     }
 }

@@ -908,7 +908,8 @@ summary { color: var(--link); cursor: pointer; }
 .role-preview-meta { margin: 0; color: var(--muted); font-size: .8rem; }
 .role-preview-meta strong, .role-preview-author strong, .role-preview-list-footer strong { color: var(--role-color); }
 .role-preview-badges { display: flex; gap: .3rem; }
-.role-preview-badges span { display: grid; width: 1.7rem; height: 1.7rem; place-items: center; border: 1px solid var(--divider); border-radius: 5px; background: var(--subtle); color: var(--role-color); }
+.role-preview-badges span { display: grid; width: 2.1rem; height: 2.1rem; place-items: center; border: 1px solid var(--divider); border-radius: 5px; background: var(--subtle); color: var(--role-color); }
+.role-preview-badges svg { width: 25px; height: 25px; }
 .role-preview-profile-card p:not(.role-preview-meta) { margin: .25rem 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
 .role-preview-profile-card a { color: var(--link); font-size: .82rem; text-decoration: none; }
 .role-preview-profile-card small { color: var(--muted); font-size: .75rem; }
@@ -927,8 +928,8 @@ summary { color: var(--link); cursor: pointer; }
 .role-preview-list-footer > span { padding: .15rem .35rem; border-radius: 4px; background: var(--subtle); }
 .role-swatch { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .35rem; border-radius: 50%; background: var(--role-color); vertical-align: middle; }
 .table-region small { display: block; font-weight: 400; }
-@media (min-width: 48rem) {
-    .role-editor-layout { grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem); gap: 2rem; }
+@media (min-width: 64rem) {
+    .role-editor-layout { grid-template-columns: minmax(20rem, 1fr) minmax(30rem, 40rem); gap: 2rem; }
     .role-preview-panel { position: sticky; top: 1rem; }
 }
 .admin-catalog-form-page { max-width: 42rem; }
