@@ -50,6 +50,7 @@ class AuthController extends Controller
                 ->where('action', $status === 'disabled' ? 'disable' : 'suspend')
                 ->latest('created_at')
                 ->first();
+            $appeal = Appeal::query()->where('user_id', $user->id)->latest('id')->first();
 
             Auth::logout();
             $request->session()->invalidate();
@@ -60,6 +61,8 @@ class AuthController extends Controller
                 'account_status_user_id' => $user->id,
                 'account_status_until' => $user->suspended_until?->format('d/m/Y H:i'),
                 'account_status_reason' => $action?->reason,
+                'account_appeal_status' => $appeal?->status,
+                'account_appeal_resolution' => $appeal?->resolution,
             ]);
 
             return redirect()->route('account.status');
@@ -80,7 +83,6 @@ class AuthController extends Controller
             'reason' => $request->session()->get('account_status_reason'),
             'appeal' => Appeal::query()
                 ->where('user_id', $request->session()->get('account_status_user_id'))
-                ->where('status', Appeal::STATUS_PENDING)
                 ->latest('id')
                 ->first(),
             'appealStatus' => $request->session()->get('appeal_status'),

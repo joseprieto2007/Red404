@@ -20,8 +20,11 @@ class AppealController extends Controller
 
         abort_unless($user && ($user->disabled_at !== null || $user->suspended_until?->isFuture()), 403);
 
-        if (Appeal::query()->where('user_id', $user->id)->where('status', Appeal::STATUS_PENDING)->exists()) {
-            return back()->with('appeal_status', 'Ya tienes una apelación pendiente de revisión.');
+        $existingAppeal = Appeal::query()->where('user_id', $user->id)->latest('id')->first();
+        if ($existingAppeal) {
+            return back()->with('appeal_status', $existingAppeal->status === Appeal::STATUS_REJECTED
+                ? 'Tu apelación ya fue respondida: '.$existingAppeal->resolution
+                : 'Ya tienes una apelación pendiente de revisión.');
         }
 
         Appeal::create([

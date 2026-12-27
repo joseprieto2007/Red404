@@ -224,7 +224,7 @@ test('disabled accounts see a centered account status screen after login', funct
 
     $this->get(route('account.status'))
         ->assertOk()
-        ->assertSeeInOrder(['class="auth-shell"', 'class="auth-card"'], false)
+        ->assertSeeInOrder(['class="auth-shell account-status-shell"', 'class="auth-card account-status-card"'], false)
         ->assertSeeText('Cuenta bloqueada')
         ->assertSeeText('Incumplimiento de las normas.');
 });
@@ -279,6 +279,35 @@ test('blocked accounts can submit an appeal from the account status screen', fun
         'status' => Appeal::STATUS_PENDING,
         'reason' => 'Considero que el bloqueo fue un error.',
     ]);
+
+    $this->post(route('account.appeal'), ['reason' => 'Segundo intento.'])
+        ->assertRedirectToRoute('account.status');
+
+    expect(Appeal::query()->where('user_id', $user->id)->count())->toBe(1);
+});
+
+test('a rejected appeal shows its resolution and cannot be submitted again', function () {
+    $user = User::factory()->create([
+        'email' => 'rejected-appeal@example.test',
+        'password' => bcrypt('password'),
+        'disabled_at' => now(),
+    ]);
+    Appeal::create([
+        'user_id' => $user->id,
+        'status' => Appeal::STATUS_REJECTED,
+        'reason' => 'Solicito revisar el bloqueo.',
+        'resolution' => 'La decisión se mantiene por incumplimiento reiterado.',
+        'reviewed_at' => now(),
+    ]);
+
+    $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirectToRoute('account.status');
+
+    $this->get(route('account.status'))
+        ->assertSeeText('Respuesta a tu apelación:')
+        ->assertSeeText('La decisión se mantiene por incumplimiento reiterado.')
+        ->assertDontSeeText('Apelar')
+        ->assertDontSee('name="reason"', false);
 });
 
 test('unknown routes show the branded page with a link home', function () {
