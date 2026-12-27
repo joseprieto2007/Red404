@@ -45,8 +45,11 @@ class AvatarThumbnail
 
         $temporary = $disk->path($thumbnail).'.'.bin2hex(random_bytes(8));
         try {
-            if (imagepng($image, $temporary) && $disk->exists($original) && ! $disk->exists($thumbnail)) {
-                rename($temporary, $disk->path($thumbnail));
+            if (imagepng($image, $temporary) && $disk->exists($original)) {
+                $destination = $disk->path($thumbnail);
+                if (is_file($destination) || rename($temporary, $destination)) {
+                    return $thumbnail;
+                }
             }
         } finally {
             if (is_file($temporary)) {
@@ -54,6 +57,6 @@ class AvatarThumbnail
             }
         }
 
-        return $disk->exists($thumbnail) ? $thumbnail : $original;
+        return $original;
     }
 }
