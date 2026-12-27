@@ -13,6 +13,7 @@ test('home renders a transparent header with guest links', function () {
         ->assertSeeText('Entrar')
         ->assertSeeText('Registrarme')
         ->assertSee('footer-binary-stage', escape: false)
+        ->assertDontSee('site-footer-institutional', escape: false)
         ->assertDontSee('data-theme-control', escape: false)
         ->assertDontSee('header-notifications', escape: false);
 });
@@ -71,6 +72,7 @@ test('login and register use the compact auth layout without the site header', f
         ->assertDontSee('auth-aside', false)
         ->assertDontSee('site-header', false)
         ->assertDontSee('auth-social', false)
+        ->assertSee('site-footer-minimal', false)
         ->assertSeeText('Iniciar sesión')
         ->assertDontSeeText('Entra para comentar')
         ->assertSeeText('Crear una cuenta');
@@ -86,11 +88,20 @@ test('login and register use the compact auth layout without the site header', f
         ->assertDontSee('site-header', false)
         ->assertDontSee('auth-social', false)
         ->assertDontSee('footer-binary-stage', false)
+        ->assertSee('site-footer-minimal', false)
         ->assertSeeText('Crear una cuenta')
         ->assertDontSeeText('Pregunta, responde y forma parte de la comunidad')
         ->assertSeeText('¿Ya tienes una cuenta?')
         ->assertSeeText('Iniciar sesión')
         ->assertSee('name="password_confirmation"', false);
+});
+
+test('interior pages render the institutional footer outside the main content', function () {
+    $this->get('/ruta-interior-inexistente')
+        ->assertNotFound()
+        ->assertSee('site-footer-institutional', false)
+        ->assertSee('footer-institutional-row', false)
+        ->assertSeeText('Foro de programación en español');
 });
 
 test('the email verification notice stays inside the auth card with only a message', function () {

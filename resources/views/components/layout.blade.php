@@ -34,7 +34,10 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body @class(['has-email-verification-banner' => auth()->check() && ! auth()->user()->hasVerifiedEmail()])>
+<body @class([
+    'site-body',
+    'has-email-verification-banner' => auth()->check() && ! auth()->user()->hasVerifiedEmail(),
+])>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     @if($header)
         <header @class(['site-header', 'site-header-home' => request()->routeIs('home')])>
@@ -104,7 +107,7 @@
             @endif
         </div>
     @endif
-    <main id="contenido" class="shell pt-6 pb-3">
+    <main id="contenido" class="shell site-main pt-6 pb-3">
         {{ $slot }}
     </main>
     @if(request()->routeIs('home'))
@@ -144,11 +147,11 @@
             </div>
         </footer>
     @else
-        <footer class="shell site-footer site-footer-plain">
-            <span class="footer-plain-brand">Red404</span>
-            <span aria-hidden="true"> · </span>
-            <span>Foro de programación</span>
-        </footer>
+        @if(request()->routeIs('login', 'register', 'password.*', 'verification.*', 'account.status'))
+            <x-institutional-footer minimal />
+        @else
+            <x-institutional-footer />
+        @endif
     @endif
     <p class="sr-only" data-copy-feedback role="status"></p>
 </body>
