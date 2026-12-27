@@ -421,6 +421,26 @@ test('administrators can create animated WebP badges', function () {
         ->assertHeader('Content-Type', 'image/webp');
 });
 
+test('administrators can replace a badge icon file', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $badge = Badge::factory()->create(['rule_type' => 'manual']);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->patch(route('admin.badges.update', $badge), [
+            'name' => $badge->name,
+            'description' => $badge->description,
+            'color' => $badge->color,
+            'icon_file' => UploadedFile::fake()->createWithContent(
+                'replacement.svg',
+                '<svg viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg>',
+            ),
+            'rule_type' => $badge->rule_type,
+        ])->assertRedirectToRoute('admin.badges');
+
+    expect($badge->refresh()->icon_svg)->toContain('<path d="M2 2h20v20H2z"/>');
+});
+
 test('administrators can update role colors', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $session = ['auth.password_confirmed_at' => now()->timestamp];

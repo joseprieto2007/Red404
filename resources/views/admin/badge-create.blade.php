@@ -27,7 +27,7 @@
                 <div>
                      <label for="badge-icon-file">Archivo SVG o WebP animado</label>
                      <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,.webp,image/svg+xml,image/webp">
-                     <small>Opcional. SVG o WebP animado, máximo 512 KB.</small>
+                     <small>Opcional. SVG o WebP animado, máximo 1 MB.</small>
                 </div>
                 <div>
                     <label for="badge-icon-svg">Código SVG</label>

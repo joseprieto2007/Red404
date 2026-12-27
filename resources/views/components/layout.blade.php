@@ -107,31 +107,7 @@
     <main id="contenido" class="shell pt-6 pb-3">
         {{ $slot }}
     </main>
-    <footer class="site-footer">
-        <div class="shell">
-            <div class="footer-binary-art" role="img" aria-label="Red404">
-                @foreach([
-                    ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
-                    ['00000', '01110', '10001', '11111', '10000', '01110', '00000'],
-                    ['00000', '01110', '10001', '10001', '10001', '01111', '00000'],
-                    ['00110', '01010', '10010', '10010', '11111', '00010', '00010'],
-                    ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
-                    ['00110', '01010', '10010', '10010', '11111', '00010', '00010'],
-                ] as $letter)
-                    <span class="footer-binary-letter" aria-hidden="true">
-                        @foreach($letter as $line)
-                            <span class="footer-binary-line">
-                                @foreach(str_split($line) as $bit)
-                                    <i @class(['is-on' => $bit === '1'])>{{ $bit }}</i>
-                                @endforeach
-                            </span>
-                        @endforeach
-                    </span>
-                @endforeach
-            </div>
-            <p class="footer-caption">Red404 · Foro de programación</p>
-        </div>
-    </footer>
+    <footer class="shell site-footer">Red404 · Foro de programación</footer>
     <p class="sr-only" data-copy-feedback role="status"></p>
 </body>
 </html>
