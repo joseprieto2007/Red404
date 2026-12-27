@@ -125,7 +125,43 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .header-profile-trigger .avatar { width: 2.25rem; height: 2.25rem; font-size: .8rem; }
 .header-notification-badge { position: absolute; top: -.15rem; right: -.2rem; display: grid; min-width: 1.2rem; height: 1.2rem; padding-inline: .2rem; place-items: center; border: 2px solid var(--surface); border-radius: 999px; background: #dc2626; color: #fff; font-size: .62rem; font-weight: 700; line-height: 1; }
 .header-profile-trigger:focus-visible { outline-color: var(--muted); }
-.site-footer { padding-block: .5rem 1rem; color: var(--muted); font-size: .8125rem; text-align: center; }
+.site-footer {
+    --footer-background: #eef1f4;
+    --footer-grid: rgb(31 35 40 / .09);
+    --footer-bit: #4b5563;
+    --footer-bit-dim: rgb(75 85 99 / .13);
+    margin-top: 2rem;
+    border-top: 1px solid var(--divider);
+    background: var(--footer-background);
+    color: var(--footer-bit);
+}
+[data-theme="dark"] .site-footer {
+    --footer-background: #111;
+    --footer-grid: rgb(255 255 255 / .08);
+    --footer-bit: #a4a4a4;
+    --footer-bit-dim: rgb(255 255 255 / .1);
+}
+.site-footer .shell { padding-block: clamp(2.5rem, 7vw, 6rem) 1rem; }
+.footer-binary-stage {
+    overflow: hidden;
+    padding-block: .5rem;
+    background-image: linear-gradient(var(--footer-grid) 1px, transparent 1px), linear-gradient(90deg, var(--footer-grid) 1px, transparent 1px);
+    background-size: 8rem 4rem;
+}
+.footer-binary-word {
+    display: flex;
+    justify-content: center;
+    gap: clamp(.35rem, 1vw, 1rem);
+    width: max-content;
+    margin-inline: auto;
+    font: clamp(.2rem, .7vw, .75rem)/1 var(--font-code);
+    white-space: nowrap;
+}
+.footer-binary-letter { display: grid; gap: .25em; }
+.footer-binary-line { display: grid; grid-template-columns: repeat(5, 4ch); }
+.footer-binary-cell { width: 4ch; color: var(--footer-bit-dim); font-style: normal; text-align: center; }
+.footer-binary-cell.is-on { color: var(--footer-bit); text-shadow: 0 0 .45rem color-mix(in srgb, var(--footer-bit) 35%, transparent); }
+.footer-caption { margin: 1.5rem 0 0; color: var(--muted); font: .75rem var(--font-code); text-align: center; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; }
