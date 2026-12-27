@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
 
 test('registration assigns the default role and sends verification', function () {
     Notification::fake();
@@ -180,19 +179,16 @@ test('the profile bio is secondary text and collapses long descriptions behind r
     $short = User::factory()->create(['bio' => 'Descripción breve.']);
     $this->get(route('users.show', $short->username))
         ->assertOk()
-        ->assertSee('class="profile-bio whitespace-pre-line"', false)
         ->assertSee('Descripción breve.')
-        ->assertDontSee('Leer más');
+        ->assertSee('hidden>Leer más', false);
 
     $longBio = str_repeat('palabra ', 40);
     $long = User::factory()->create(['bio' => $longBio]);
-    $collapsed = Str::limit($longBio, 160);
     $this->get(route('users.show', $long->username))
         ->assertOk()
         ->assertSee('data-bio-toggle', false)
-        ->assertSee('Leer más')
-        ->assertSee($collapsed)
-        ->assertSee('data-full="'.e($longBio).'"', false);
+        ->assertSee('aria-controls="profile-bio-text"', false)
+        ->assertSeeText($longBio);
 });
 
 test('account settings include appearance options for the interface theme', function () {

@@ -181,18 +181,60 @@ const initAvatarPickers = () => {
 initAvatarPickers();
 document.addEventListener('livewire:navigated', initAvatarPickers);
 
+const bioPreview = (text) => {
+    const bounds = text.getBoundingClientRect();
+    const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+    if (bounds.height < 2.5 * lineHeight) return null;
+
+    const full = text.textContent;
+    const range = document.createRange();
+    const characters = new Intl.Segmenter('es', { granularity: 'grapheme' });
+    let thirdLineStart = null;
+    for (const { index, segment } of characters.segment(full)) {
+        range.setStart(text.firstChild, index);
+        range.setEnd(text.firstChild, index + segment.length);
+        const rect = range.getBoundingClientRect();
+        const line = Math.floor((rect.top + rect.height / 2 - bounds.top) / lineHeight);
+        if (line < 2) continue;
+        thirdLineStart ??= index;
+        if (line === 2 && rect.right <= bounds.left + bounds.width / 2) continue;
+
+        const prefix = full.slice(0, index);
+        const lastSpace = prefix.lastIndexOf(' ');
+        const cut = lastSpace > thirdLineStart && !/\s/.test(segment) ? lastSpace : index;
+        return full.slice(0, cut).trimEnd() + '…';
+    }
+    return null;
+};
+
 const initBioToggles = () => {
     document.querySelectorAll('[data-bio-toggle]').forEach((button) => {
         if (button.dataset.bioReady) return;
+        const text = button.closest('[data-bio]')?.querySelector('[data-bio-text]');
+        if (!text) return;
         button.dataset.bioReady = 'true';
+        const full = text.textContent;
+        let preview;
+        const render = () => {
+            const expanded = button.getAttribute('aria-expanded') === 'true';
+            text.textContent = expanded ? full : preview ?? full;
+            text.classList.toggle('bio-preview', !expanded && preview !== null);
+            button.hidden = preview === null;
+            button.textContent = expanded ? 'Leer menos' : 'Leer más';
+        };
+        let width;
+        new ResizeObserver(([entry]) => {
+            if (width === entry.contentRect.width) return;
+            width = entry.contentRect.width;
+            text.classList.remove('bio-preview');
+            text.textContent = full;
+            preview = bioPreview(text);
+            if (preview === null) button.setAttribute('aria-expanded', 'false');
+            render();
+        }).observe(text.parentElement);
         button.addEventListener('click', () => {
-            const text = button.closest('[data-bio]')?.querySelector('[data-bio-text]');
-            if (!text) return;
-            const expanded = text.dataset.expanded === 'true';
-            text.textContent = expanded ? text.dataset.collapsed : text.dataset.full;
-            text.dataset.expanded = expanded ? 'false' : 'true';
-            button.textContent = expanded ? 'Leer más' : 'Leer menos';
-            button.setAttribute('aria-expanded', String(!expanded));
+            button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+            render();
         });
     });
 };

@@ -128,7 +128,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .header-notification-badge { position: absolute; top: -.15rem; right: -.2rem; display: grid; min-width: 1.2rem; height: 1.2rem; padding-inline: .2rem; place-items: center; border: 2px solid var(--surface); border-radius: 999px; background: #dc2626; color: #fff; font-size: .62rem; font-weight: 700; line-height: 1; }
 .header-profile-trigger:focus-visible { outline-color: var(--muted); }
 .site-footer {
-    --footer-guide: rgba(0, 0, 0, .09);
+    --footer-guide: rgba(0, 0, 0, .17);
     --footer-dashes: var(--footer-guide) 0 2px, transparent 2px 6px;
     --footer-vertical: repeating-linear-gradient(to bottom, var(--footer-dashes));
     --footer-bit: #24292f;
@@ -147,7 +147,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     color: var(--footer-bit);
 }
 [data-theme="dark"] .site-footer {
-    --footer-guide: rgba(255, 255, 255, .07);
+    --footer-guide: rgba(255, 255, 255, .075);
     --footer-bit: var(--ink);
     --footer-bit-min: var(--ink);
     --footer-bit-mid: var(--ink);
@@ -421,6 +421,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .profile-link { gap: .3rem; }
 .profile-link .ui-icon { width: .9rem; height: .9rem; }
 .profile-bio { margin-block: .5rem; color: var(--muted); font-size: .875rem; }
+.profile-bio .bio-preview { display: inline; margin: 0; }
+.bio-preview + .profile-bio-toggle { margin-top: 0; white-space: nowrap; }
 .profile-bio-toggle { margin-top: .15rem; padding: 0; border: 0; background: transparent; color: var(--link); font-size: .8rem; }
 .profile-bio-toggle:hover { border-color: transparent; background: transparent; text-decoration: underline; }
 .profile-joined { display: flex; margin-bottom: 0; }
@@ -583,6 +585,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .pagination-link.is-current { border-color: var(--focus); background: var(--focus); color: #fff; font-weight: 600; }
 .pagination-link.is-disabled { background: var(--subtle); color: var(--muted); cursor: default; }
 .post-list > li { border-block-end: 1px solid var(--divider); padding: .8rem .15rem; }
+.profile-layout .post-list:not(.publication-list) > li { padding-inline: .75rem; }
 .publication-list { display: grid; grid-template-columns: minmax(0, 1fr); margin-block: 1rem; }
 .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .65rem; color: var(--muted); font-size: .85rem; }
 .post-list .post-meta { margin-top: .25rem; }

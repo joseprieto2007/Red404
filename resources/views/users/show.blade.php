@@ -47,19 +47,10 @@
                 @endforeach
             @endif
             @if($user->bio)
-                @php
-                    $bio = $user->bio;
-                    $bioIsLong = \Illuminate\Support\Str::length($bio) > 160;
-                    $bioCollapsed = \Illuminate\Support\Str::limit($bio, 160);
-                @endphp
-                @if($bioIsLong)
-                    <div class="profile-bio" data-bio>
-                        <p class="whitespace-pre-line" data-bio-text data-collapsed="{{ $bioCollapsed }}" data-full="{{ $bio }}" data-expanded="false">{{ $bioCollapsed }}</p>
-                        <button type="button" class="profile-bio-toggle" data-bio-toggle aria-expanded="false">Leer más</button>
-                    </div>
-                @else
-                    <p class="profile-bio whitespace-pre-line">{{ $bio }}</p>
-                @endif
+                <div class="profile-bio" data-bio>
+                    <p id="profile-bio-text" class="whitespace-pre-line" data-bio-text>{{ $user->bio }}</p>
+                    <button type="button" class="profile-bio-toggle" data-bio-toggle aria-controls="profile-bio-text" aria-expanded="false" hidden>Leer más</button>
+                </div>
             @endif
             @if($user->github_url || $user->website_url)
                 <ul class="profile-links">
