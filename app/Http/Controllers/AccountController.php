@@ -25,16 +25,15 @@ class AccountController extends Controller
     {
         $user = $request->user();
         $sessions = $section === 'sesiones' && config('session.driver') === 'database'
-            ? DB::table('sessions')->where('user_id', $user->id)->latest('last_activity')->get()
+            ? DB::table('sessions')->where('user_id', $user->id)->latest('last_activity')->get(['id', 'ip_address', 'last_activity'])
             : collect();
         $items = match ($section) {
             'me-gusta' => Post::visible()
                 ->whereHas('likes', fn ($users) => $users->whereKey($user->id))
-                ->with(['author', 'category', 'tags'])
-                ->withCount(['likes', 'markedComments as answers_count'])
+                ->forListing()
                 ->latest()->orderByDesc('id')->paginate(20)->withQueryString(),
-            'siguiendo' => $user->following()->withCount('followers')->orderBy('username')->paginate(20)->withQueryString(),
-            'seguidores' => $user->followers()->withCount('followers')->orderBy('username')->paginate(20)->withQueryString(),
+            'siguiendo' => $user->following()->with('roles')->withCount('followers')->orderBy('username')->paginate(20)->withQueryString(),
+            'seguidores' => $user->followers()->with('roles')->withCount('followers')->orderBy('username')->paginate(20)->withQueryString(),
             default => collect(),
         };
 

@@ -90,21 +90,17 @@ class ProfileController extends Controller
                 ->count();
         }
 
-        if ($tab === 'posts') {
-            $items = Post::visible()->whereBelongsTo($user, 'author')
-                ->with($this->postRelations())
-                ->withCount(['likes', 'markedComments as answers_count'])
+        if (in_array($tab, ['posts', 'drafts'], true)) {
+            $posts = $tab === 'posts' ? Post::visible() : Post::query()->whereNull('published_at');
+            $items = $posts->forListing($user)
                 ->latest()->orderByDesc('id')->paginate(15, total: $counts[$tab])->withQueryString();
-        } elseif ($tab === 'drafts') {
-            $items = Post::query()->whereBelongsTo($user, 'author')->whereNull('published_at')
-                ->with($this->postRelations())
-                ->withCount(['likes', 'markedComments as answers_count'])
-                ->latest()->orderByDesc('id')->paginate(15, total: $counts[$tab])->withQueryString();
+            foreach ($items as $item) {
+                $item->setRelation('author', $user);
+            }
         } elseif ($tab === 'saved') {
             $items = Post::visible()
                 ->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
-                ->with($this->postRelations())
-                ->withCount(['likes', 'markedComments as answers_count'])
+                ->forListing()
                 ->latest()->orderByDesc('id')->paginate(20, total: $counts[$tab])->withQueryString();
         } else {
             $commentQuery = Comment::visible()->where('author_id', $user->id)
@@ -124,16 +120,6 @@ class ProfileController extends Controller
             'isFollowing' => (bool) $isFollowing,
             'followNotificationsEnabled' => (bool) ($following?->pivot?->notifications_enabled ?? false),
         ]);
-    }
-
-    /** @return array<string, \Closure> */
-    private function postRelations(): array
-    {
-        return [
-            'author' => fn ($author) => $author->select(User::CARD_COLUMNS)->with('roles'),
-            'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
-            'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
-        ];
     }
 
     public function avatar(Request $request, User $user, AvatarThumbnail $thumbnail): StreamedResponse
