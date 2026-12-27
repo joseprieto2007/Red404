@@ -121,11 +121,11 @@
                             '10010 10000 10001 11111 10001 11111',
                             '10001 01111 01111 00010 01110 00010',
                         ] as $matrixRow)
-                            @for($microRow = 0; $microRow < 4; $microRow++)
+                            @for($microRow = 0; $microRow < 3; $microRow++)
                                 <div class="footer-binary-matrix-row">
                                     @foreach(str_split($matrixRow) as $pixelColumn => $pixel)
-                                        @for($microColumn = 0; $microColumn < 7; $microColumn++)
-                                            @php($binaryColumn = ($pixelColumn * 7) + $microColumn)
+                                        @for($microColumn = 0; $microColumn < 5; $microColumn++)
+                                            @php($binaryColumn = ($pixelColumn * 5) + $microColumn)
                                             <i @class([
                                                 'is-on' => $pixel === '1',
                                                 'is-start' => $binaryColumn < 49,
