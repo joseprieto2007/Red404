@@ -416,6 +416,8 @@ test('custom roles can be deleted from their configuration page', function () {
         'color' => '#469F64',
         'guard_name' => 'web',
     ]);
+    $assignedUser = User::factory()->create(['role' => $role->name]);
+    $assignedUser->syncRoles([$role->name]);
 
     $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
         ->get(route('admin.roles.edit', $role))
@@ -425,6 +427,9 @@ test('custom roles can be deleted from their configuration page', function () {
         ->assertRedirectToRoute('admin.roles');
 
     $this->assertDatabaseMissing('roles', ['id' => $role->id]);
+    expect($assignedUser->refresh()->role)->toBe(User::ROLE_USER)
+        ->and($assignedUser->hasRole(User::ROLE_USER))->toBeTrue()
+        ->and($assignedUser->hasRole($role->name))->toBeFalse();
 });
 
 test('administrators can create roles with permissions and publication colors', function () {

@@ -64,9 +64,16 @@ class RoleController extends Controller
 
     public function destroy(Role $role): RedirectResponse
     {
-        abort_if($role->users()->exists(), 422, 'No puedes eliminar un rol que está asignado a cuentas.');
         abort_if(in_array($role->name, [User::ROLE_USER, User::ROLE_MODERATOR, User::ROLE_ADMINISTRATOR], true), 422, 'Los roles base no se pueden eliminar.');
-        $role->delete();
+
+        DB::transaction(function () use ($role): void {
+            $role->users()->each(function (User $user): void {
+                $user->forceFill(['role' => User::ROLE_USER])->save();
+                $user->syncRoles([User::ROLE_USER]);
+            });
+
+            $role->delete();
+        });
 
         return redirect()->route('admin.roles')->with('status', 'El rol fue eliminado.');
     }
