@@ -125,9 +125,9 @@
                                 @foreach(str_split($matrixRow) as $pixel)
                                     @if($pixel === '1')
                                         <span class="footer-binary-block is-on" data-footer-binary-block>
-                                            @for($microRow = 0; $microRow < 7; $microRow++)
+                                            @for($microRow = 0; $microRow < 4; $microRow++)
                                                 <span class="footer-binary-micro-row">
-                                                    @for($microColumn = 0; $microColumn < 13; $microColumn++)
+                                                    @for($microColumn = 0; $microColumn < 7; $microColumn++)
                                                         <i>{{ ($microRow + $microColumn) % 3 === 0 ? '0' : '1' }}</i>
                                                     @endfor
                                                 </span>

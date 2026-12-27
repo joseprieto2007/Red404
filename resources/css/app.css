@@ -127,19 +127,24 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .header-notification-badge { position: absolute; top: -.15rem; right: -.2rem; display: grid; min-width: 1.2rem; height: 1.2rem; padding-inline: .2rem; place-items: center; border: 2px solid var(--surface); border-radius: 999px; background: #dc2626; color: #fff; font-size: .62rem; font-weight: 700; line-height: 1; }
 .header-profile-trigger:focus-visible { outline-color: var(--muted); }
 .site-footer {
-    --footer-bit: var(--ink);
+    --footer-bit: #24292f;
+    --footer-bit-opacity: .32;
     margin-top: 2rem;
     background: var(--surface);
     color: var(--footer-bit);
 }
+[data-theme="dark"] .site-footer {
+    --footer-bit: var(--ink);
+    --footer-bit-opacity: .25;
+}
 .site-footer .shell { padding-block: clamp(3rem, 8vw, 7rem) 0; }
 .footer-binary-stage { width: min(2866.5px, 90vw); margin-inline: auto; padding-block: 1.5rem 0; }
-.footer-binary-matrix { display: grid; width: 100%; aspect-ratio: 35 / 7; margin-inline: auto; grid-template-rows: repeat(7, minmax(0, 1fr)); font: clamp(1px, .2vw, 6.3px)/1 var(--font-code); white-space: nowrap; }
+.footer-binary-matrix { display: grid; width: 100%; aspect-ratio: 35 / 7; margin-inline: auto; grid-template-rows: repeat(7, minmax(0, 1fr)); font: 400 clamp(1px, .367vw, 11.7px)/1 var(--font-code); white-space: nowrap; }
 .footer-binary-matrix-row { display: grid; min-height: 0; grid-template-columns: repeat(35, minmax(0, 1fr)); }
 .footer-binary-block { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
-.footer-binary-micro-row { display: grid; min-height: 0; flex: 1; grid-template-columns: repeat(13, minmax(0, 1fr)); line-height: 1; white-space: nowrap; }
+.footer-binary-micro-row { display: grid; min-height: 0; flex: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); line-height: 1; white-space: nowrap; }
 .footer-binary-micro-row i { display: block; min-width: 0; min-height: 0; color: transparent; font-style: normal; line-height: 1; text-align: center; }
-.footer-binary-block.is-on .footer-binary-micro-row i { color: var(--footer-bit); opacity: .25; }
+.footer-binary-block.is-on .footer-binary-micro-row i { color: var(--footer-bit); opacity: var(--footer-bit-opacity); }
 .site-footer-plain { margin-top: 1rem; padding-block: .65rem 1rem; color: var(--muted); font-size: .72rem; letter-spacing: .015em; opacity: .68; }
 .footer-plain-brand { color: var(--ink); }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
