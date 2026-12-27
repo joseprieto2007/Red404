@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Appeal;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -253,6 +254,31 @@ test('suspended accounts see the end time and reason after login', function () {
         ->assertSeeText('Cuenta suspendida temporalmente')
         ->assertSeeText('La suspensión termina el '.$until->format('d/m/Y H:i').'.')
         ->assertSeeText('Comportamiento inapropiado.');
+});
+
+test('blocked accounts can submit an appeal from the account status screen', function () {
+    $user = User::factory()->create([
+        'email' => 'appeal@example.test',
+        'password' => bcrypt('password'),
+        'disabled_at' => now(),
+    ]);
+
+    $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirectToRoute('account.status');
+
+    $this->get(route('account.status'))
+        ->assertSeeText('Apelar')
+        ->assertSee('name="reason"', false)
+        ->assertSee('Enviar apelación', false);
+
+    $this->post(route('account.appeal'), ['reason' => 'Considero que el bloqueo fue un error.'])
+        ->assertRedirectToRoute('account.status');
+
+    $this->assertDatabaseHas('appeals', [
+        'user_id' => $user->id,
+        'status' => Appeal::STATUS_PENDING,
+        'reason' => 'Considero que el bloqueo fue un error.',
+    ]);
 });
 
 test('unknown routes show the branded page with a link home', function () {

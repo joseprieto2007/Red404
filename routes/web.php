@@ -3,6 +3,7 @@
 use App\Actions\ModerateContent;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\AppealController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CatalogController;
@@ -30,6 +31,7 @@ Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'auth.form', ['mode' => 'login'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
     Route::get('/account-status', [AuthController::class, 'status'])->name('account.status');
+    Route::post('/account-status/appeal', [AppealController::class, 'store'])->middleware('throttle:3,1,appeal')->name('account.appeal');
     Route::view('/register', 'auth.form', ['mode' => 'register'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
     Route::view('/forgot-password', 'auth.form', ['mode' => 'forgot'])->name('password.request');
@@ -103,6 +105,9 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::get('/posts', [ModerationController::class, 'posts'])->name('posts');
     Route::patch('/posts/bulk', [ModerationController::class, 'bulkPosts'])->name('posts.bulk');
     Route::get('/history', [ModerationController::class, 'history'])->name('history');
+    Route::get('/appeals', [AppealController::class, 'index'])->name('appeals');
+    Route::get('/appeals/{appeal}', [AppealController::class, 'show'])->whereNumber('appeal')->name('appeals.show');
+    Route::patch('/appeals/{appeal}', [AppealController::class, 'review'])->whereNumber('appeal')->name('appeals.review');
     Route::get('/media/{media}', [MediaController::class, 'staff'])->whereUuid('media')->name('media.show');
     Route::get('/content/{kind}/{target}', [ModerationController::class, 'target'])
         ->whereIn('kind', ModerateContent::TYPES)->whereNumber('target')->name('target');

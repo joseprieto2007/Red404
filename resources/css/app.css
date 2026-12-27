@@ -293,6 +293,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .auth-message .verification-email-change { text-align: center; }
 .auth-message form[action*="verification-notification"] { justify-items: center; }
 .auth-message form[action*="verification-notification"] button { justify-self: center; }
+.auth-links { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .45rem; }
+.auth-appeal summary { color: var(--link); cursor: pointer; }
+.auth-appeal form { margin-top: .85rem; text-align: start; }
 .auth-form { gap: .8rem; margin-block: .9rem 0; }
 .auth-form input:not([type="checkbox"]) { min-height: 2.35rem; }
 .auth-form [data-password-toggle] { min-height: 2.35rem; padding-inline: .65rem; font-size: .8rem; }

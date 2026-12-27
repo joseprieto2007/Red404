@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Answer;
+use App\Models\Appeal;
 use App\Models\Badge;
 use App\Models\Category;
 use App\Models\Comment;
@@ -406,6 +407,39 @@ test('administrators can update role colors', function () {
         ->assertRedirect();
 
     $this->assertDatabaseHas('role_colors', ['role' => User::ROLE_MODERATOR, 'color' => '#469F64']);
+});
+
+test('staff can review appeals and accepting one restores the account', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $target = User::factory()->create(['disabled_at' => now()]);
+    $appeal = Appeal::create([
+        'user_id' => $target->id,
+        'reason' => 'Solicito revisar el bloqueo.',
+    ]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.appeals'))
+        ->assertOk()
+        ->assertSeeText('Apelaciones')
+        ->assertSeeText('Gestionar')
+        ->assertSeeText('Solicito revisar el bloqueo.');
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.appeals.show', $appeal))
+        ->assertSeeText('Aceptar apelación')
+        ->assertSeeText('Rechazar apelación');
+
+    $this->actingAs($administrator)->withSession($session)
+        ->patch(route('admin.appeals.review', $appeal), [
+            'decision' => Appeal::STATUS_ACCEPTED,
+            'resolution' => 'Se habilita la cuenta tras revisar el caso.',
+        ])
+        ->assertRedirectToRoute('admin.appeals.show', $appeal);
+
+    expect($target->refresh()->disabled_at)->toBeNull()
+        ->and($appeal->refresh()->status)->toBe(Appeal::STATUS_ACCEPTED)
+        ->and($appeal->resolution)->toBe('Se habilita la cuenta tras revisar el caso.');
 });
 
 test('custom roles can be deleted from their configuration page', function () {

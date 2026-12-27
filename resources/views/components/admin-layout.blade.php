@@ -4,6 +4,7 @@
         <a href="{{ route('admin.reports') }}" @if(request()->routeIs('admin.reports*')) aria-current="page" @endif>Reportes</a>
         <a href="{{ route('admin.posts') }}" @if(request()->routeIs('admin.posts*') || request()->routeIs('admin.target*')) aria-current="page" @endif>Publicaciones</a>
         <a href="{{ route('admin.users') }}" @if(request()->routeIs('admin.users*')) aria-current="page" @endif>Cuentas</a>
+        <a href="{{ route('admin.appeals') }}" @if(request()->routeIs('admin.appeals*')) aria-current="page" @endif>Apelaciones</a>
         <a href="{{ route('admin.history') }}" @if(request()->routeIs('admin.history*')) aria-current="page" @endif>Historial</a>
         @can('administer', \App\Models\User::class)
             <a href="{{ route('admin.catalog.index', 'categories') }}" @if(request()->routeIs('admin.catalog.*') && request()->route('catalog') === 'categories') aria-current="page" @endif>Categorías</a>

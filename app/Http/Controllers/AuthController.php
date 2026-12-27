@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegisterRequest;
+use App\Models\Appeal;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
@@ -54,11 +55,14 @@ class AuthController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('account.status')->with([
+            $request->session()->put([
                 'account_status' => $status,
+                'account_status_user_id' => $user->id,
                 'account_status_until' => $user->suspended_until?->format('d/m/Y H:i'),
                 'account_status_reason' => $action?->reason,
             ]);
+
+            return redirect()->route('account.status');
         }
 
         return redirect()->intended(route('home'));
@@ -74,6 +78,12 @@ class AuthController extends Controller
             'status' => $request->session()->get('account_status'),
             'until' => $request->session()->get('account_status_until'),
             'reason' => $request->session()->get('account_status_reason'),
+            'appeal' => Appeal::query()
+                ->where('user_id', $request->session()->get('account_status_user_id'))
+                ->where('status', Appeal::STATUS_PENDING)
+                ->latest('id')
+                ->first(),
+            'appealStatus' => $request->session()->get('appeal_status'),
         ]);
     }
 

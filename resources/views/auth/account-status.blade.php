@@ -19,7 +19,27 @@
                 @if($reason)
                     <p><strong>Motivo:</strong> {{ $reason }}</p>
                 @endif
-                <p><a href="{{ route('login') }}">Volver a iniciar sesión</a></p>
+                @if($appealStatus)
+                    <p class="notice">{{ $appealStatus }}</p>
+                @elseif($appeal)
+                    <p class="muted">Ya tienes una apelación pendiente de revisión.</p>
+                @else
+                    <div class="auth-links">
+                        <a href="{{ route('login') }}">Volver a iniciar sesión</a>
+                        <span aria-hidden="true">·</span>
+                        <details class="auth-appeal">
+                            <summary>Apelar</summary>
+                            <form method="post" action="{{ route('account.appeal') }}" class="form-stack">
+                                @csrf
+                                <div>
+                                    <label for="appeal-reason">Motivo de la apelación</label>
+                                    <textarea id="appeal-reason" name="reason" rows="4" maxlength="2000" required></textarea>
+                                </div>
+                                <button class="primary" type="submit">Enviar apelación</button>
+                            </form>
+                        </details>
+                    </div>
+                @endif
             </div>
         </section>
     </div>
