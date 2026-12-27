@@ -125,7 +125,14 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .header-profile-trigger .avatar { width: 2.25rem; height: 2.25rem; font-size: .8rem; }
 .header-notification-badge { position: absolute; top: -.15rem; right: -.2rem; display: grid; min-width: 1.2rem; height: 1.2rem; padding-inline: .2rem; place-items: center; border: 2px solid var(--surface); border-radius: 999px; background: #dc2626; color: #fff; font-size: .62rem; font-weight: 700; line-height: 1; }
 .header-profile-trigger:focus-visible { outline-color: var(--muted); }
-.site-footer { padding-block: .5rem 1rem; color: var(--muted); font-size: .8125rem; text-align: center; }
+.site-footer { margin-top: 2rem; border-top: 1px solid #272727; background: #111; color: #8b8b8b; }
+.site-footer .shell { padding-block: clamp(2rem, 6vw, 4.5rem) 1rem; }
+.footer-binary-art { display: flex; justify-content: center; gap: clamp(.45rem, 1.4vw, 1.1rem); overflow: hidden; font: clamp(.48rem, 1vw, .72rem)/1 var(--font-code); letter-spacing: .03em; user-select: none; }
+.footer-binary-letter { display: grid; gap: .08em; }
+.footer-binary-line { display: grid; grid-template-columns: repeat(5, 1ch); }
+.footer-binary-line i { color: #292929; font-style: normal; text-align: center; }
+.footer-binary-line i.is-on { color: #b1b1b1; text-shadow: 0 0 .35rem rgb(255 255 255 / .12); }
+.footer-caption { margin: 1.5rem 0 0; color: #777; font: .75rem var(--font-code); text-align: center; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; }
