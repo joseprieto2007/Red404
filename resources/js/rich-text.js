@@ -149,6 +149,7 @@ document.addEventListener('click', async (event) => {
 document.addEventListener('submit', (event) => {
     const form = event.target.closest?.('form[data-confirm]');
     if (!form || form.dataset.confirmed === 'true') return;
+    const submitter = event.submitter;
     event.preventDefault();
     openStandardDialog({
         title: 'Confirmar acción',
@@ -166,7 +167,7 @@ document.addEventListener('submit', (event) => {
             if (!reason.isConnected) form.append(reason);
         }
         form.dataset.confirmed = 'true';
-        form.requestSubmit();
+        form.requestSubmit(submitter);
         delete form.dataset.confirmed;
     });
 }, true);
