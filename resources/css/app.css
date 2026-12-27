@@ -128,25 +128,27 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .header-profile-trigger:focus-visible { outline-color: var(--muted); }
 .site-footer {
     --footer-bit: #24292f;
-    --footer-bit-opacity: .32;
+    --footer-bit-min: .35;
+    --footer-bit-mid: .45;
+    --footer-bit-max: .55;
     margin-top: 2rem;
     background: var(--surface);
     color: var(--footer-bit);
 }
 [data-theme="dark"] .site-footer {
     --footer-bit: var(--ink);
-    --footer-bit-opacity: .25;
+    --footer-bit-min: .25;
+    --footer-bit-mid: .25;
+    --footer-bit-max: .25;
 }
-.site-footer .shell { padding-block: clamp(3rem, 8vw, 7rem) 0; }
-.footer-binary-stage { width: min(2866.5px, 90vw); margin-inline: auto; padding-block: 1.5rem 0; }
-.footer-binary-matrix { display: grid; width: 100%; aspect-ratio: 35 / 7; margin-inline: auto; grid-template-rows: repeat(7, minmax(0, 1fr)); font: 400 clamp(1px, .367vw, 11.7px)/1 var(--font-code); white-space: nowrap; }
-.footer-binary-matrix-row { display: grid; min-height: 0; grid-template-columns: repeat(35, minmax(0, 1fr)); }
-.footer-binary-block { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
-.footer-binary-micro-row { display: grid; min-height: 0; flex: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); line-height: 1; white-space: nowrap; }
-.footer-binary-micro-row i { display: block; min-width: 0; min-height: 0; color: transparent; font-style: normal; line-height: 1; text-align: center; }
-.footer-binary-block.is-on .footer-binary-micro-row i { color: var(--footer-bit); opacity: var(--footer-bit-opacity); }
+.site-footer .shell { padding-block: 0; }
+.footer-binary-stage { width: min(1460px, 76vw); margin-inline: auto; padding-block: 64px; }
+.footer-binary-logo { display: block; width: 100%; height: auto; overflow: visible; font: 400 6.5px/1 var(--font-code); }
 .site-footer-plain { margin-top: 1rem; padding-block: .65rem 1rem; color: var(--muted); font-size: .72rem; letter-spacing: .015em; opacity: .68; }
 .footer-plain-brand { color: var(--ink); }
+@media (max-width: 767px) {
+    .footer-binary-stage { width: 90vw; }
+}
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; }
