@@ -4,11 +4,19 @@ namespace App\Actions;
 
 use App\Models\Badge;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class SyncRoleBadges
 {
     public function forUser(User $user): void
     {
+        if (! $user->isActive()) {
+            $user->badges()->wherePivot('source', 'role')->detach();
+
+            return;
+        }
+
         $roleBadges = Badge::query()
             ->where('is_active', true)
             ->where('rule_type', 'role')
@@ -18,35 +26,37 @@ class SyncRoleBadges
                         $legacy->whereNull('rule_values')->where('rule_value', $user->role);
                     });
             })
-            ->get();
+            ->pluck('id');
 
-        if (! $user->isActive()) {
-            $user->badges()->wherePivot('source', 'role')->detach();
+        $user->badges()->wherePivot('source', 'role')
+            ->whereNotIn('badges.id', $roleBadges)
+            ->detach();
+
+        if ($roleBadges->isNotEmpty()) {
+            $missing = $roleBadges->diff($user->badges()->pluck('badges.id'));
+            $user->badges()->attach($missing->values()->all(), ['awarded_at' => now(), 'source' => 'role']);
+        }
+    }
+
+    public function forBadge(Badge $badge): void
+    {
+        $assignments = DB::table('badge_user')->where('badge_id', $badge->id)->where('source', 'role');
+        if (! $badge->is_active || $badge->rule_type !== 'role') {
+            $assignments->delete();
 
             return;
         }
 
-        $user->badges()->wherePivot('source', 'role')
-            ->whereNotIn('badges.id', $roleBadges->modelKeys())
-            ->detach();
+        $now = now();
+        $eligible = User::query()->select('id')
+            ->whereIn('role', $badge->rule_values ?? [$badge->rule_value])
+            ->whereNotNull('email_verified_at')->whereNull('disabled_at')
+            ->where(fn (Builder $query) => $query->whereNull('suspended_until')->orWhere('suspended_until', '<=', $now));
+        $assignments->whereNotIn('user_id', $eligible)->delete();
 
-        foreach ($roleBadges as $badge) {
-            if (! $user->badges()->whereKey($badge->id)->exists()) {
-                $user->badges()->attach($badge, [
-                    'awarded_by' => null,
-                    'awarded_at' => now(),
-                    'source' => 'role',
-                ]);
-            }
-        }
-    }
-
-    public function all(): void
-    {
-        User::query()->chunkById(100, function ($users): void {
-            foreach ($users as $user) {
-                $this->forUser($user);
-            }
-        });
+        $eligible->whereDoesntHave('badges', fn (Builder $query) => $query->whereKey($badge->id))
+            ->chunkById(100, function ($users) use ($badge, $now): void {
+                $badge->users()->attach($users->modelKeys(), ['source' => 'role', 'awarded_at' => $now]);
+            });
     }
 }

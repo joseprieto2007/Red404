@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\SyncRoleBadges;
 use App\Models\Answer;
 use App\Models\Appeal;
 use App\Models\Badge;
@@ -324,6 +325,28 @@ test('the tag catalog has the same management and status controls', function () 
         ->get(route('admin.catalog.manage', ['tags', $tag->id]))
         ->assertOk()
         ->assertSee('Editar etiqueta');
+});
+
+test('role badge reconciliation preserves manual awards and skips ineligible accounts', function () {
+    $badge = Badge::factory()->create(['is_active' => true, 'rule_type' => 'role', 'rule_values' => [User::ROLE_USER]]);
+    $manual = User::factory()->create();
+    $automatic = User::factory()->create();
+    $suspended = User::factory()->create(['suspended_until' => now()->addDay()]);
+    $unverified = User::factory()->unverified()->create();
+    $badge->users()->attach($manual, ['source' => 'manual', 'awarded_at' => now()]);
+
+    $sync = app(SyncRoleBadges::class);
+    $sync->forBadge($badge);
+    $sync->forBadge($badge);
+
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $automatic->id, 'source' => 'role']);
+    foreach ([$suspended, $unverified] as $user) {
+        $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id, 'user_id' => $user->id]);
+    }
+    $badge->update(['rule_values' => [User::ROLE_MODERATOR]]);
+    $sync->forBadge($badge);
+    $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id, 'user_id' => $automatic->id]);
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $manual->id, 'source' => 'manual']);
 });
 
 test('administrators can create and assign badges to an account', function () {

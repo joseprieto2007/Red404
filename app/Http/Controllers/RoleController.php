@@ -68,10 +68,10 @@ class RoleController extends Controller
         abort_if(in_array($role->name, [User::ROLE_USER, User::ROLE_MODERATOR, User::ROLE_ADMINISTRATOR], true), 422, 'Los roles base no se pueden eliminar.');
 
         DB::transaction(function () use ($role): void {
-            $role->users()->each(function (User $user): void {
+            foreach ($role->users()->lazyById(100, 'users.id', 'id') as $user) {
                 $user->forceFill(['role' => User::ROLE_USER])->save();
                 $user->syncRoles([User::ROLE_USER]);
-            });
+            }
 
             $role->delete();
         });

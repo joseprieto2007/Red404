@@ -186,8 +186,7 @@ class StaffUserController extends Controller
         $input = $request->validate(['reason' => ['required', 'string', 'max:1500']]);
 
         DB::transaction(function () use ($request, $user, $input): void {
-            $postIds = DB::table('posts')->where('author_id', $user->id)->pluck('id');
-            foreach (Post::withTrashed()->whereIn('id', $postIds)->get() as $post) {
+            foreach (Post::withTrashed()->where('author_id', $user->id)->lazyById(100) as $post) {
                 $post->forceDelete();
             }
             DB::table('answers')->where('author_id', $user->id)->delete();
