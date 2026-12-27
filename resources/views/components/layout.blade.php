@@ -111,24 +111,33 @@
         <footer class="site-footer">
             <div class="shell">
                 <div class="footer-binary-stage">
-                    <div class="footer-binary-word" role="img" aria-label="Red404">
+                    <div class="footer-binary-matrix" role="img" aria-label="404">
                         @foreach([
-                            ['1111110', '1100011', '1100011', '1111110', '1101100', '1100110', '1100011', '1100011', '1100011'],
-                            ['0111110', '1100011', '1100011', '1100000', '1111110', '1100000', '1100011', '1100011', '0111110'],
-                            ['0000011', '0000011', '0011111', '0110011', '1100011', '1100011', '1100011', '0110011', '0011111'],
-                            ['1100110', '1100110', '1100110', '1100110', '1111111', '0000110', '0000110', '0000110', '0000110'],
-                            ['0111110', '1100011', '1100011', '1100011', '1100011', '1100011', '1100011', '1100011', '0111110'],
-                            ['1100110', '1100110', '1100110', '1100110', '1111111', '0000110', '0000110', '0000110', '0000110'],
-                        ] as $letter)
-                            <span class="footer-binary-letter" aria-hidden="true">
-                                @foreach($letter as $line)
-                                    <span class="footer-binary-line">
-                                        @foreach(str_split($line) as $bit)
-                                            <i class="footer-binary-cell{{ $bit === '1' ? ' is-on' : '' }}">{{ $bit === '1' ? '101' : '   ' }}</i>
-                                        @endforeach
-                                    </span>
+                            '00010 01110 00010',
+                            '00110 10001 00110',
+                            '01010 10011 01010',
+                            '10010 10101 10010',
+                            '10010 11001 10010',
+                            '11111 10001 11111',
+                            '00010 01110 00010',
+                        ] as $matrixRow)
+                            <div class="footer-binary-matrix-row">
+                                @foreach(str_split($matrixRow) as $pixel)
+                                    @if($pixel === '1')
+                                        <span class="footer-binary-block is-on" data-footer-binary-block>
+                                            @for($microRow = 0; $microRow < 7; $microRow++)
+                                                <span class="footer-binary-micro-row">
+                                                    @for($microColumn = 0; $microColumn < 13; $microColumn++)
+                                                        <i>{{ ($microRow + $microColumn) % 3 === 0 ? '0' : '1' }}</i>
+                                                    @endfor
+                                                </span>
+                                            @endfor
+                                        </span>
+                                    @else
+                                        <span class="footer-binary-block" aria-hidden="true"></span>
+                                    @endif
                                 @endforeach
-                            </span>
+                            </div>
                         @endforeach
                     </div>
                 </div>
