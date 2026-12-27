@@ -57,7 +57,7 @@ class StaffUserController extends Controller
         };
 
         return view('admin.users', [
-            'users' => $users->orderBy('username')->paginate(20)->withQueryString(),
+            'users' => $users->with('roles')->orderBy('username')->paginate(20)->withQueryString(),
             'admin' => $admin,
             'roles' => Role::query()->orderBy('label')->pluck('label', 'name')->all(),
             'states' => self::STATES,

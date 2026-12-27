@@ -138,7 +138,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function roleModel(): ?Role
     {
-        return $this->roles()->where('name', $this->role)->first();
+        return $this->roles->firstWhere('name', $this->role);
     }
 
     public static function compactCount(int $count): string

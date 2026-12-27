@@ -202,9 +202,9 @@ class CommentsSection extends Component
         $comments = $commentsQuery
             ->whereNull('comments.parent_id')
             ->with([
-                'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+                'author' => fn ($author) => $author->select(User::CARD_COLUMNS)->with('roles'),
                 'replies' => fn ($replies) => $replies->visible()
-                    ->with(['author' => fn ($author) => $author->select(User::CARD_COLUMNS)])
+                    ->with(['author' => fn ($author) => $author->select(User::CARD_COLUMNS)->with('roles')])
                     ->orderBy('id'),
             ])
             ->latest()

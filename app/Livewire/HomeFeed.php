@@ -104,7 +104,7 @@ class HomeFeed extends Component
         $query = Post::visible()->select([
             'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'pinned_until', 'pin_duration_hours', 'closed_at', 'created_at',
         ])->with([
-            'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+            'author' => fn ($author) => $author->select(User::CARD_COLUMNS)->with('roles'),
             'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
             'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
         ])
@@ -157,10 +157,8 @@ class HomeFeed extends Component
                 ->filter(fn (Category $category): bool => in_array($category->slug, self::HOME_CATEGORY_SLUGS, true)
                     || $category->posts_count >= self::POPULAR_CATEGORY_POSTS)
                 ->values(),
-            'typeCounts' => [
-                Post::QUESTION => Post::visible()->where('type', Post::QUESTION)->count(),
-                Post::CONTRIBUTION => Post::visible()->where('type', Post::CONTRIBUTION)->count(),
-            ],
+            'typeCounts' => Post::visible()->selectRaw('type, count(*) as total')
+                ->groupBy('type')->pluck('total', 'type'),
             'filters' => PostController::FILTERS,
             'filter' => $filter,
             'selectedCategories' => $selectedCategories,

@@ -14,6 +14,16 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
+test('the feed loads role associations in one batch for many authors', function () {
+    Post::factory()->count(10)->create();
+    DB::enableQueryLog();
+
+    $this->get(route('home'))->assertOk();
+
+    $roles = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'model_has_roles'));
+    expect($roles)->toHaveCount(1);
+});
+
 test('the home feed searches and filters in real time', function () {
     $category = Category::factory()->create(['name' => 'PHP']);
     $public = Post::factory()->for($category)->create([
