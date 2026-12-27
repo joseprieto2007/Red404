@@ -134,8 +134,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 }
 .site-footer .shell { padding-block: clamp(3rem, 8vw, 7rem) 0; }
 .footer-binary-stage { width: 85%; max-width: 850px; margin-inline: auto; padding-block: 1.5rem 0; }
-.footer-binary-matrix { display: grid; width: 100%; aspect-ratio: 17 / 7; margin-inline: auto; grid-template-rows: repeat(7, minmax(0, 1fr)); font: clamp(1px, .25vw, 3.85px)/1 var(--font-code); white-space: nowrap; }
-.footer-binary-matrix-row { display: grid; min-height: 0; grid-template-columns: repeat(17, minmax(0, 1fr)); }
+.footer-binary-matrix { display: grid; width: 100%; aspect-ratio: 35 / 7; margin-inline: auto; grid-template-rows: repeat(7, minmax(0, 1fr)); font: clamp(1px, .25vw, 3.85px)/1 var(--font-code); white-space: nowrap; }
+.footer-binary-matrix-row { display: grid; min-height: 0; grid-template-columns: repeat(35, minmax(0, 1fr)); }
 .footer-binary-block { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
 .footer-binary-micro-row { display: grid; min-height: 0; flex: 1; grid-template-columns: repeat(13, minmax(0, 1fr)); line-height: 1; white-space: nowrap; }
 .footer-binary-micro-row i { display: block; min-width: 0; min-height: 0; color: transparent; font-style: normal; line-height: 1; text-align: center; }
