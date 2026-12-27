@@ -72,7 +72,7 @@ test('login and register use the compact auth layout without the site header', f
         ->assertDontSee('auth-aside', false)
         ->assertDontSee('site-header', false)
         ->assertDontSee('auth-social', false)
-        ->assertSee('site-footer-minimal', false)
+        ->assertSee('footer-binary-stage', false)
         ->assertSeeText('Iniciar sesión')
         ->assertDontSeeText('Entra para comentar')
         ->assertSeeText('Crear una cuenta');
@@ -87,8 +87,7 @@ test('login and register use the compact auth layout without the site header', f
         ->assertDontSee('auth-shell-wide', false)
         ->assertDontSee('site-header', false)
         ->assertDontSee('auth-social', false)
-        ->assertDontSee('footer-binary-stage', false)
-        ->assertSee('site-footer-minimal', false)
+        ->assertSee('footer-binary-stage', false)
         ->assertSeeText('Crear una cuenta')
         ->assertDontSeeText('Pregunta, responde y forma parte de la comunidad')
         ->assertSeeText('¿Ya tienes una cuenta?')
@@ -96,12 +95,11 @@ test('login and register use the compact auth layout without the site header', f
         ->assertSee('name="password_confirmation"', false);
 });
 
-test('interior pages render the institutional footer outside the main content', function () {
+test('interior pages render the binary footer after the main content', function () {
     $this->get('/ruta-interior-inexistente')
         ->assertNotFound()
-        ->assertSee('site-footer-institutional', false)
-        ->assertSee('footer-institutional-row', false)
-        ->assertSeeText('Foro de programación en español');
+        ->assertSeeInOrder(['</main>', '<footer class="site-footer">', 'footer-binary-stage', '</footer>'], false)
+        ->assertDontSee('site-footer-institutional', false);
 });
 
 test('the email verification notice stays inside the auth card with only a message', function () {
