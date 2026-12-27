@@ -143,9 +143,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     white-space: nowrap;
 }
 .footer-binary-letter { display: grid; gap: .3em; }
-.footer-binary-line { display: grid; grid-template-columns: repeat(7, 3ch); }
-.footer-binary-cell { width: 3ch; color: transparent; font-style: normal; text-align: center; }
-.footer-binary-cell.is-on { color: var(--footer-bit); opacity: .5; }
+.footer-binary-line { display: grid; grid-template-columns: repeat(9, 2.5ch); }
+.footer-binary-cell { width: 2.5ch; color: transparent; font-style: normal; text-align: center; }
+.footer-binary-cell.is-on { color: var(--footer-bit); opacity: .35; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; }
