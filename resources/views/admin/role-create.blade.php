@@ -61,6 +61,15 @@
                     <button class="primary" type="submit">{{ $role->exists ? 'Guardar cambios' : 'Crear rol' }}</button>
                 </div>
             </form>
+            @if($role->exists && ! in_array($role->name, [\App\Models\User::ROLE_USER, \App\Models\User::ROLE_MODERATOR, \App\Models\User::ROLE_ADMINISTRATOR], true))
+                <form method="post" action="{{ route('admin.roles.destroy', $role) }}" class="role-delete-form"
+                    data-confirm="¿Eliminar completamente este rol y todos sus permisos? Esta acción no se puede deshacer."
+                    data-confirm-danger="true">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="danger">Eliminar rol completamente</button>
+                </form>
+            @endif
         </section>
         <section class="role-preview-panel" style="--role-color: {{ old('color', $role->color) }}; --post-role-color: {{ $previewPostColor }}; --post-author-color: {{ $previewPostAuthorColor }}">
             <h2>Vista previa del rol</h2>

@@ -408,6 +408,25 @@ test('administrators can update role colors', function () {
     $this->assertDatabaseHas('role_colors', ['role' => User::ROLE_MODERATOR, 'color' => '#469F64']);
 });
 
+test('custom roles can be deleted from their configuration page', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $role = Role::create([
+        'name' => 'temporary-role',
+        'label' => 'Rol temporal',
+        'color' => '#469F64',
+        'guard_name' => 'web',
+    ]);
+
+    $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->get(route('admin.roles.edit', $role))
+        ->assertSeeText('Eliminar rol completamente');
+
+    $this->delete(route('admin.roles.destroy', $role))
+        ->assertRedirectToRoute('admin.roles');
+
+    $this->assertDatabaseMissing('roles', ['id' => $role->id]);
+});
+
 test('administrators can create roles with permissions and publication colors', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $session = ['auth.password_confirmed_at' => now()->timestamp];

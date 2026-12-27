@@ -68,7 +68,7 @@ class RoleController extends Controller
         abort_if(in_array($role->name, [User::ROLE_USER, User::ROLE_MODERATOR, User::ROLE_ADMINISTRATOR], true), 422, 'Los roles base no se pueden eliminar.');
         $role->delete();
 
-        return back()->with('status', 'El rol fue eliminado.');
+        return redirect()->route('admin.roles')->with('status', 'El rol fue eliminado.');
     }
 
     public function reorder(Request $request): RedirectResponse
