@@ -136,12 +136,17 @@ function activateEditor(root) {
                 return true;
             },
         },
-        onTransaction: ({ editor: instance }) => synchronise(instance),
+        onTransaction: ({ editor: instance, transaction }) => synchronise(instance, transaction.docChanged),
     });
 
-    function synchronise(instance) {
-        source.value = JSON.stringify(instance.getJSON());
-        source.dispatchEvent(new Event('input', { bubbles: true }));
+    function synchronise(instance, contentChanged = true) {
+        if (contentChanged) {
+            const value = JSON.stringify(instance.getJSON());
+            if (source.value !== value) {
+                source.value = value;
+                source.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
         for (const button of buttons) {
             const { command } = button.dataset;
             if (['undo', 'redo'].includes(command)) {

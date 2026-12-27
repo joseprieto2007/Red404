@@ -225,7 +225,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 [data-theme="dark"] .category-badge { border-color: hsl(var(--category-hue) 38% 36%); background: var(--surface); box-shadow: inset 3px 0 0 hsl(var(--category-hue) 70% 62%); }
 [data-theme="dark"] .category-badge-dot { border-color: hsl(var(--category-hue) 38% 36%); background: hsl(var(--category-hue) 35% 22%); color: hsl(var(--category-hue) 85% 78%); }
 [data-theme="dark"] .category-badge:hover, [data-theme="dark"] .category-badge.is-active { border-color: hsl(var(--category-hue) 70% 62%); background: hsl(var(--category-hue) 30% 20%); color: hsl(var(--category-hue) 85% 82%); }
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
     .home-feed-layout { width: 100%; margin-inline: 0; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr) minmax(12rem, 15rem); gap: 2rem; }
     .home-category-panel, .home-sort-panel { position: sticky; top: 1rem; align-self: start; }
 }
@@ -543,8 +543,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .home-post-list-state { min-width: 0; }
 .home-search { scroll-margin-top: 1rem; }
 .post-list-skeleton { display: none; flex-direction: column; margin-block: 1rem; }
-.home-post-list-state.is-feed-loading .post-list-skeleton { display: flex; }
-.home-post-list-state.is-feed-loading .home-post-content { display: none; }
+.animation-paused .skeleton-block, .tab-hidden .skeleton-block { animation-play-state: paused; }
+:is(.badge-icon, .profile-badge, .badge-dialog-icon) img { content-visibility: auto; }
+.tab-hidden :is(.badge-icon, .profile-badge, .badge-dialog-icon) img { content-visibility: hidden; }
 .skeleton-post-row { display: grid !important; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: start; gap: .2rem 1rem; padding: 1rem .25rem; border-block-end: 1px solid var(--divider); }
 .skeleton-post-stats, .skeleton-post-content, .skeleton-post-kicker, .skeleton-post-footer { display: flex; align-items: center; gap: .5rem; }
 .skeleton-post-stats { flex-direction: column; align-items: center; gap: .55rem; padding-top: .15rem; }
