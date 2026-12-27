@@ -132,7 +132,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     color: var(--footer-bit);
 }
 .site-footer .shell { padding-block: clamp(3rem, 8vw, 7rem) 0; }
-.footer-binary-stage { overflow: hidden; padding-block: .5rem 0; }
+.footer-binary-stage { overflow: visible; padding-block: 1.5rem 0; }
 .footer-binary-word {
     display: flex;
     justify-content: center;
@@ -147,7 +147,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .footer-binary-letter { display: grid; gap: .12em; }
 .footer-binary-line { display: grid; grid-template-columns: repeat(7, 3ch); }
 .footer-binary-cell { width: 3ch; color: transparent; font-style: normal; text-align: center; }
-.footer-binary-cell.is-on { color: var(--footer-bit); opacity: .42; }
+.footer-binary-cell.is-on { color: var(--footer-bit); opacity: .25; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; }
