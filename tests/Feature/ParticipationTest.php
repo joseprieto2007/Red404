@@ -304,6 +304,25 @@ test('users can follow profiles and receive new publication notifications', func
         ->assertRedirect()->assertSessionHas('status', 'Dejaste de seguir a @'.$author->username.'.');
 });
 
+test('the inbox paginates visible notifications and counts unread items on other pages', function () {
+    $user = User::factory()->create();
+    $actor = User::factory()->create();
+    foreach (range(1, 21) as $index) {
+        $user->notifications()->create([
+            'id' => fake()->uuid(), 'type' => 'restoration',
+            'data' => ['actor_id' => $actor->id, 'reason' => 'Evento número '.$index.'.'],
+            'created_at' => now()->subMinutes($index),
+            'read_at' => $index === 21 ? null : now(),
+        ]);
+    }
+
+    $this->actingAs($user)->get(route('notifications.index'))
+        ->assertOk()->assertSeeText('Evento número 20.')->assertDontSeeText('Evento número 21.')
+        ->assertSeeText('Las notificaciones nuevas');
+    $this->get(route('notifications.index', ['page' => 2]))
+        ->assertOk()->assertSeeText('Evento número 21.')->assertDontSeeText('Evento número 20.');
+});
+
 test('activity notifications become inaccessible after their answer is hidden', function () {
     $post = Post::factory()->create();
     $draft = Answer::factory()->make();

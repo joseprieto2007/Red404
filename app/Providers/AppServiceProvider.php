@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('binaryMatrix', BinaryFooter::compile(...));
         Paginator::defaultView('pagination.red404');
 
-        View::composer(['account.edit', 'users.show', 'components.layout'], function (\Illuminate\View\View $view): void {
+        View::composer(['account.edit', 'users.show', 'notifications.index', 'components.layout'], function (\Illuminate\View\View $view): void {
             $user = request()->user();
             if (! $user) {
                 $view->with('unreadNotifications', 0);

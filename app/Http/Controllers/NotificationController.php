@@ -9,8 +9,7 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
@@ -19,66 +18,48 @@ class NotificationController extends Controller
 
     public function index(Request $request): View
     {
-        $items = $this->notifications->visible($request->user())
-            ->orderByDesc('created_at')
-            ->get();
+        $notifications = $this->notifications->visible($request->user())
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->paginate(20)->withQueryString();
+        $items = $notifications->getCollection();
         $actors = User::query()
-            ->whereKey($items->pluck('data')->pluck('actor_id')->filter()->unique()->values())
-            ->get()
+            ->with('roles')
+            ->findMany($items->pluck('data.actor_id')->filter()->unique(), User::CARD_COLUMNS)
             ->keyBy('id');
+        $missingActors = $items->reject(fn (DatabaseNotification $item): bool => $actors->has($item->data['actor_id'] ?? null));
         $answerAuthors = Answer::query()
-            ->with('author')
-            ->whereKey($items->pluck('data')->pluck('answer_id')->filter()->unique()->values())
-            ->get()
+            ->with('author.roles')
+            ->findMany($missingActors->pluck('data.answer_id')->filter()->unique(), ['id', 'author_id'])
             ->mapWithKeys(fn (Answer $answer): array => [$answer->id => $answer->author]);
         $commentAuthors = Comment::query()
-            ->with('author')
-            ->whereKey($items->pluck('data')->pluck('comment_id')->filter()->unique()->values())
-            ->get()
+            ->with('author.roles')
+            ->findMany($missingActors->pluck('data.comment_id')->filter()->unique(), ['id', 'author_id'])
             ->mapWithKeys(fn (Comment $comment): array => [$comment->id => $comment->author]);
-        $posts = Post::query()
-            ->with('author')
-            ->whereKey($items->pluck('data')->pluck('post_id')->filter()->unique()->values())
-            ->get();
-        $postAuthors = $posts->mapWithKeys(fn (Post $post): array => [$post->id => $post->author]);
-        $postTitles = $posts->pluck('title', 'id');
-        $groups = $items
-            ->groupBy(fn ($item): string => $item->type === 'like' && isset($item->data['post_id'])
-                ? 'like:'.$item->data['post_id']
-                : 'notification:'.$item->id)
-            ->map(function (Collection $group) use ($actors, $answerAuthors, $commentAuthors, $postAuthors): array {
-                $notification = $group->first();
-                $data = $notification->data;
-                $actor = $actors->get($data['actor_id'] ?? null);
-                $actor ??= isset($data['answer_id']) ? $answerAuthors->get($data['answer_id']) : null;
-                $actor ??= isset($data['comment_id']) ? $commentAuthors->get($data['comment_id']) : null;
-                $actor ??= $notification->type === 'followed-post' && isset($data['post_id'])
-                    ? $postAuthors->get($data['post_id'])
-                    : null;
+        $postAuthors = Post::query()->with('author.roles')
+            ->findMany($missingActors->where('type', 'followed-post')->pluck('data.post_id')->filter()->unique(), ['id', 'author_id'])
+            ->mapWithKeys(fn (Post $post): array => [$post->id => $post->author]);
+        $postTitles = Post::query()->findMany($items->whereNull('data.post_title')->pluck('data.post_id')->filter()->unique(), ['id', 'title'])
+            ->pluck('title', 'id');
+        $notifications->through(function (DatabaseNotification $notification) use ($actors, $answerAuthors, $commentAuthors, $postAuthors): array {
+            $data = $notification->data;
+            $actor = $actors->get($data['actor_id'] ?? null);
+            $actor ??= isset($data['answer_id']) ? $answerAuthors->get($data['answer_id']) : null;
+            $actor ??= isset($data['comment_id']) ? $commentAuthors->get($data['comment_id']) : null;
+            $actor ??= $notification->type === 'followed-post' && isset($data['post_id'])
+                ? $postAuthors->get($data['post_id'])
+                : null;
 
-                return [
-                    'notification' => $notification,
-                    'actor' => $actor,
-                    'count' => $group->count(),
-                    'unread' => $group->whereNull('read_at')->count(),
-                ];
-            })
-            ->values();
-        $perPage = 20;
-        $page = LengthAwarePaginator::resolveCurrentPage();
-        $notifications = new LengthAwarePaginator(
-            $groups->forPage($page, $perPage)->values(),
-            $groups->count(),
-            $perPage,
-            $page,
-            ['path' => $request->url(), 'query' => $request->query()],
-        );
+            return [
+                'notification' => $notification,
+                'actor' => $actor,
+                'unread' => $notification->read_at === null,
+            ];
+        });
 
         return view('notifications.index', [
             'notifications' => $notifications,
             'labels' => ForumNotifications::LABELS,
             'postTitles' => $postTitles,
-            'hasUnreadNotifications' => $items->contains(fn ($item): bool => $item->read_at === null),
         ]);
     }
 

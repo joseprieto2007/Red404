@@ -55,6 +55,31 @@ class ForumNotifications
         ]);
     }
 
+    public function sendToFollowers(User $actor, Post $post): void
+    {
+        $data = json_encode([
+            'actor_id' => $actor->id,
+            'post_id' => $post->id,
+            'post_title' => $post->title,
+            'post_author_username' => $actor->username,
+        ], JSON_THROW_ON_ERROR);
+
+        $actor->followers()->wherePivot('notifications_enabled', true)
+            ->whereKeyNot($actor->id)->select('users.id')
+            ->chunkById(100, function ($followers) use ($data): void {
+                $now = now();
+                DatabaseNotification::query()->insert($followers->map(fn (User $follower): array => [
+                    'id' => Str::uuid()->toString(),
+                    'notifiable_type' => $follower->getMorphClass(),
+                    'notifiable_id' => $follower->id,
+                    'type' => 'followed-post',
+                    'data' => $data,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])->all());
+            }, 'users.id', 'id');
+    }
+
     /** @return Builder<DatabaseNotification> */
     public function visible(User $user): Builder
     {
