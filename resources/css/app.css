@@ -149,6 +149,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .footer-binary-line { display: grid; grid-template-columns: repeat(7, 3ch); }
 .footer-binary-cell { width: 3ch; color: transparent; font-style: normal; text-align: center; }
 .footer-binary-cell.is-on { color: var(--footer-bit); opacity: .25; }
+.site-footer-plain { margin-top: 1rem; padding-block: .65rem 1rem; color: var(--muted); font-size: .72rem; letter-spacing: .015em; opacity: .68; }
+.footer-plain-brand { color: var(--ink); }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; }

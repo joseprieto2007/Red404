@@ -135,7 +135,11 @@
             </div>
         </footer>
     @else
-        <footer class="shell site-footer">Red404 · Foro de programación</footer>
+        <footer class="shell site-footer site-footer-plain">
+            <span class="footer-plain-brand">Red404</span>
+            <span aria-hidden="true"> · </span>
+            <span>Foro de programación</span>
+        </footer>
     @endif
     <p class="sr-only" data-copy-feedback role="status"></p>
 </body>
