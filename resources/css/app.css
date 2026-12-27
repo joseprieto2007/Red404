@@ -133,15 +133,21 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     color: var(--footer-bit);
 }
 .site-footer .shell { padding-block: clamp(3rem, 8vw, 7rem) 0; }
-.footer-binary-stage { overflow-x: auto; overflow-y: visible; padding-block: 1.5rem 0; }
-.footer-binary-matrix { width: max-content; margin-inline: auto; font: 6.3px/11.5px var(--font-code); white-space: nowrap; }
-.footer-binary-matrix-row { display: flex; height: 80.5px; }
-.footer-binary-block { display: inline-flex; width: 81.9px; height: 80.5px; flex: 0 0 81.9px; flex-direction: column; }
-.footer-binary-micro-row { display: block; width: 81.9px; height: 11.5px; line-height: 11.5px; white-space: nowrap; }
-.footer-binary-micro-row i { display: inline-block; width: 6.3px; height: 11.5px; color: transparent; font-style: normal; text-align: center; }
+.footer-binary-stage { width: 85%; max-width: 850px; margin-inline: auto; padding-block: 1.5rem 0; }
+.footer-binary-matrix { display: grid; width: 100%; aspect-ratio: 17 / 7; margin-inline: auto; grid-template-rows: repeat(7, minmax(0, 1fr)); font: clamp(1px, .25vw, 3.85px)/1 var(--font-code); white-space: nowrap; }
+.footer-binary-matrix-row { display: grid; min-height: 0; grid-template-columns: repeat(17, minmax(0, 1fr)); }
+.footer-binary-block { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+.footer-binary-micro-row { display: grid; min-height: 0; flex: 1; grid-template-columns: repeat(13, minmax(0, 1fr)); line-height: 1; white-space: nowrap; }
+.footer-binary-micro-row i { display: block; min-width: 0; min-height: 0; color: transparent; font-style: normal; line-height: 1; text-align: center; }
 .footer-binary-block.is-on .footer-binary-micro-row i { color: var(--footer-bit); opacity: .25; }
 .site-footer-plain { margin-top: 1rem; padding-block: .65rem 1rem; color: var(--muted); font-size: .72rem; letter-spacing: .015em; opacity: .68; }
 .footer-plain-brand { color: var(--ink); }
+@media (min-width: 768px) {
+    .footer-binary-stage { width: 70%; }
+}
+@media (min-width: 1200px) {
+    .footer-binary-stage { width: 55%; }
+}
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; }
