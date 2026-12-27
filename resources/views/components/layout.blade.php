@@ -107,32 +107,36 @@
     <main id="contenido" class="shell pt-6 pb-3">
         {{ $slot }}
     </main>
-    <footer class="site-footer">
-        <div class="shell">
-            <div class="footer-binary-stage">
-                <div class="footer-binary-word" role="img" aria-label="Red404">
-                    @foreach([
-                        ['1111110', '1100011', '1100011', '1111110', '1101100', '1100110', '1100011', '1100011', '1100011'],
-                        ['0111110', '1100011', '1100011', '1100000', '1111110', '1100000', '1100011', '1100011', '0111110'],
-                        ['0000011', '0000011', '0011111', '0110011', '1100011', '1100011', '1100011', '0110011', '0011111'],
-                        ['1100110', '1100110', '1100110', '1100110', '1111111', '0000110', '0000110', '0000110', '0000110'],
-                        ['0111110', '1100011', '1100011', '1100011', '1100011', '1100011', '1100011', '1100011', '0111110'],
-                        ['1100110', '1100110', '1100110', '1100110', '1111111', '0000110', '0000110', '0000110', '0000110'],
-                    ] as $letter)
-                        <span class="footer-binary-letter" aria-hidden="true">
-                            @foreach($letter as $line)
-                                <span class="footer-binary-line">
-                                    @foreach(str_split($line) as $bit)
-                                        <i class="footer-binary-cell{{ $bit === '1' ? ' is-on' : '' }}">{{ $bit === '1' ? '101' : '   ' }}</i>
-                                    @endforeach
-                                </span>
-                            @endforeach
-                        </span>
-                    @endforeach
+    @if(request()->routeIs('home'))
+        <footer class="site-footer">
+            <div class="shell">
+                <div class="footer-binary-stage">
+                    <div class="footer-binary-word" role="img" aria-label="Red404">
+                        @foreach([
+                            ['1111110', '1100011', '1100011', '1111110', '1101100', '1100110', '1100011', '1100011', '1100011'],
+                            ['0111110', '1100011', '1100011', '1100000', '1111110', '1100000', '1100011', '1100011', '0111110'],
+                            ['0000011', '0000011', '0011111', '0110011', '1100011', '1100011', '1100011', '0110011', '0011111'],
+                            ['1100110', '1100110', '1100110', '1100110', '1111111', '0000110', '0000110', '0000110', '0000110'],
+                            ['0111110', '1100011', '1100011', '1100011', '1100011', '1100011', '1100011', '1100011', '0111110'],
+                            ['1100110', '1100110', '1100110', '1100110', '1111111', '0000110', '0000110', '0000110', '0000110'],
+                        ] as $letter)
+                            <span class="footer-binary-letter" aria-hidden="true">
+                                @foreach($letter as $line)
+                                    <span class="footer-binary-line">
+                                        @foreach(str_split($line) as $bit)
+                                            <i class="footer-binary-cell{{ $bit === '1' ? ' is-on' : '' }}">{{ $bit === '1' ? '101' : '   ' }}</i>
+                                        @endforeach
+                                    </span>
+                                @endforeach
+                            </span>
+                        @endforeach
+                    </div>
                 </div>
             </div>
-        </div>
-    </footer>
+        </footer>
+    @else
+        <footer class="shell site-footer">Red404 · Foro de programación</footer>
+    @endif
     <p class="sr-only" data-copy-feedback role="status"></p>
 </body>
 </html>

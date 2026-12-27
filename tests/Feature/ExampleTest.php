@@ -12,6 +12,7 @@ test('home renders a transparent header with guest links', function () {
         ->assertSee('site-header-home', escape: false)
         ->assertSeeText('Entrar')
         ->assertSeeText('Registrarme')
+        ->assertSee('footer-binary-stage', escape: false)
         ->assertDontSee('data-theme-control', escape: false)
         ->assertDontSee('header-notifications', escape: false);
 });
@@ -84,6 +85,7 @@ test('login and register use the compact auth layout without the site header', f
         ->assertDontSee('auth-shell-wide', false)
         ->assertDontSee('site-header', false)
         ->assertDontSee('auth-social', false)
+        ->assertDontSee('footer-binary-stage', false)
         ->assertSeeText('Crear una cuenta')
         ->assertDontSeeText('Pregunta, responde y forma parte de la comunidad')
         ->assertSeeText('¿Ya tienes una cuenta?')
