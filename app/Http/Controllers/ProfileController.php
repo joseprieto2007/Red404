@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\ForumNotifications;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
@@ -15,8 +14,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
-    public function __construct(private ForumNotifications $notifications) {}
-
     public function __invoke(Request $request, User $user): View
     {
         $tab = $request->query('tab');
@@ -74,10 +71,12 @@ class ProfileController extends Controller
             : null;
         $isFollowing = $following !== null;
 
+        $comments = Comment::visible()->where('author_id', $user->id)
+            ->selectRaw('count(*) as total, count(case when is_answer = 1 then 1 end) as solutions')->first();
         $counts = [
             'posts' => Post::visible()->where('author_id', $user->id)->count(),
-            'answers' => Comment::visible()->where('author_id', $user->id)->count(),
-            'solutions' => Comment::visible()->where('author_id', $user->id)->where('is_answer', true)->count(),
+            'answers' => (int) $comments->total,
+            'solutions' => (int) $comments->solutions,
         ];
 
         if ($isOwnProfile) {
@@ -94,25 +93,25 @@ class ProfileController extends Controller
             $items = Post::visible()->whereBelongsTo($user, 'author')
                 ->with($this->postRelations())
                 ->withCount(['likes', 'markedComments as answers_count'])
-                ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+                ->latest()->orderByDesc('id')->paginate(15, total: $counts[$tab])->withQueryString();
         } elseif ($tab === 'drafts') {
             $items = Post::query()->whereBelongsTo($user, 'author')->whereNull('published_at')
                 ->with($this->postRelations())
                 ->withCount(['likes', 'markedComments as answers_count'])
-                ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+                ->latest()->orderByDesc('id')->paginate(15, total: $counts[$tab])->withQueryString();
         } elseif ($tab === 'saved') {
             $items = Post::visible()
                 ->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
                 ->with($this->postRelations())
                 ->withCount(['likes', 'markedComments as answers_count'])
-                ->latest()->orderByDesc('id')->paginate(20)->withQueryString();
+                ->latest()->orderByDesc('id')->paginate(20, total: $counts[$tab])->withQueryString();
         } else {
             $commentQuery = Comment::visible()->where('author_id', $user->id)
                 ->with(['post' => fn ($post) => $post->select(['id', 'title'])]);
             if ($tab === 'solutions') {
                 $commentQuery->where('is_answer', true);
             }
-            $items = $commentQuery->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+            $items = $commentQuery->latest()->orderByDesc('id')->paginate(15, total: $counts[$tab])->withQueryString();
         }
 
         return view('users.show', [
@@ -123,9 +122,6 @@ class ProfileController extends Controller
             'isOwnProfile' => $isOwnProfile,
             'isFollowing' => (bool) $isFollowing,
             'followNotificationsEnabled' => (bool) ($following?->pivot?->notifications_enabled ?? false),
-            'unreadNotifications' => $request->user()
-                ? $this->notifications->visible($request->user())->whereNull('read_at')->count()
-                : 0,
         ]);
     }
 
@@ -133,7 +129,7 @@ class ProfileController extends Controller
     private function postRelations(): array
     {
         return [
-            'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+            'author' => fn ($author) => $author->select(User::CARD_COLUMNS)->with('roles'),
             'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
             'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
         ];

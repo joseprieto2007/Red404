@@ -35,13 +35,19 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAccountEmails();
         Paginator::defaultView('pagination.red404');
 
-        View::composer('account.edit', function (\Illuminate\View\View $view): void {
+        View::composer(['account.edit', 'users.show', 'components.layout'], function (\Illuminate\View\View $view): void {
             $user = request()->user();
-            $view->with('unreadNotifications', $user ? app(ForumNotifications::class)->visible($user)->whereNull('read_at')->count() : 0);
-        });
-        View::composer('components.layout', function (\Illuminate\View\View $view): void {
-            $user = request()->user();
-            $view->with('unreadNotifications', $user ? app(ForumNotifications::class)->visible($user)->whereNull('read_at')->count() : 0);
+            if (! $user) {
+                $view->with('unreadNotifications', 0);
+
+                return;
+            }
+            $attributes = request()->attributes;
+            $key = 'unreadNotifications.'.$user->id;
+            if (! $attributes->has($key)) {
+                $attributes->set($key, app(ForumNotifications::class)->visible($user)->whereNull('read_at')->count());
+            }
+            $view->with('unreadNotifications', $attributes->get($key));
         });
     }
 

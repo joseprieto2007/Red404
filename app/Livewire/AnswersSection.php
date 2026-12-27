@@ -197,7 +197,7 @@ class AnswersSection extends Component
             ->value('accepted_solutions.answer_id');
 
         $query = $post->answers()->visible()
-            ->with(['author' => fn ($author) => $author->select(User::CARD_COLUMNS)])
+            ->with(['author' => fn ($author) => $author->select(User::CARD_COLUMNS)->with('roles')])
             ->withCount([
                 'likes',
                 'visibleComments as comments_count',

@@ -38,7 +38,7 @@
                         ]) wire:click="toggleType('{{ $typeKey }}')" data-feed-loading>
                             <span class="category-badge-dot" aria-hidden="true"><x-ui-icon name="{{ $typeKey === \App\Models\Post::QUESTION ? 'comment' : 'light' }}" /></span>
                             <span>{{ $typeLabel }}</span>
-                            <strong>{{ $typeCounts[$typeKey] }}</strong>
+                            <strong>{{ $typeCounts[$typeKey] ?? 0 }}</strong>
                         </button>
                     @endforeach
                 </nav>
