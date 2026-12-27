@@ -1,7 +1,7 @@
 <x-layout title="Notificaciones">
     <section class="reading" data-notifications-page data-read-all-url="{{ route('notifications.read-all') }}">
         <h1>Notificaciones</h1>
-        @if($hasUnreadNotifications)
+        @if($unreadNotifications > 0)
             <p class="notice notification-read-notice" role="status">Las notificaciones nuevas quedarán marcadas como leídas al salir de esta página.</p>
         @endif
         <div class="paginated-list-state">
@@ -22,7 +22,7 @@
                             <tbody>
                                 @forelse($notifications as $group)
                                     @php($item = $group['notification'])
-                                    @php($isUnread = $group['unread'] > 0)
+                                    @php($isUnread = $group['unread'])
                                     @php($commentAnchor = isset($item->data['comment_id']) ? '#comment-'.$item->data['comment_id'] : '')
                                     <tr @class(['notification-table-row', 'is-unread' => $isUnread])>
                                         <td>
