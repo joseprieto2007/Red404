@@ -9,6 +9,7 @@
     $previewPostColor = old('post_color_enabled', $role->post_color_enabled)
         ? old('post_color', $role->post_color ?: $role->color)
         : 'transparent';
+    $previewPostAuthorColor = $previewPostColor === 'transparent' ? 'var(--muted)' : $previewPostColor;
 @endphp
 <x-admin-layout :title="$role->exists ? 'Configurar rol' : 'Crear rol'">
     <div class="role-editor-layout">
@@ -61,7 +62,7 @@
                 </div>
             </form>
         </section>
-        <section class="role-preview-panel" style="--role-color: {{ old('color', $role->color) }}; --post-role-color: {{ $previewPostColor }}">
+        <section class="role-preview-panel" style="--role-color: {{ old('color', $role->color) }}; --post-role-color: {{ $previewPostColor }}; --post-author-color: {{ $previewPostAuthorColor }}">
             <h2>Vista previa del rol</h2>
             <p class="muted">Así aparecerá el rol en el perfil, una publicación y la lista del foro.</p>
 

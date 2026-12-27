@@ -5,7 +5,7 @@
         @php($isResolved = ($post->answers_count ?? 0) > 0)
         @php($isDraft = $post->published_at === null)
         @php($authorRole = $post->author?->roleModel())
-        <li style="--post-role-color: {{ $authorRole?->postColor() ?? 'transparent' }}" @class([
+        <li style="--post-role-color: {{ $authorRole?->postColor() ?? 'transparent' }}; --post-author-color: {{ $authorRole?->postColor() ?? 'var(--muted)' }}" @class([
             'post-row',
             'post-row-moderator' => $post->author?->role === \App\Models\User::ROLE_MODERATOR,
             'post-row-administrator' => $post->author?->role === \App\Models\User::ROLE_ADMINISTRATOR,

@@ -576,11 +576,11 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .post-row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .5rem; margin: 0 0 0 auto; color: var(--muted); font-size: .78rem; }
 .post-row-meta .author { gap: .3rem; }
 .post-row-meta .avatar { width: 1.35rem; height: 1.35rem; font-size: .58rem; }
-.post-row-meta .author[class*="role-"] > a { color: var(--role-color, var(--ink)); }
+.post-row-meta .author[class*="role-"] > a { color: var(--post-author-color, var(--role-color, var(--ink))); }
 [data-theme="dark"] .profile-role,
-[data-theme="dark"] .author[class*="role-"] > a { color: color-mix(in srgb, var(--role-color, var(--muted)) 68%, white); }
+[data-theme="dark"] .author[class*="role-"] > a { color: color-mix(in srgb, var(--post-author-color, var(--role-color, var(--muted))) 68%, white); }
 [data-theme="dark"] .profile-sidebar .author[class*="role-"] > a { color: var(--ink); }
-.post-row-meta .author:not(.role-administrator):not(.role-moderator) > a { color: var(--muted); }
+.post-row-meta .author:not(.role-administrator):not(.role-moderator) > a { color: var(--post-author-color, var(--muted)); }
 .post-row-meta .author:not(.role-administrator):not(.role-moderator) > a:hover { color: var(--link); }
 .post-pin-button { display: inline-flex; width: 1.7rem; height: 1.7rem; align-items: center; justify-content: center; padding: .25rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--muted); }
 .post-pin-button:hover { border-color: var(--divider); background: var(--subtle); color: var(--link); }

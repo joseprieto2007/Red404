@@ -470,7 +470,7 @@ test('role preview applies publication color to the list view', function () {
     $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
         ->get(route('admin.roles.create'))
         ->assertOk()
-        ->assertSee('style="--role-color: #0757b5; --post-role-color: transparent"', false);
+        ->assertSee('style="--role-color: #0757b5; --post-role-color: transparent; --post-author-color: var(--muted)"', false);
 
     $role = Role::create([
         'name' => 'preview-role',
@@ -482,7 +482,7 @@ test('role preview applies publication color to the list view', function () {
     ]);
     $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
         ->get(route('admin.roles.edit', $role))
-        ->assertSee('style="--role-color: #469F64; --post-role-color: #DCEFE1"', false);
+        ->assertSee('style="--role-color: #469F64; --post-role-color: #DCEFE1; --post-author-color: #DCEFE1"', false);
 });
 
 test('administrators can reorder roles by hierarchy', function () {
