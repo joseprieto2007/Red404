@@ -158,10 +158,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .footer-binary-stage { width: 70vw; margin-inline: auto; padding-top: clamp(48px, 4vw, 64px); padding-bottom: 0; }
 .footer-binary-matrix { display: grid; width: 100%; height: auto; aspect-ratio: 5 / 1; overflow: clip; grid-template-rows: repeat(21, minmax(0, 1fr)); font: 400 clamp(1px, .52vw, 10px)/1 var(--font-code); }
 .footer-binary-matrix-row { display: grid; min-height: 0; grid-template-columns: repeat(175, minmax(0, 1fr)); }
-.footer-binary-matrix-row i { align-self: end; min-width: 0; min-height: 0; color: transparent; font-style: normal; letter-spacing: -.08em; text-box: trim-both cap alphabetic; text-align: center; }
-.footer-binary-matrix-row i.is-on { color: var(--footer-bit-mid); opacity: var(--footer-bit-opacity); }
-.footer-binary-matrix-row i.is-on.is-start { color: var(--footer-bit-min); }
-.footer-binary-matrix-row i.is-on.is-end { color: var(--footer-bit-max); }
+.footer-binary-matrix-row i { align-self: end; min-width: 0; min-height: 0; color: var(--footer-bit-mid); opacity: var(--footer-bit-opacity); font-style: normal; letter-spacing: -.08em; text-box: trim-both cap alphabetic; text-align: center; }
+.footer-binary-matrix-row i.is-start { color: var(--footer-bit-min); }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; }
