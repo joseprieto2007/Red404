@@ -61,16 +61,24 @@
                     <button class="primary" type="submit">{{ $role->exists ? 'Guardar cambios' : 'Crear rol' }}</button>
                 </div>
             </form>
-            @if($role->exists && ! in_array($role->name, [\App\Models\User::ROLE_USER, \App\Models\User::ROLE_MODERATOR, \App\Models\User::ROLE_ADMINISTRATOR], true))
-                <form method="post" action="{{ route('admin.roles.destroy', $role) }}" class="role-delete-form"
+        </section>
+        @if($role->exists && ! in_array($role->name, [\App\Models\User::ROLE_USER, \App\Models\User::ROLE_MODERATOR, \App\Models\User::ROLE_ADMINISTRATOR], true))
+            <section class="section-rule">
+                <h2>Eliminar rol</h2>
+                <p class="muted">Esta acción elimina el rol y desvincula sus cuentas asignadas. No se puede deshacer.</p>
+                <form method="post" action="{{ route('admin.roles.destroy', $role) }}" class="form-stack"
                     data-confirm="¿Eliminar completamente este rol y todos sus permisos? Esta acción no se puede deshacer."
                     data-confirm-danger="true">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="danger">Eliminar rol completamente</button>
+                    <div>
+                        <label for="delete-role-reason">Motivo</label>
+                        <textarea id="delete-role-reason" name="reason" rows="2" maxlength="1500" required data-autosize></textarea>
+                    </div>
+                    <button type="submit" class="danger">Eliminar rol definitivamente</button>
                 </form>
-            @endif
-        </section>
+            </section>
+        @endif
         <section class="role-preview-panel" style="--role-color: {{ old('color', $role->color) }}; --post-role-color: {{ $previewPostColor }}; --post-author-color: {{ $previewPostAuthorColor }}">
             <h2>Vista previa del rol</h2>
             <p class="muted">Así aparecerá el rol en el perfil, una publicación y la lista del foro.</p>

@@ -421,9 +421,11 @@ test('custom roles can be deleted from their configuration page', function () {
 
     $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
         ->get(route('admin.roles.edit', $role))
-        ->assertSeeText('Eliminar rol completamente');
+        ->assertSeeText('Eliminar rol definitivamente')
+        ->assertSeeText('Esta acción elimina el rol y desvincula sus cuentas asignadas. No se puede deshacer.')
+        ->assertSee('id="delete-role-reason"', false);
 
-    $this->delete(route('admin.roles.destroy', $role))
+    $this->delete(route('admin.roles.destroy', $role), ['reason' => 'Rol temporal ya no es necesario'])
         ->assertRedirectToRoute('admin.roles');
 
     $this->assertDatabaseMissing('roles', ['id' => $role->id]);

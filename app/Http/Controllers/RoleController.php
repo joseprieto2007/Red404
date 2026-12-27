@@ -62,8 +62,9 @@ class RoleController extends Controller
         return redirect()->route('admin.roles')->with('status', 'El rol fue actualizado correctamente.');
     }
 
-    public function destroy(Role $role): RedirectResponse
+    public function destroy(Request $request, Role $role): RedirectResponse
     {
+        $request->validate(['reason' => ['required', 'string', 'max:1500']]);
         abort_if(in_array($role->name, [User::ROLE_USER, User::ROLE_MODERATOR, User::ROLE_ADMINISTRATOR], true), 422, 'Los roles base no se pueden eliminar.');
 
         DB::transaction(function () use ($role): void {
