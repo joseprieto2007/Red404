@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
+use App\Support\AvatarThumbnail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -135,10 +136,19 @@ class ProfileController extends Controller
         ];
     }
 
-    public function avatar(User $user): StreamedResponse
+    public function avatar(Request $request, User $user, AvatarThumbnail $thumbnail): StreamedResponse
     {
         abort_unless($user->avatar_path && Storage::disk('local')->exists($user->avatar_path), 404);
 
-        return Storage::disk('local')->response($user->avatar_path, headers: ['X-Content-Type-Options' => 'nosniff']);
+        $path = $user->avatar_path;
+        $versioned = $request->query('v') === hash('xxh128', $path);
+        if ($versioned && $request->query('size') === 'small' && str_ends_with($path, '.png')) {
+            $path = rescue(fn () => $thumbnail->resolve($path), $path);
+        }
+
+        return Storage::disk('local')->response($path, headers: [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => $versioned ? 'private, max-age=86400' : 'private, no-cache',
+        ]);
     }
 }

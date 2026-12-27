@@ -72,7 +72,7 @@
                         <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-avatar-input>
                         <span class="avatar avatar-picker-preview" data-avatar-preview>
                             @if($user->avatar_path)
-                                <img src="{{ route('users.avatar', $user->username) }}" alt="">
+                                <img src="{{ $user->avatarUrl() }}" alt="">
                             @else
                                 {{ $user->initials() }}
                             @endif

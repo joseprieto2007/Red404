@@ -54,7 +54,7 @@
                     <h2 id="badge-preview-title">{{ $badge->name }}</h2>
                     <span id="badge-preview-icon" class="badge-dialog-icon">
                         @if($badge->icon_path)
-                            <img src="{{ route('badges.icon', $badge) }}" alt="">
+                            <img src="{{ $badge->iconUrl() }}" alt="">
                         @else
                             {!! $badge->icon_svg !!}
                         @endif

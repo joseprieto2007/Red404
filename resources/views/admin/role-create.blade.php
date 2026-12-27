@@ -97,7 +97,7 @@
                             @foreach($previewUser->badges as $badge)
                                 <span class="profile-badge" style="--badge-color: {{ $badge->color }}" title="{{ $badge->name }}">
                                     @if($badge->icon_path)
-                                        <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                        <img src="{{ $badge->iconUrl() }}" loading="lazy" alt="">
                                     @else
                                         {!! $badge->icon_svg !!}
                                     @endif

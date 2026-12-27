@@ -131,6 +131,15 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
                 || $this->hasPermissionTo('moderate-content'));
     }
 
+    public function avatarUrl(bool $small = false): string
+    {
+        return route('users.avatar', [
+            'user' => $this->username,
+            'v' => hash('xxh128', (string) $this->avatar_path),
+            'size' => $small && str_ends_with((string) $this->avatar_path, '.png') ? 'small' : null,
+        ]);
+    }
+
     public function roleLabel(): string
     {
         return $this->roleModel()?->displayLabel() ?? self::ROLE_LABELS[$this->role] ?? str($this->role)->headline()->toString();

@@ -14,6 +14,23 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
+test('small avatars use a versioned thumbnail without changing the full image', function () {
+    Storage::fake('local');
+    $user = User::factory()->create(['avatar_path' => 'avatars/portrait.png']);
+    $image = imagecreatetruecolor(200, 200);
+    ob_start();
+    imagepng($image, null, 0);
+    $original = ob_get_clean();
+    Storage::disk('local')->put($user->avatar_path, $original);
+
+    $small = $this->get($user->avatarUrl(true))->assertOk()->assertHeader('Cache-Control', 'max-age=86400, private');
+
+    expect(getimagesizefromstring($small->streamedContent())[0])->toBe(96);
+    $this->get($user->avatarUrl())->assertStreamedContent($original);
+    $this->get(route('users.avatar', ['user' => $user->username, 'v' => 'old', 'size' => 'small']))
+        ->assertHeader('Cache-Control', 'no-cache, private');
+})->skip(! extension_loaded('gd'), 'Requires GD');
+
 test('registration assigns the default role and sends verification', function () {
     Notification::fake();
 

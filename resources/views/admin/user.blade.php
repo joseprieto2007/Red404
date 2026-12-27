@@ -23,7 +23,7 @@
                             <div class="admin-badge-item">
                                 <span class="badge-icon" style="--badge-color: {{ $badge->color }}">
                                     @if($badge->icon_path)
-                                        <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                        <img src="{{ $badge->iconUrl() }}" loading="lazy" alt="">
                                     @else
                                         {!! $badge->icon_svg !!}
                                     @endif
@@ -51,7 +51,7 @@
                                         <input type="checkbox" name="badge_ids[]" value="{{ $badge->id }}">
                                         <span class="badge-icon" style="--badge-color: {{ $badge->color }}">
                                             @if($badge->icon_path)
-                                                <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                                <img src="{{ $badge->iconUrl() }}" loading="lazy" alt="">
                                             @else
                                                 {!! $badge->icon_svg !!}
                                             @endif

@@ -11,7 +11,7 @@
                     @foreach($user->badges as $badge)
                         <button type="button" class="profile-badge" style="--badge-color: {{ $badge->color }}" data-badge-open="#badge-dialog-{{ $badge->id }}" aria-label="Ver insignia {{ $badge->name }}" title="{{ $badge->name }}">
                             @if($badge->icon_path)
-                                <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                <img src="{{ $badge->iconUrl() }}" loading="lazy" alt="">
                             @else
                                 {!! $badge->icon_svg !!}
                             @endif
@@ -28,7 +28,7 @@
                             <h2>{{ $badge->name }}</h2>
                             <span class="badge-dialog-icon">
                                 @if($badge->icon_path)
-                                    <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                    <img src="{{ $badge->iconUrl() }}" loading="lazy" alt="">
                                 @else
                                     {!! $badge->icon_svg !!}
                                 @endif

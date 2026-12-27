@@ -6,6 +6,7 @@ use App\Actions\ProtectAdministrators;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Models\Post;
 use App\Models\User;
+use App\Support\AvatarThumbnail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,12 +72,14 @@ class AccountController extends Controller
         }
 
         if ($previousAvatar !== null) {
-            Storage::disk('local')->delete($previousAvatar);
+            Storage::disk('local')->delete([$previousAvatar, AvatarThumbnail::path($previousAvatar)]);
         }
 
         if ($request->expectsJson()) {
+            $user->avatar_path = $path;
+
             return response()->json([
-                'url' => route('users.avatar', $user->username).'?v='.now()->timestamp,
+                'url' => $user->avatarUrl(),
             ]);
         }
 
@@ -109,7 +112,7 @@ class AccountController extends Controller
         }
 
         if ($path !== null && $previousAvatar !== null) {
-            Storage::disk('local')->delete($previousAvatar);
+            Storage::disk('local')->delete([$previousAvatar, AvatarThumbnail::path($previousAvatar)]);
         }
 
         return back()->with('status', 'Tu perfil se ha actualizado.');
@@ -179,7 +182,7 @@ class AccountController extends Controller
         });
 
         if ($avatar !== null) {
-            Storage::disk('local')->delete($avatar);
+            Storage::disk('local')->delete([$avatar, AvatarThumbnail::path($avatar)]);
         }
 
         Auth::logoutCurrentDevice();
