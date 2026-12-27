@@ -24,6 +24,7 @@ Route::get('/', [PostController::class, 'index'])->name('home');
 Route::get('/posts/{post}', [PostController::class, 'show'])->whereNumber('post')->name('posts.show');
 Route::get('/posts/{post}/answers/{answer}', [PostController::class, 'answer'])->whereNumber(['post', 'answer'])->name('answers.show');
 Route::get('/media/{media}', [MediaController::class, 'show'])->whereUuid('media')->name('media.show');
+Route::get('/badges/{badge}/icon', [BadgeController::class, 'icon'])->whereNumber('badge')->name('badges.icon');
 Route::get('/users/{user:username}', ProfileController::class)->name('users.show');
 Route::get('/users/{user:username}/avatar', [ProfileController::class, 'avatar'])->name('users.avatar');
 

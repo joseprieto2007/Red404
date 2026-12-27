@@ -10,7 +10,11 @@
                 <div class="profile-badges" aria-label="Insignias de {{ $user->name }}">
                     @foreach($user->badges as $badge)
                         <button type="button" class="profile-badge" style="--badge-color: {{ $badge->color }}" data-badge-open="#badge-dialog-{{ $badge->id }}" aria-label="Ver insignia {{ $badge->name }}" title="{{ $badge->name }}">
-                            {!! $badge->icon_svg !!}
+                            @if($badge->icon_path)
+                                <img src="{{ route('badges.icon', $badge) }}" alt="">
+                            @else
+                                {!! $badge->icon_svg !!}
+                            @endif
                         </button>
                     @endforeach
                     @if(auth()->user()?->isAdministrator())
@@ -22,7 +26,13 @@
                         <div class="badge-dialog-content">
                             <button type="button" class="badge-dialog-close" data-badge-close aria-label="Cerrar">×</button>
                             <h2>{{ $badge->name }}</h2>
-                            <span class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
+                            <span class="badge-dialog-icon">
+                                @if($badge->icon_path)
+                                    <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                @else
+                                    {!! $badge->icon_svg !!}
+                                @endif
+                            </span>
                             <p>{{ $badge->description }}</p>
                             <p class="badge-dialog-count">
                                 @if($badge->users_count === 1)

@@ -7,10 +7,12 @@ use App\Models\Badge;
 use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BadgeController extends Controller
 {
@@ -31,13 +33,20 @@ class BadgeController extends Controller
             'description' => ['required', 'string', 'max:1000'],
             'color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'icon_svg' => ['nullable', 'string', 'max:100000'],
-            'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml', 'max:1024'],
+            'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml,webp', 'max:512'],
             'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
             'rule_values' => ['nullable', 'required_if:rule_type,role', 'array', 'list', 'min:1'],
             'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(Role::labels()))],
         ]);
-        $svgSource = $request->file('icon_file')?->get() ?? $input['icon_svg'] ?? '';
-        $svg = $this->sanitizeSvg($svgSource);
+        $iconFile = $request->file('icon_file');
+        $iconPath = null;
+        $svg = '';
+        if ($iconFile?->getMimeType() === 'image/webp') {
+            $iconPath = $iconFile->store('badges', 'local');
+        } else {
+            $svgSource = $iconFile?->get() ?? $input['icon_svg'] ?? '';
+            $svg = $this->sanitizeSvg($svgSource);
+        }
 
         Badge::create([
             'name' => $input['name'],
@@ -45,6 +54,7 @@ class BadgeController extends Controller
             'description' => $input['description'],
             'color' => $input['color'],
             'icon_svg' => $svg,
+            'icon_path' => $iconPath,
             'is_active' => true,
             'rule_type' => $input['rule_type'],
             'rule_value' => null,
@@ -84,13 +94,15 @@ class BadgeController extends Controller
             'description' => ['required', 'string', 'max:1000'],
             'color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'icon_svg' => ['nullable', 'string', 'max:100000'],
-            'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml', 'max:1024'],
+            'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml,webp', 'max:512'],
             'is_active' => ['nullable', 'boolean'],
             'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
             'rule_values' => ['nullable', 'required_if:rule_type,role', 'array', 'list', 'min:1'],
             'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(Role::labels()))],
         ]);
-        $svgSource = $request->file('icon_file')?->get() ?? ($input['icon_svg'] ?? null);
+        $iconFile = $request->file('icon_file');
+        $previousIconPath = $badge->icon_path;
+        $newIconPath = null;
 
         $badge->fill([
             'name' => $input['name'],
@@ -101,10 +113,19 @@ class BadgeController extends Controller
             'rule_value' => null,
             'rule_values' => $input['rule_type'] === 'role' ? $input['rule_values'] : null,
         ]);
-        if ($svgSource !== null && trim($svgSource) !== '') {
+        if ($iconFile?->getMimeType() === 'image/webp') {
+            $newIconPath = $iconFile->store('badges', 'local');
+            $badge->icon_svg = '';
+            $badge->icon_path = $newIconPath;
+        } elseif ($iconFile || trim($input['icon_svg'] ?? '') !== '') {
+            $svgSource = $iconFile?->get() ?? $input['icon_svg'];
             $badge->icon_svg = $this->sanitizeSvg($svgSource);
+            $badge->icon_path = null;
         }
         $badge->save();
+        if ($previousIconPath !== null && ($newIconPath !== null || $badge->icon_path === null)) {
+            Storage::disk('local')->delete($previousIconPath);
+        }
         $syncRoleBadges->all();
 
         return redirect()->route('admin.badges')->with('status', 'La insignia fue actualizada correctamente.');
@@ -113,9 +134,24 @@ class BadgeController extends Controller
     public function destroy(Request $request, Badge $badge): RedirectResponse
     {
         $request->validate(['reason' => ['required', 'string', 'max:1500']]);
+        $iconPath = $badge->icon_path;
         $badge->delete();
+        if ($iconPath !== null) {
+            Storage::disk('local')->delete($iconPath);
+        }
 
         return redirect()->route('admin.badges')->with('status', 'La insignia y sus vínculos fueron eliminados.');
+    }
+
+    public function icon(Badge $badge): StreamedResponse
+    {
+        abort_unless($badge->icon_path && Storage::disk('local')->exists($badge->icon_path), 404);
+
+        return Storage::disk('local')->response($badge->icon_path, headers: [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'Content-Type' => 'image/webp',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function sanitizeSvg(string $svg): string

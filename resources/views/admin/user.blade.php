@@ -21,7 +21,13 @@
                     <div class="admin-badge-list" aria-label="Insignias asignadas">
                         @foreach($target->badges as $badge)
                             <div class="admin-badge-item">
-                                <span class="badge-icon" style="--badge-color: {{ $badge->color }}">{!! $badge->icon_svg !!}</span>
+                                <span class="badge-icon" style="--badge-color: {{ $badge->color }}">
+                                    @if($badge->icon_path)
+                                        <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                    @else
+                                        {!! $badge->icon_svg !!}
+                                    @endif
+                                </span>
                                 <span>{{ $badge->name }}</span>
                                 <form method="post" action="{{ route('admin.users.badges.destroy', [$target, $badge]) }}" data-confirm="¿Retirar esta insignia de la cuenta?" data-confirm-danger="true">
                                     @csrf @method('DELETE')
@@ -43,7 +49,13 @@
                                 @foreach($availableBadges as $badge)
                                     <label class="admin-badge-option">
                                         <input type="checkbox" name="badge_ids[]" value="{{ $badge->id }}">
-                                        <span class="badge-icon" style="--badge-color: {{ $badge->color }}">{!! $badge->icon_svg !!}</span>
+                                        <span class="badge-icon" style="--badge-color: {{ $badge->color }}">
+                                            @if($badge->icon_path)
+                                                <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                            @else
+                                                {!! $badge->icon_svg !!}
+                                            @endif
+                                        </span>
                                         <span>{{ $badge->name }}</span>
                                     </label>
                                 @endforeach

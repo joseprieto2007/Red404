@@ -25,14 +25,14 @@
                     <small>Solo se usan cuando la regla es “Por rol”. Puedes seleccionar varios.</small>
                 </div>
                 <div>
-                    <label for="badge-icon-file">Archivo SVG</label>
-                    <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,image/svg+xml">
-                    <small>Opcional. Máximo 1 MB.</small>
+                     <label for="badge-icon-file">Archivo SVG o WebP animado</label>
+                     <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,.webp,image/svg+xml,image/webp">
+                     <small>Opcional. SVG o WebP animado, máximo 512 KB.</small>
                 </div>
                 <div>
                     <label for="badge-icon-svg">Código SVG</label>
                     <textarea id="badge-icon-svg" name="icon_svg" rows="8" maxlength="100000" placeholder="<svg viewBox=&quot;0 0 24 24&quot;>...</svg>">{{ old('icon_svg') }}</textarea>
-                    <small>Opcional. Si subes un archivo y pegas código, se usará el archivo. El SVG debe ser autocontenido y sin scripts.</small>
+                     <small>Opcional. Si subes un archivo y pegas código, se usará el archivo. El SVG debe ser autocontenido y sin scripts.</small>
                 </div>
                 <button class="primary" type="submit">Guardar insignia</button>
             </form>

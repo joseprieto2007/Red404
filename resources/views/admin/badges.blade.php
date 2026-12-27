@@ -10,7 +10,13 @@
                 <tbody data-badge-sort-list>
                     @forelse($badges as $badge)
                         <tr draggable="true" data-badge-id="{{ $badge->id }}" title="Arrastra para cambiar la prioridad">
-                            <td><span class="badge-icon" style="--badge-color: {{ $badge->color }}">{!! $badge->icon_svg !!}</span></td>
+                            <td><span class="badge-icon" style="--badge-color: {{ $badge->color }}">
+                                @if($badge->icon_path)
+                                    <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                @else
+                                    {!! $badge->icon_svg !!}
+                                @endif
+                            </span></td>
                             <td>{{ $badge->name }}</td>
                             <td>{{ $badge->description }}</td>
                             <td>{{ $badge->users_count }}</td>

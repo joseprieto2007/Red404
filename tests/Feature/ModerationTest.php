@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\Role;
 use App\Models\Tag;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 test('a duplicate report remains pending without hiding content and staff can dismiss it', function () {
@@ -396,6 +397,28 @@ test('administrators can create and assign badges to an account', function () {
 
     $this->assertDatabaseMissing('badges', ['id' => $badge->id]);
     $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id]);
+});
+
+test('administrators can create animated WebP badges', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)
+        ->post(route('admin.badges.store'), [
+            'name' => 'Pixel animado',
+            'description' => 'Insignia animada.',
+            'color' => '#d97706',
+            'icon_file' => UploadedFile::fake()->create('pixel.webp', 32, 'image/webp'),
+            'rule_type' => 'manual',
+        ])->assertRedirectToRoute('admin.badges');
+
+    $badge = Badge::query()->where('name', 'Pixel animado')->sole();
+    expect($badge->icon_path)->not->toBeNull()
+        ->and($badge->icon_svg)->toBe('');
+
+    $this->get(route('badges.icon', $badge))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/webp');
 });
 
 test('administrators can update role colors', function () {

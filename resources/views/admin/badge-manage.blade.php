@@ -26,8 +26,8 @@
                     <small>Solo se usan cuando la regla es “Por rol”. Puedes seleccionar varios.</small>
                 </div>
                 <div>
-                    <label for="badge-icon-file">Reemplazar archivo SVG</label>
-                    <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,image/svg+xml">
+                     <label for="badge-icon-file">Reemplazar archivo SVG o WebP animado</label>
+                     <input id="badge-icon-file" name="icon_file" type="file" accept=".svg,.webp,image/svg+xml,image/webp">
                 </div>
                 <div>
                     <label for="badge-icon-svg">Reemplazar código SVG</label>
@@ -52,7 +52,13 @@
             <div class="badge-editor-modal-preview" style="--badge-color: {{ $badge->color }}">
                 <div class="badge-dialog-content">
                     <h2 id="badge-preview-title">{{ $badge->name }}</h2>
-                    <span id="badge-preview-icon" class="badge-dialog-icon">{!! $badge->icon_svg !!}</span>
+                    <span id="badge-preview-icon" class="badge-dialog-icon">
+                        @if($badge->icon_path)
+                            <img src="{{ route('badges.icon', $badge) }}" alt="">
+                        @else
+                            {!! $badge->icon_svg !!}
+                        @endif
+                    </span>
                     <p id="badge-preview-description">{{ $badge->description }}</p>
                     <small class="muted">Asignada a este perfil el {{ now()->format('d/m/Y') }}</small>
                 </div>

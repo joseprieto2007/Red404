@@ -95,7 +95,13 @@
                     @if($previewUser?->badges?->isNotEmpty())
                         <div class="profile-badges" aria-label="Insignias reales de {{ $previewName }}">
                             @foreach($previewUser->badges as $badge)
-                                <span class="profile-badge" style="--badge-color: {{ $badge->color }}" title="{{ $badge->name }}">{!! $badge->icon_svg !!}</span>
+                                <span class="profile-badge" style="--badge-color: {{ $badge->color }}" title="{{ $badge->name }}">
+                                    @if($badge->icon_path)
+                                        <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                    @else
+                                        {!! $badge->icon_svg !!}
+                                    @endif
+                                </span>
                             @endforeach
                         </div>
                     @endif

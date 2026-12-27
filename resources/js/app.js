@@ -694,6 +694,7 @@ const initBadgePreview = () => {
     if (!fileInput || !svgInput || !preview || preview.dataset.ready === 'true') return;
     preview.dataset.ready = 'true';
     let fileSvg = '';
+    let filePreviewUrl = '';
     const initialMarkup = preview.innerHTML;
 
     const render = (svg) => {
@@ -717,7 +718,21 @@ const initBadgePreview = () => {
     const update = () => render(fileSvg || svgInput.value.trim() || initialMarkup);
 
     fileInput.addEventListener('change', async () => {
-        fileSvg = fileInput.files?.[0] ? await fileInput.files[0].text() : '';
+        const file = fileInput.files?.[0];
+        if (filePreviewUrl) URL.revokeObjectURL(filePreviewUrl);
+        filePreviewUrl = '';
+        if (file?.type === 'image/webp') {
+            fileSvg = '';
+            filePreviewUrl = URL.createObjectURL(file);
+            const image = document.createElement('img');
+            image.src = filePreviewUrl;
+            image.alt = 'Vista previa de la insignia';
+            preview.replaceChildren(image);
+            if (empty) empty.hidden = true;
+
+            return;
+        }
+        fileSvg = file ? await file.text() : '';
         update();
     });
     svgInput.addEventListener('input', update);
