@@ -20,7 +20,7 @@
                                 {{ $kinds[$event->target_type] }} #{{ $event->target_id }}
                             @endif
                         </td>
-                        <td>{{ $actions[$event->action] }}</td>
+                        <td>{{ $actions[$event->action] ?? \Illuminate\Support\Str::headline(str_replace('role:', 'Asignar ', $event->action)) }}</td>
                         <td>{{ $event->reason }}</td>
                     </tr>
                 @endforeach

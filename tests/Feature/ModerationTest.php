@@ -573,6 +573,23 @@ test('the last active administrator cannot be disabled or demoted', function () 
     $this->assertDatabaseCount('moderation_actions', 0);
 });
 
+test('history renders actions for custom roles', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    DB::table('moderation_actions')->insert([
+        'actor_id' => $administrator->id,
+        'target_type' => 'user',
+        'target_id' => $administrator->id,
+        'action' => 'role:test',
+        'reason' => 'Asignación de rol personalizado.',
+        'created_at' => now(),
+    ]);
+
+    $this->actingAs($administrator)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+        ->get(route('admin.history'))
+        ->assertOk()
+        ->assertSeeText('Asignar Test');
+});
+
 test('administrators can disable and restore accounts without removing their public content', function () {
     $admin = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $post = Post::factory()->create();
