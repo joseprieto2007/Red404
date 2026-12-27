@@ -73,7 +73,7 @@ class ProfileController extends Controller
         $isFollowing = $following !== null;
 
         $comments = Comment::visible()->where('author_id', $user->id)
-            ->selectRaw('count(*) as total, count(case when is_answer = 1 then 1 end) as solutions')->first();
+            ->selectRaw('count(*) as total, count(case when is_answer = 1 then 1 end) as solutions')->toBase()->first();
         $counts = [
             'posts' => Post::visible()->where('author_id', $user->id)->count(),
             'answers' => (int) $comments->total,
@@ -93,7 +93,7 @@ class ProfileController extends Controller
         if (in_array($tab, ['posts', 'drafts'], true)) {
             $posts = $tab === 'posts' ? Post::visible() : Post::query()->whereNull('published_at');
             $items = $posts->forListing($user)
-                ->latest()->orderByDesc('id')->paginate(15, total: $counts[$tab])->withQueryString();
+                ->latest()->orderByDesc('id')->paginate(15, total: $counts[$tab] ?? null)->withQueryString();
             foreach ($items as $item) {
                 $item->setRelation('author', $user);
             }
@@ -118,7 +118,7 @@ class ProfileController extends Controller
             'items' => $items,
             'isOwnProfile' => $isOwnProfile,
             'isFollowing' => (bool) $isFollowing,
-            'followNotificationsEnabled' => (bool) ($following?->pivot?->notifications_enabled ?? false),
+            'followNotificationsEnabled' => (bool) $following?->pivot->getAttribute('notifications_enabled'),
         ]);
     }
 

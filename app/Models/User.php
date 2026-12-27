@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -26,6 +27,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property CarbonInterface|null $updated_at
  * @property string $username
  * @property string $role
+ * @property-read Collection<int, Role> $roles
  * @property string|null $bio
  * @property string|null $github_url
  * @property string|null $website_url
