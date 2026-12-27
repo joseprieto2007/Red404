@@ -5,8 +5,6 @@ const loadEditor = () => {
     if (editorLoading || !document.querySelector('[data-editor]')) return;
     editorLoading = import('./editor.js');
 };
-loadEditor();
-new MutationObserver(loadEditor).observe(document.body, { childList: true, subtree: true });
 
 const themes = ['light', 'dark', 'system'];
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
@@ -248,12 +246,12 @@ const resizeTextarea = (textarea) => {
     textarea.style.height = `${textarea.scrollHeight}px`;
 };
 
-const initCommentAutoResize = (root = document) => {
-    root.querySelectorAll('textarea').forEach(resizeTextarea);
-    root.querySelectorAll('textarea[data-autofocus]:not([data-autofocus-ready])').forEach((textarea) => {
+const initTextarea = (textarea) => {
+    resizeTextarea(textarea);
+    if (textarea.matches('[data-autofocus]:not([data-autofocus-ready])')) {
         textarea.dataset.autofocusReady = 'true';
         textarea.focus();
-    });
+    }
 };
 
 document.addEventListener('input', (event) => {
@@ -271,9 +269,32 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     event.target.closest('form')?.requestSubmit();
 });
-initCommentAutoResize();
-new MutationObserver(() => initCommentAutoResize()).observe(document.body, { childList: true, subtree: true });
-document.addEventListener('livewire:navigated', () => initCommentAutoResize());
+const skeletons = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+        if (!entry.target.isConnected) observer.unobserve(entry.target);
+        else entry.target.classList.toggle('animation-paused', !entry.isIntersecting);
+    }
+});
+const updateVisibility = () => document.documentElement.classList.toggle('tab-hidden', document.hidden);
+document.addEventListener('visibilitychange', updateVisibility);
+updateVisibility();
+
+const dynamicControls = 'textarea, [data-editor], .post-list-skeleton, .discussion-list-skeleton, .paginated-list-skeleton';
+const initControl = (element) => {
+    if (element instanceof HTMLTextAreaElement) initTextarea(element);
+    else if (element.hasAttribute('data-editor')) loadEditor();
+    else skeletons.observe(element);
+};
+document.querySelectorAll(dynamicControls).forEach(initControl);
+new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+            if (!(node instanceof Element)) continue;
+            if (node.matches(dynamicControls)) initControl(node);
+            node.querySelectorAll(dynamicControls).forEach(initControl);
+        }
+    }
+}).observe(document.body, { childList: true, subtree: true });
 
 const initCategoryPickers = () => {
     document.querySelectorAll('[data-category-select]').forEach((select) => {
@@ -353,13 +374,9 @@ document.addEventListener('click', (event) => {
     if (listState) listState.classList.add('is-list-loading');
 
     const trigger = event.target instanceof Element
-        ? event.target.closest('[data-pagination-scroll], [data-feed-loading]')
+        ? event.target.closest('[data-pagination-scroll]')
         : null;
-    const feedState = document.querySelector('.home-post-list-state');
-    if (!trigger || !feedState) return;
-    feedState.classList.add('is-feed-loading');
-    window.setTimeout(() => feedState.classList.remove('is-feed-loading'), 2500);
-    if (!trigger.hasAttribute('data-pagination-scroll')) return;
+    if (!trigger || !document.querySelector('.home-post-list-state')) return;
     const start = window.scrollY;
     const target = 0;
     const duration = 500;
@@ -374,32 +391,6 @@ document.addEventListener('click', (event) => {
     };
     window.requestAnimationFrame(animate);
 }, true);
-
-const initFeedLoading = () => {
-    const state = document.querySelector('.home-post-list-state');
-    if (!state || state.dataset.loadingReady) return;
-    state.dataset.loadingReady = 'true';
-
-    let clearTimer;
-    const clear = () => {
-        state.classList.remove('is-feed-loading');
-        window.clearTimeout(clearTimer);
-    };
-    const show = (duration = 2500) => {
-        state.classList.add('is-feed-loading');
-        window.clearTimeout(clearTimer);
-        clearTimer = window.setTimeout(clear, duration);
-    };
-
-    new MutationObserver(() => {
-        if (state.classList.contains('is-feed-loading')) clear();
-    }).observe(state.querySelector('.home-post-content') ?? state, { childList: true, subtree: true });
-
-    show(600);
-};
-
-initFeedLoading();
-document.addEventListener('livewire:navigated', initFeedLoading);
 
 const animatePostAction = (button) => {
     button.classList.remove('is-actioning');
