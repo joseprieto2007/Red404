@@ -128,6 +128,9 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .header-notification-badge { position: absolute; top: -.15rem; right: -.2rem; display: grid; min-width: 1.2rem; height: 1.2rem; padding-inline: .2rem; place-items: center; border: 2px solid var(--surface); border-radius: 999px; background: #dc2626; color: #fff; font-size: .62rem; font-weight: 700; line-height: 1; }
 .header-profile-trigger:focus-visible { outline-color: var(--muted); }
 .site-footer {
+    --footer-guide: rgba(0, 0, 0, .09);
+    --footer-dashes: var(--footer-guide) 0 2px, transparent 2px 6px;
+    --footer-vertical: repeating-linear-gradient(to bottom, var(--footer-dashes));
     --footer-bit: #24292f;
     --footer-bit-min: #858585;
     --footer-bit-mid: #707070;
@@ -136,10 +139,15 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     margin-top: 2rem;
     margin-bottom: 0;
     padding-bottom: 0;
-    background: var(--surface);
+    background:
+        repeating-linear-gradient(to right, var(--footer-dashes)) left top / 100% 1px no-repeat,
+        var(--footer-vertical) 10% top / 1px 100% no-repeat,
+        var(--footer-vertical) 90% top / 1px 100% no-repeat,
+        var(--surface);
     color: var(--footer-bit);
 }
 [data-theme="dark"] .site-footer {
+    --footer-guide: rgba(255, 255, 255, .07);
     --footer-bit: var(--ink);
     --footer-bit-min: var(--ink);
     --footer-bit-mid: var(--ink);
