@@ -115,6 +115,24 @@ class Post extends Model
 
     /** @param Builder<Post> $query */
     #[Scope]
+    protected function forListing(Builder $query, ?User $author = null): void
+    {
+        $query->select([
+            'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'pinned_until', 'pin_duration_hours', 'closed_at', 'created_at',
+        ])->with([
+            'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
+            'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
+        ])->withCount(['likes', 'markedComments as answers_count']);
+
+        if ($author === null) {
+            $query->with(['author' => fn ($users) => $users->select(User::CARD_COLUMNS)->with('roles')]);
+        } else {
+            $query->whereBelongsTo($author, 'author');
+        }
+    }
+
+    /** @param Builder<Post> $query */
+    #[Scope]
     protected function visible(Builder $query): void
     {
         $query->whereNotNull('posts.published_at')->whereNull('posts.hidden_at');

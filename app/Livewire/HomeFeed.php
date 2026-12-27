@@ -5,7 +5,6 @@ namespace App\Livewire;
 use App\Http\Controllers\PostController;
 use App\Models\Category;
 use App\Models\Post;
-use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
@@ -101,14 +100,7 @@ class HomeFeed extends Component
         $selectedTypes = array_values(array_filter(explode(',', $type)));
         $filter = array_key_exists($this->filter, PostController::FILTERS) ? $this->filter : 'all';
 
-        $query = Post::visible()->select([
-            'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'pinned_until', 'pin_duration_hours', 'closed_at', 'created_at',
-        ])->with([
-            'author' => fn ($author) => $author->select(User::CARD_COLUMNS)->with('roles'),
-            'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
-            'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
-        ])
-            ->withCount(['likes', 'markedComments as answers_count']);
+        $query = Post::visible()->forListing();
 
         if ($q !== '') {
             $search = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';

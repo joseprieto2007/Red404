@@ -107,8 +107,10 @@ class ModerationController extends Controller
             'q' => ['nullable', 'string', 'max:120'],
             'visibility' => ['nullable', Rule::in(['visible', 'hidden', 'deleted'])],
         ]);
-        $posts = Post::withTrashed()->with([
-            'author' => fn ($author) => $author->select(User::CARD_COLUMNS),
+        $posts = Post::withTrashed()->select([
+            'id', 'title', 'type', 'author_id', 'category_id', 'closed_at', 'hidden_at', 'deleted_at',
+        ])->with([
+            'author' => fn ($author) => $author->select(User::CARD_COLUMNS)->with('roles'),
             'category' => fn ($category) => $category->select(['id', 'name']),
         ]);
         if (isset($input['q'])) {
