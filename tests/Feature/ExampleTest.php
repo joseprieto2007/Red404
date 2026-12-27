@@ -2,6 +2,7 @@
 
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 test('home renders a transparent header with guest links', function () {
     $this->get('/')
@@ -198,6 +199,60 @@ test('validation messages render as a floating auto-dismissing toast', function 
         ->assertSee('class="toast toast-error"', escape: false)
         ->assertSee('data-toast', escape: false)
         ->assertSeeText('Revisa los siguientes datos:');
+});
+
+test('disabled accounts see a centered account status screen after login', function () {
+    $user = User::factory()->create([
+        'email' => 'blocked@example.test',
+        'password' => bcrypt('password'),
+        'disabled_at' => now(),
+    ]);
+
+    DB::table('moderation_actions')->insert([
+        'actor_id' => null,
+        'target_type' => 'user',
+        'target_id' => $user->id,
+        'action' => 'disable',
+        'reason' => 'Incumplimiento de las normas.',
+        'created_at' => now(),
+    ]);
+
+    $this->from(route('login'))
+        ->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirectToRoute('account.status');
+
+    $this->get(route('account.status'))
+        ->assertOk()
+        ->assertSeeInOrder(['class="auth-shell"', 'class="auth-card"'], false)
+        ->assertSeeText('Cuenta bloqueada')
+        ->assertSeeText('Incumplimiento de las normas.');
+});
+
+test('suspended accounts see the end time and reason after login', function () {
+    $until = now()->addHours(12)->startOfMinute();
+    $user = User::factory()->create([
+        'email' => 'suspended@example.test',
+        'password' => bcrypt('password'),
+        'suspended_until' => $until,
+    ]);
+
+    DB::table('moderation_actions')->insert([
+        'actor_id' => null,
+        'target_type' => 'user',
+        'target_id' => $user->id,
+        'action' => 'suspend',
+        'reason' => 'Comportamiento inapropiado.',
+        'created_at' => now(),
+    ]);
+
+    $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirectToRoute('account.status');
+
+    $this->get(route('account.status'))
+        ->assertOk()
+        ->assertSeeText('Cuenta suspendida temporalmente')
+        ->assertSeeText('La suspensión termina el '.$until->format('d/m/Y H:i').'.')
+        ->assertSeeText('Comportamiento inapropiado.');
 });
 
 test('unknown routes show the branded page with a link home', function () {

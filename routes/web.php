@@ -29,6 +29,7 @@ Route::get('/users/{user:username}/avatar', [ProfileController::class, 'avatar']
 Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'auth.form', ['mode' => 'login'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
+    Route::get('/account-status', [AuthController::class, 'status'])->name('account.status');
     Route::view('/register', 'auth.form', ['mode' => 'register'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
     Route::view('/forgot-password', 'auth.form', ['mode' => 'forgot'])->name('password.request');

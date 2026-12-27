@@ -6,6 +6,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,6 @@ class AuthController extends Controller
     {
         $credentials = $request->validate(['email' => ['required', 'email', 'max:255'], 'password' => ['required', 'string']]);
         $credentials['email'] = Str::lower($credentials['email']);
-        $credentials['disabled_at'] = null;
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
@@ -40,7 +40,41 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        $user = $request->user();
+        if ($user?->disabled_at !== null || $user?->suspended_until?->isFuture()) {
+            $status = $user->disabled_at !== null ? 'disabled' : 'suspended';
+            $action = DB::table('moderation_actions')
+                ->where('target_type', 'user')
+                ->where('target_id', $user->id)
+                ->where('action', $status === 'disabled' ? 'disable' : 'suspend')
+                ->latest('created_at')
+                ->first();
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('account.status')->with([
+                'account_status' => $status,
+                'account_status_until' => $user->suspended_until?->format('d/m/Y H:i'),
+                'account_status_reason' => $action?->reason,
+            ]);
+        }
+
         return redirect()->intended(route('home'));
+    }
+
+    public function status(Request $request): View|RedirectResponse
+    {
+        if (! $request->session()->has('account_status')) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.account-status', [
+            'status' => $request->session()->get('account_status'),
+            'until' => $request->session()->get('account_status_until'),
+            'reason' => $request->session()->get('account_status_reason'),
+        ]);
     }
 
     public function logout(Request $request): RedirectResponse
