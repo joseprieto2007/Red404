@@ -131,7 +131,6 @@
                     @endforeach
                 </div>
             </div>
-            <p class="footer-caption">Red404 · Foro de programación</p>
         </div>
     </footer>
     <p class="sr-only" data-copy-feedback role="status"></p>
