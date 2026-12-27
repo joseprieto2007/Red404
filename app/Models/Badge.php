@@ -35,6 +35,11 @@ class Badge extends Model
     /** @use HasFactory<BadgeFactory> */
     use HasFactory;
 
+    public function iconUrl(): string
+    {
+        return route('badges.icon', ['badge' => $this, 'v' => hash('xxh128', (string) $this->icon_path)]);
+    }
+
     protected function casts(): array
     {
         return ['is_active' => 'boolean', 'rule_values' => 'array'];

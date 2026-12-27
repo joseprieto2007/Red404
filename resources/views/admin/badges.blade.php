@@ -12,7 +12,7 @@
                         <tr draggable="true" data-badge-id="{{ $badge->id }}" title="Arrastra para cambiar la prioridad">
                             <td><span class="badge-icon" style="--badge-color: {{ $badge->color }}">
                                 @if($badge->icon_path)
-                                    <img src="{{ route('badges.icon', $badge) }}" alt="">
+                                    <img src="{{ $badge->iconUrl() }}" loading="lazy" alt="">
                                 @else
                                     {!! $badge->icon_svg !!}
                                 @endif
