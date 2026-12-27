@@ -128,9 +128,9 @@
                                             @php($binaryColumn = ($pixelColumn * 5) + $microColumn)
                                             <i @class([
                                                 'is-on' => $pixel === '1',
-                                                'is-start' => $binaryColumn < 49,
-                                                'is-end' => $binaryColumn >= 196,
-                                            ])>{{ (($microRow * 17 + $binaryColumn * 31 + ($microRow * $binaryColumn * 7)) % 5) === 0 ? '0' : '1' }}</i>
+                                                'is-start' => $pixel === '1' && $binaryColumn < 49,
+                                                'is-end' => $pixel === '1' && $binaryColumn >= 196,
+                                            ])>{{ $pixel === '1' ? ((($microRow * 17 + $binaryColumn * 31 + ($microRow * $binaryColumn * 7)) % 5) === 0 ? '0' : '1') : '' }}</i>
                                         @endfor
                                     @endforeach
                                 </div>
