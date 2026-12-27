@@ -141,10 +141,12 @@ small, .muted { color: var(--muted); font-size: .875rem; }
     margin-inline: auto;
     font: clamp(.34rem, .8vw, .9rem)/1 var(--font-code);
     white-space: nowrap;
+    transform: scaleY(1.2);
+    transform-origin: center bottom;
 }
 .footer-binary-letter { display: grid; gap: .12em; }
-.footer-binary-line { display: grid; grid-template-columns: repeat(7, 4ch); }
-.footer-binary-cell { width: 4ch; color: transparent; font-style: normal; text-align: center; }
+.footer-binary-line { display: grid; grid-template-columns: repeat(7, 3ch); }
+.footer-binary-cell { width: 3ch; color: transparent; font-style: normal; text-align: center; }
 .footer-binary-cell.is-on { color: var(--footer-bit); opacity: .42; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
