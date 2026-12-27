@@ -111,26 +111,32 @@
         <footer class="site-footer">
             <div class="shell">
                 <div class="footer-binary-stage">
-                    <svg class="footer-binary-logo" viewBox="0 0 1000 260" role="img" aria-label="Red404" preserveAspectRatio="xMidYMid meet">
-                        <defs>
-                            <mask id="footer-binary-mask" maskUnits="userSpaceOnUse">
-                                <rect width="1000" height="260" fill="black"/>
-                                <text x="500" y="196" fill="white" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="190" font-weight="600">Red404</text>
-                            </mask>
-                            <linearGradient id="footer-binary-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="var(--footer-bit)" stop-opacity="var(--footer-bit-min)"/>
-                                <stop offset="50%" stop-color="var(--footer-bit)" stop-opacity="var(--footer-bit-mid)"/>
-                                <stop offset="100%" stop-color="var(--footer-bit)" stop-opacity="var(--footer-bit-max)"/>
-                            </linearGradient>
-                        </defs>
-                        <g mask="url(#footer-binary-mask)" fill="url(#footer-binary-gradient)" aria-hidden="true">
-                            @for($binaryRow = 0; $binaryRow < 24; $binaryRow++)
-                                @for($binaryColumn = 0; $binaryColumn < 256; $binaryColumn++)
-                                    <text x="{{ 1.953 + ($binaryColumn * 3.906) }}" y="{{ 58 + ($binaryRow * 8) }}" text-anchor="middle">{{ (($binaryRow * 17 + $binaryColumn * 31 + ($binaryRow * $binaryColumn * 7)) % 5) === 0 ? '0' : '1' }}</text>
-                                @endfor
+                    <div class="footer-binary-matrix" role="img" aria-label="Red404">
+                        @foreach([
+                            '11110 00000 00001 00010 01110 00010',
+                            '10001 00000 00001 00110 10001 00110',
+                            '10001 01110 01111 01010 10011 01010',
+                            '11110 10001 10001 10010 10101 10010',
+                            '10100 11111 10001 10010 11001 10010',
+                            '10010 10000 10001 11111 10001 11111',
+                            '10001 01111 01111 00010 01110 00010',
+                        ] as $matrixRow)
+                            @for($microRow = 0; $microRow < 4; $microRow++)
+                                <div class="footer-binary-matrix-row">
+                                    @foreach(str_split($matrixRow) as $pixelColumn => $pixel)
+                                        @for($microColumn = 0; $microColumn < 7; $microColumn++)
+                                            @php($binaryColumn = ($pixelColumn * 7) + $microColumn)
+                                            <i @class([
+                                                'is-on' => $pixel === '1',
+                                                'is-start' => $binaryColumn < 49,
+                                                'is-end' => $binaryColumn >= 196,
+                                            ])>{{ (($microRow * 17 + $binaryColumn * 31 + ($microRow * $binaryColumn * 7)) % 5) === 0 ? '0' : '1' }}</i>
+                                        @endfor
+                                    @endforeach
+                                </div>
                             @endfor
-                        </g>
-                    </svg>
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </footer>
