@@ -48,7 +48,7 @@ class BadgeController extends Controller
             $svg = $this->sanitizeSvg($svgSource);
         }
 
-        Badge::create([
+        $badge = Badge::create([
             'name' => $input['name'],
             'slug' => Str::slug($input['name']).'-'.Str::lower(Str::random(6)),
             'description' => $input['description'],
@@ -61,7 +61,9 @@ class BadgeController extends Controller
             'rule_values' => $input['rule_type'] === 'role' ? $input['rule_values'] : null,
             'sort_order' => (int) Badge::query()->max('sort_order') + 1,
         ]);
-        $syncRoleBadges->all();
+        if ($badge->rule_type === 'role') {
+            $syncRoleBadges->forBadge($badge);
+        }
 
         return redirect()->route('admin.badges')->with('status', 'La insignia fue creada correctamente.');
     }
@@ -126,7 +128,9 @@ class BadgeController extends Controller
         if ($previousIconPath !== null && ($newIconPath !== null || $badge->icon_path === null)) {
             Storage::disk('local')->delete($previousIconPath);
         }
-        $syncRoleBadges->all();
+        if ($badge->wasChanged(['is_active', 'rule_type', 'rule_value', 'rule_values'])) {
+            $syncRoleBadges->forBadge($badge);
+        }
 
         return redirect()->route('admin.badges')->with('status', 'La insignia fue actualizada correctamente.');
     }
