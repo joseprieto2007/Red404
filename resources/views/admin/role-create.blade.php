@@ -9,7 +9,7 @@
     $previewPostColor = old('post_color_enabled', $role->post_color_enabled)
         ? old('post_color', $role->post_color ?: $role->color)
         : 'transparent';
-    $previewPostAuthorColor = $previewPostColor === 'transparent' ? 'var(--muted)' : $previewPostColor;
+    $previewPostAuthorColor = old('post_color', $role->post_color) ?: 'var(--muted)';
 @endphp
 <x-admin-layout :title="$role->exists ? 'Configurar rol' : 'Crear rol'">
     <div class="role-editor-layout">
