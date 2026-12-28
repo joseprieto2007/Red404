@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\SyncMetricBadges;
 use App\Actions\SyncRoleBadges;
 use App\Models\Answer;
 use App\Models\Appeal;
@@ -403,38 +402,6 @@ test('role badge reconciliation preserves manual awards and skips ineligible acc
     $sync->forBadge($badge);
     $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id, 'user_id' => $automatic->id]);
     $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $manual->id, 'source' => 'manual']);
-});
-
-test('metric badge progressions create independent levels and keep only the highest reached level', function () {
-    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
-    $target = User::factory()->create();
-    $session = ['auth.password_confirmed_at' => now()->timestamp];
-
-    $this->actingAs($administrator)->withSession($session)
-        ->post(route('admin.badges.store'), [
-            'name' => 'Publicador',
-            'description' => 'Progresión de publicaciones.',
-            'color' => '#0757b5',
-            'icon_svg' => '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>',
-            'rule_type' => 'metric',
-            'metric' => 'posts',
-            'levels' => [
-                ['threshold' => 1, 'color' => '#0757b5', 'legend' => 'Primer nivel.'],
-                ['threshold' => 3, 'color' => '#d97706', 'legend' => 'Tercer publicación.'],
-            ],
-        ])->assertRedirectToRoute('admin.badges');
-
-    $levels = Badge::query()->where('level_group', '!=', null)->orderBy('level')->get();
-    expect($levels)->toHaveCount(2);
-    Post::factory()->count(2)->for($target, 'author')->create();
-
-    app(SyncMetricBadges::class)->forUser($target);
-    $this->assertDatabaseHas('badge_user', ['badge_id' => $levels[0]->id, 'user_id' => $target->id, 'source' => 'metric']);
-
-    Post::factory()->for($target, 'author')->create();
-    app(SyncMetricBadges::class)->forUser($target);
-    $this->assertDatabaseMissing('badge_user', ['badge_id' => $levels[0]->id, 'user_id' => $target->id, 'source' => 'metric']);
-    $this->assertDatabaseHas('badge_user', ['badge_id' => $levels[1]->id, 'user_id' => $target->id, 'source' => 'metric']);
 });
 
 test('administrators can create and assign badges to an account', function () {

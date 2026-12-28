@@ -923,62 +923,8 @@ const initRolePreview = () => {
     update();
 };
 
-const initBadgeLevels = () => {
-    const type = document.querySelector('#badge-rule-type');
-    const roleFields = document.querySelector('[data-badge-role-fields]');
-    const metricFields = document.querySelector('[data-badge-metric-fields]');
-    const levels = document.querySelector('[data-badge-levels]');
-    const list = document.querySelector('[data-badge-level-list]');
-    const add = document.querySelector('[data-badge-level-add]');
-    if (!type || !list || type.dataset.levelsReady === 'true') return;
-    type.dataset.levelsReady = 'true';
-
-    const setDisabled = (container, disabled) => {
-        container?.querySelectorAll('input, textarea, select').forEach((field) => {
-            field.disabled = disabled;
-        });
-    };
-    const refresh = () => {
-        const metric = type.value === 'metric';
-        roleFields?.toggleAttribute('hidden', metric || type.value !== 'role');
-        metricFields?.toggleAttribute('hidden', !metric);
-        levels?.toggleAttribute('hidden', !metric);
-        setDisabled(roleFields, metric || type.value !== 'role');
-        setDisabled(metricFields, !metric);
-        setDisabled(levels, !metric);
-    };
-    const renumber = () => {
-        list.querySelectorAll('.badge-level-row').forEach((row, index) => {
-            row.querySelector('legend').textContent = `Nivel ${index + 1}`;
-            row.querySelectorAll('[name]').forEach((field) => {
-                field.name = field.name.replace(/levels\[\d+\]/, `levels[${index}]`);
-            });
-        });
-    };
-    type.addEventListener('change', refresh);
-    add?.addEventListener('click', () => {
-        const index = list.querySelectorAll('.badge-level-row').length;
-        const row = document.createElement('fieldset');
-        row.className = 'badge-level-row';
-        row.innerHTML = `<legend>Nivel ${index + 1}</legend>
-            <label>Umbral<input name="levels[${index}][threshold]" type="number" min="1" required></label>
-            <label>Color<input name="levels[${index}][color]" type="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" value="#0757b5" required></label>
-            <label>Leyenda<textarea name="levels[${index}][legend]" rows="2" maxlength="1000" required></textarea></label>
-            <button type="button" class="button-secondary" data-badge-level-remove>Quitar nivel</button>`;
-        list.append(row);
-        refresh();
-    });
-    list.addEventListener('click', (event) => {
-        if (!event.target.closest('[data-badge-level-remove]') || list.children.length <= 1) return;
-        event.target.closest('.badge-level-row').remove();
-        renumber();
-    });
-    refresh();
-};
-
 initImagePreviews();
 initBadgePreview();
-initBadgeLevels();
 initBadgeSorting();
 initRoleSorting();
 initRolePreview();

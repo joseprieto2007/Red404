@@ -6,28 +6,16 @@
             <form method="post" action="{{ route('admin.badges.update', $badge) }}" class="form-stack" enctype="multipart/form-data">
                 @csrf @method('PATCH')
                 <div><label for="badge-name">Nombre</label><input id="badge-name" name="name" value="{{ old('name', $badge->name) }}" maxlength="100" required></div>
-                <div><label for="badge-description">Leyenda</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description', $badge->description) }}</textarea></div>
+                <div><label for="badge-description">Descripción</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description', $badge->description) }}</textarea></div>
                 <div><label for="badge-color">Color hexadecimal del borde de la modal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', $badge->color) }}" required></div>
                 <div>
                     <label for="badge-rule-type">Regla de asignación</label>
                     <select id="badge-rule-type" name="rule_type" required>
                         @foreach(\App\Models\Badge::RULE_TYPES as $key => $label)
-                            <option value="{{ $key }}" @selected(old('rule_type', $badge->rule_type) === $key) @disabled(! in_array($key, ['manual', 'role', 'metric'], true) || ($key === 'metric' && $badge->rule_type !== 'metric'))>{{ $label }}</option>
+                            <option value="{{ $key }}" @selected(old('rule_type', $badge->rule_type) === $key) @disabled(! in_array($key, ['manual', 'role'], true))>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
-                @if($badge->rule_type === 'metric')
-                    <div>
-                        <label for="badge-metric">Variable de progreso</label>
-                        <select id="badge-metric" name="metric">
-                            @foreach($metrics as $key => $label)
-                                <option value="{{ $key }}" @selected(old('metric', $badge->metric) === $key)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div><label for="badge-threshold">Umbral del nivel {{ $badge->level }}</label><input id="badge-threshold" name="threshold" type="number" min="1" value="{{ old('threshold', $badge->threshold) }}" required></div>
-                    <div><label for="badge-legend">Leyenda del nivel</label><textarea id="badge-legend" name="legend" rows="3" maxlength="1000" required>{{ old('legend', $badge->legend) }}</textarea></div>
-                @endif
                 <div>
                     <span>Roles requeridos</span>
                     <div class="badge-rule-options">

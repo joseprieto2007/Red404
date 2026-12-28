@@ -5,17 +5,17 @@
             <form method="post" action="{{ route('admin.badges.store') }}" class="form-stack" enctype="multipart/form-data">
                 @csrf
                 <div><label for="badge-name">Nombre</label><input id="badge-name" name="name" value="{{ old('name') }}" maxlength="100" required></div>
-                <div><label for="badge-description">Leyenda</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description') }}</textarea></div>
+                <div><label for="badge-description">Descripción</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description') }}</textarea></div>
                 <div><label for="badge-color">Color hexadecimal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', '#0757b5') }}" required></div>
                 <div>
                     <label for="badge-rule-type">Regla de asignación</label>
                     <select id="badge-rule-type" name="rule_type" required>
                         @foreach(\App\Models\Badge::RULE_TYPES as $key => $label)
-                            <option value="{{ $key }}" @selected(old('rule_type', 'manual') === $key) @disabled(! in_array($key, ['manual', 'role', 'metric'], true))>{{ $label }}</option>
+                            <option value="{{ $key }}" @selected(old('rule_type', 'manual') === $key) @disabled(! in_array($key, ['manual', 'role'], true))>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div data-badge-role-fields>
+                <div>
                     <span>Roles requeridos</span>
                     <div class="badge-rule-options">
                         @foreach($roles as $key => $label)
@@ -23,31 +23,6 @@
                         @endforeach
                     </div>
                     <small>Solo se usan cuando la regla es “Por rol”. Puedes seleccionar varios.</small>
-                </div>
-                <div data-badge-metric-fields hidden>
-                    <label for="badge-metric">Variable de progreso</label>
-                    <select id="badge-metric" name="metric">
-                        @foreach($metrics as $key => $label)
-                            <option value="{{ $key }}" @selected(old('metric', 'posts') === $key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div data-badge-levels hidden>
-                    <div class="badge-levels-heading">
-                        <span>Niveles</span>
-                        <button type="button" class="button-secondary" data-badge-level-add>Añadir nivel</button>
-                    </div>
-                    <div data-badge-level-list>
-                        @foreach(old('levels', [['threshold' => 1, 'color' => '#0757b5', 'legend' => 'Nivel inicial']]) as $index => $level)
-                            <fieldset class="badge-level-row">
-                                <legend>Nivel {{ $index + 1 }}</legend>
-                                <label>Umbral<input name="levels[{{ $index }}][threshold]" type="number" min="1" value="{{ $level['threshold'] }}" required></label>
-                                <label>Color<input name="levels[{{ $index }}][color]" type="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" value="{{ $level['color'] }}" required></label>
-                                <label>Leyenda<textarea name="levels[{{ $index }}][legend]" rows="2" maxlength="1000" required>{{ $level['legend'] }}</textarea></label>
-                                <button type="button" class="button-secondary" data-badge-level-remove>Quitar nivel</button>
-                            </fieldset>
-                        @endforeach
-                    </div>
                 </div>
                 <div>
                      <label for="badge-icon-file">Archivo SVG o WebP animado</label>
