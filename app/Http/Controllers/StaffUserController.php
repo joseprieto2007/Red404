@@ -113,6 +113,7 @@ class StaffUserController extends Controller
             ->whereIn('id', $input['badge_ids'])
             ->where('is_active', true)
             ->get();
+        abort_if($badges->contains(fn (Badge $badge): bool => $badge->family_id !== null), 422, 'Las insignias de una familia se otorgan automáticamente por nivel.');
         $awards = [];
         foreach ($badges as $badge) {
             $awards[$badge->id] = [

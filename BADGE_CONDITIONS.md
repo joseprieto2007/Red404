@@ -56,3 +56,15 @@ Las condiciones manuales y por rol solo permiten `{usuario}` y `{otorgadas}`. La
 5. Añadir pruebas para el umbral, valores inferiores/superiores, pérdida de progreso y asignaciones repetidas.
 
 El campo existente `rule_type` almacena los identificadores estables y `rule_value` el requisito numérico. Esto permite incorporar posteriormente familias que compartan la misma condición sin cambiar el motor de evaluación.
+
+## Familias y progresión
+
+Una familia (`badge_families`) referencia una condición numérica del catálogo. Cada insignia conserva su propio `rule_value`, pero `family_id` hace que el motor elija automáticamente el nivel activo con el requisito más alto que el usuario cumple. La restricción única `badge_user(family_id, user_id)` y la transacción con bloqueo de la familia impiden dos niveles activos de la misma familia.
+
+Las insignias sin `family_id` siguen el flujo independiente. Las insignias familiares usan `source=family`; sus asignaciones antiguas se registran en `badge_award_histories` con acciones `awarded`, `demoted` o `revoked`. Las revocaciones administrativas se distinguen usando `source=admin` y acción `revoked` cuando se retiren desde una herramienta administrativa.
+
+Una familia permanente conserva el nivel máximo efectivamente alcanzado cuando la métrica disminuye. Una familia no permanente desciende al nivel aplicable o retira la asignación si ya no cumple el mínimo. La creación o modificación de una familia dispara una reevaluación por lotes y los eventos existentes siguen llamando a `EvaluateBadgeConditions`, que calcula cada métrica una sola vez y la comparte entre insignias independientes y familias.
+
+Desde **Administración > Insignias > Familias** se pueden crear y editar familias, agregar niveles creando una insignia con la condición heredada, vincular una insignia numérica existente compatible y desvincularla sin eliminarla. Eliminar una familia requiere confirmación explícita: sus insignias quedan independientes, las asignaciones automáticas se retiran y el historial no se elimina.
+
+Las leyendas numéricas también aceptan `{familia}`, `{nivel}`, `{total_niveles}`, `{siguiente_nivel}`, `{siguiente_insignia}`, `{siguiente_requisito}` y `{faltantes_siguiente}`. Cuando no existe siguiente nivel, las variables correspondientes quedan vacías y `{faltantes_siguiente}` vale `0`.

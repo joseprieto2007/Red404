@@ -183,7 +183,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function badges(): BelongsToMany
     {
         return $this->belongsToMany(Badge::class)
-            ->withPivot(['awarded_by', 'awarded_at', 'source'])
+            ->withPivot(['family_id', 'awarded_by', 'awarded_at', 'source'])
             ->withTimestamps();
     }
 }

@@ -25,6 +25,7 @@ class ForumNotifications
         'restoration' => 'El equipo restableció el acceso a tu cuenta.',
         'disabled' => 'El equipo deshabilitó tu cuenta.',
         'followed-post' => 'Alguien a quien sigues publicó algo nuevo.',
+        'badge-level' => 'Has alcanzado un nuevo nivel de insignia.',
     ];
 
     public function send(

@@ -30,7 +30,12 @@
                                                 @if($group['actor'])
                                                     <span class="notification-actor"><x-author :user="$group['actor']" /></span>
                                                 @endif
-                                                @if(isset($item->data['answer_id']))
+                                                @if($item->type === 'badge-level')
+                                                    <span>{{ $labels[$item->type] }}</span>
+                                                    @if(isset($item->data['family_name'], $item->data['badge_name']))
+                                                        <strong>{{ $item->data['family_name'] }} · {{ $item->data['badge_name'] }}</strong>
+                                                    @endif
+                                                @elseif(isset($item->data['answer_id']))
                                                     <span>comentó en</span>
                                                     <a href="{{ route('posts.show', $item->data['post_id']).$commentAnchor }}">{{ $item->data['post_title'] ?? $postTitles[$item->data['post_id']] ?? $labels[$item->type] }}</a>
                                                 @elseif(isset($item->data['post_id']))

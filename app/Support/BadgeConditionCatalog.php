@@ -133,7 +133,11 @@ class BadgeConditionCatalog
             'group' => $group,
             'events' => $events,
             'variables' => $dataType === 'integer'
-                ? ['cantidad', 'progreso', 'faltantes', 'usuario', 'otorgadas', 'unidad']
+                ? [
+                    'cantidad', 'progreso', 'faltantes', 'usuario', 'otorgadas', 'unidad',
+                    'familia', 'nivel', 'total_niveles', 'siguiente_nivel', 'siguiente_insignia',
+                    'siguiente_requisito', 'faltantes_siguiente',
+                ]
                 : ['usuario', 'otorgadas'],
         ];
     }
