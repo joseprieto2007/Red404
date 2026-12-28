@@ -977,6 +977,7 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
 .report-form-actions > button { justify-self: auto; }
 summary { color: var(--link); cursor: pointer; }
 .admin-nav { margin-bottom: 1rem; font-size: .875rem; }
+.admin-nav .admin-nav-count { display: inline-grid; min-width: 1.25rem; height: 1.25rem; margin-inline-start: .25rem; padding-inline: .25rem; place-items: center; border-radius: 999px; background: #dc2626; color: #fff; font-size: .68rem; font-weight: 700; line-height: 1; vertical-align: middle; }
 .admin-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
 .admin-page-heading h1 { margin-block: 0; }
 .admin-create-account { max-width: 42rem; }

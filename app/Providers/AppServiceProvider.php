@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Actions\ForumNotifications;
+use App\Actions\ModerateContent;
+use App\Models\Appeal;
+use App\Models\Post;
 use App\Models\User;
 use App\Support\BinaryFooter;
 use Carbon\CarbonImmutable;
@@ -51,6 +54,34 @@ class AppServiceProvider extends ServiceProvider
                 $attributes->set($key, app(ForumNotifications::class)->visible($user)->whereNull('read_at')->count());
             }
             $view->with('unreadNotifications', $attributes->get($key));
+        });
+
+        View::composer('components.admin-layout', function (\Illuminate\View\View $view): void {
+            $user = request()->user();
+            if (! $user || ! $user->can('moderate', User::class)) {
+                $view->with('adminNavCounts', []);
+
+                return;
+            }
+
+            $attributes = request()->attributes;
+            $key = 'adminNavCounts.'.$user->id;
+            if (! $attributes->has($key)) {
+                $seenAt = request()->session()->get('admin.history_seen_at.'.$user->id);
+                $attributes->set($key, [
+                    'reports' => app(ModerateContent::class)->reportsFor($user)->count(),
+                    'posts' => Post::withTrashed()->count(),
+                    'users' => User::query()
+                        ->when(! $user->isAdministrator(), fn ($users) => $users->where('role', User::ROLE_USER))
+                        ->count(),
+                    'appeals' => Appeal::query()->count(),
+                    'history' => $seenAt === null
+                        ? 0
+                        : DB::table('moderation_actions')->where('created_at', '>', $seenAt)->count(),
+                ]);
+            }
+
+            $view->with('adminNavCounts', $attributes->get($key));
         });
     }
 
