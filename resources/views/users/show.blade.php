@@ -45,6 +45,24 @@
                         </div>
                     </dialog>
                 @endforeach
+                @if($badgeCelebration)
+                    <dialog class="badge-dialog badge-celebration-dialog" style="--badge-color: {{ $badgeCelebration->color }}" data-badge-celebration aria-labelledby="badge-celebration-title">
+                        <div class="badge-dialog-content">
+                            <button type="button" class="badge-dialog-close" data-badge-close aria-label="Cerrar">×</button>
+                            <p class="badge-celebration-kicker">¡Nueva insignia desbloqueada!</p>
+                            <h2 id="badge-celebration-title">{{ $badgeCelebration->name }}</h2>
+                            <span class="badge-dialog-icon">
+                                @if($badgeCelebration->icon_path)
+                                    <img src="{{ $badgeCelebration->iconUrl() }}" loading="lazy" alt="">
+                                @else
+                                    {!! $badgeCelebration->icon_svg !!}
+                                @endif
+                            </span>
+                            <p>{{ $badgeCelebration->description }}</p>
+                            <p class="badge-dialog-count">Tu participación deja huella en la comunidad.</p>
+                        </div>
+                    </dialog>
+                @endif
             @endif
             @if($user->bio)
                 <div class="profile-bio" data-bio>

@@ -648,6 +648,27 @@ document.addEventListener('click', (event) => {
     if (closeButton) closeButton.closest('dialog')?.close();
 });
 
+const initBadgeCelebration = () => {
+    const dialog = document.querySelector('[data-badge-celebration]');
+    if (!dialog || dialog.dataset.celebrationReady === 'true') return;
+    dialog.dataset.celebrationReady = 'true';
+
+    const colors = ['#0757b5', '#f59e0b', '#16a34a', '#dc2626', '#9333ea'];
+    const confetti = document.createElement('div');
+    confetti.className = 'badge-celebration-confetti';
+    confetti.setAttribute('aria-hidden', 'true');
+    for (let index = 0; index < 36; index += 1) {
+        const piece = document.createElement('span');
+        piece.style.setProperty('--confetti-color', colors[index % colors.length]);
+        piece.style.setProperty('--confetti-x', `${(index * 31) % 120 - 60}%`);
+        piece.style.setProperty('--confetti-delay', `${(index % 9) * 45}ms`);
+        piece.style.setProperty('--confetti-rotation', `${(index * 47) % 360}deg`);
+        confetti.append(piece);
+    }
+    dialog.querySelector('.badge-dialog-content')?.prepend(confetti);
+    requestAnimationFrame(() => dialog.showModal());
+};
+
 const notificationReadStorageKey = 'red404-notifications-read-at';
 const pageLoadedAt = Date.now();
 
@@ -990,4 +1011,6 @@ initBadgeConditionForm();
 initBadgeSorting();
 initRoleSorting();
 initRolePreview();
+initBadgeCelebration();
 document.addEventListener('livewire:navigated', initImagePreviews);
+document.addEventListener('livewire:navigated', initBadgeCelebration);

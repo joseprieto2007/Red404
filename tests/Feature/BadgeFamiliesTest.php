@@ -137,6 +137,29 @@ test('family notifications are emitted once per newly reached level', function (
     expect(DB::table('notifications')->where('notifiable_id', $user->id)->where('type', 'badge-level')->count())->toBe(1);
 });
 
+test('an unread badge level opens a profile celebration and leaves the inbox list', function () {
+    $user = User::factory()->create();
+    $family = BadgeFamily::factory()->create(['rule_type' => 'posts_count', 'notifications_enabled' => true]);
+    $badge = familyBadge($family, 'Faro de prueba', 1);
+    Post::factory()->for($user, 'author')->create();
+
+    app(EvaluateBadgeConditions::class)->forUser($user, ['posts_count']);
+    $notification = $user->notifications()->where('type', 'badge-level')->sole();
+
+    $this->actingAs($user)
+        ->get(route('users.show', $user))
+        ->assertOk()
+        ->assertSee('data-badge-celebration', escape: false)
+        ->assertSeeText($badge->name);
+
+    expect(DB::table('notifications')->where('id', $notification->id)->value('read_at'))->not->toBeNull();
+
+    $this->actingAs($user)
+        ->get(route('notifications.index'))
+        ->assertOk()
+        ->assertDontSeeText($badge->name);
+});
+
 test('duplicate requirements and incompatible family links are rejected', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $family = BadgeFamily::factory()->create(['rule_type' => 'posts_count']);
