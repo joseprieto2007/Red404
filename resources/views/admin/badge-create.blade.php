@@ -39,7 +39,7 @@
                     </select>
                     @endif
                 </div>
-                <div data-badge-condition-help class="notice muted"></div>
+                <div data-badge-condition-help class="notice muted" hidden>@if($family?->exists){{ $familyCondition['description'] }}@endif</div>
                 <div data-badge-role-fields hidden>
                     <span>Roles requeridos</span>
                     <div class="badge-rule-options">

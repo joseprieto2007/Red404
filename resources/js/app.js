@@ -963,7 +963,11 @@ const initBadgeConditionForm = () => {
         toggle(roleFields, role);
         toggle(numberFields, numeric);
         toggle(permanentField, numeric);
-        if (help) help.textContent = option?.dataset.conditionDescription || '';
+        if (help) {
+            const helpText = option?.dataset.conditionDescription || '';
+            help.textContent = helpText;
+            help.hidden = helpText === '';
+        }
         if (unit) unit.textContent = option?.dataset.conditionUnit ? `Unidad: ${option.dataset.conditionUnit}` : '';
         if (variables) {
             variables.replaceChildren(...(option?.dataset.conditionVariables || '').split(',').filter(Boolean).map((name) => {
