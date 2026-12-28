@@ -135,16 +135,29 @@
                     @elseif(in_array($tab, ['posts', 'drafts'], true))
                         <x-post-list :posts="$items" />
                     @else
-                        <ul class="post-list">
-                    @forelse($items as $comment)
-                        <li>
-                            <h3><a href="{{ route('posts.show', $comment->post_id) }}#comment-{{ $comment->id }}">{{ $comment->post?->title }}</a></h3>
-                            <p>{{ \Illuminate\Support\Str::limit($comment->body, 160) }}</p>
-                            <time class="muted" datetime="{{ $comment->created_at?->toAtomString() }}">{{ $comment->created_at?->format('d/m/Y') }}</time>
-                        </li>
-                    @empty
-                        <li class="muted">Todavía no hay actividad pública.</li>
-                    @endforelse
+                        <ul class="profile-comment-list">
+                            @forelse($items as $comment)
+                                <li class="profile-comment-row">
+                                    <div class="profile-comment-kicker">
+                                        <span>Comentario en</span>
+                                        <time datetime="{{ $comment->created_at?->toAtomString() }}">{{ $comment->created_at?->format('d/m/Y') }}</time>
+                                        @if($comment->is_answer)
+                                            <span class="profile-comment-status">Solución</span>
+                                        @endif
+                                    </div>
+                                    <h3>
+                                        <a href="{{ route('posts.show', $comment->post_id) }}#comment-{{ $comment->id }}">
+                                            {{ $comment->post?->title }}
+                                        </a>
+                                    </h3>
+                                    <blockquote class="profile-comment-excerpt">{{ \Illuminate\Support\Str::limit($comment->body, 220) }}</blockquote>
+                                    <a class="profile-comment-link" href="{{ route('posts.show', $comment->post_id) }}#comment-{{ $comment->id }}">
+                                        Ver conversación
+                                    </a>
+                                </li>
+                            @empty
+                                <li class="muted">Todavía no hay actividad pública.</li>
+                            @endforelse
                         </ul>
                     @endif
                     {{ $items->links() }}
