@@ -458,7 +458,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-dialog-icon { display: block; width: 96px; height: 96px; margin: .75rem auto 1rem; color: var(--badge-color); }
 .badge-dialog-icon svg { width: 96px; height: 96px; }
 .badge-dialog-icon img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
-.badge-dialog h2 { margin: 0; padding-bottom: .5rem; text-align: center; }
+.badge-dialog h2 { margin: 0; padding-bottom: 1rem; text-align: center; }
 .badge-dialog p { margin: 0 0 .65rem; color: var(--muted); }
 .badge-dialog .badge-dialog-count { font-weight: 600; color: var(--badge-color); }
 .admin-badge-list { display: grid; gap: .5rem; margin-block-end: 1rem; }
