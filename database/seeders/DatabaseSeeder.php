@@ -14,6 +14,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(ForumContentSeeder::class);
+        $this->call([
+            ForumCatalogSeeder::class,
+            BadgeCatalogSeeder::class,
+            InitialAdministratorSeeder::class,
+        ]);
     }
 }
