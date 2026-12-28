@@ -475,6 +475,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-condition-readonly { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: .75rem .85rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--subtle); color: var(--muted); }
 .badge-condition-readonly strong { color: var(--ink); }
 .badge-condition-source { display: none; }
+.link-button { min-height: auto; padding: 0; border: 0; background: transparent; color: var(--link); font: inherit; text-decoration: none; }
+.link-button:hover { border: 0; background: transparent; color: var(--link); text-decoration: underline; }
 .badge-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .8fr); gap: 1.5rem; align-items: start; }
 .badge-editor-form-column { min-width: 0; }
 .badge-editor-preview-panel { position: sticky; top: 1rem; align-self: start; min-height: 20rem; padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--divider); }

@@ -28,7 +28,7 @@
                                 <td>{{ $badge->users_count }}</td>
                                 <td>{{ $badge->is_active ? 'Activo' : 'Inactivo' }}</td>
                                 <td class="flex gap-2">
-                                    <a href="{{ route('admin.badges.manage', $badge) }}">Editar</a>
+                                    <a href="{{ route('admin.badges.manage', $badge) }}">Gestionar</a>
                                     <form method="post" action="{{ route('admin.badge-families.levels.unlink', [$family, $badge]) }}" data-confirm="¿Desvincular este nivel? La insignia quedará independiente." data-confirm-danger="true">
                                         @csrf
                                         <button type="submit" class="link-button">Desvincular</button>
