@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ChangeAccountStatus;
+use App\Actions\NotifyBadgeAward;
 use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
 use App\Models\Post;
@@ -103,7 +104,7 @@ class StaffUserController extends Controller
         return back()->with('status', 'El color del rol fue actualizado.');
     }
 
-    public function assignBadge(Request $request, User $user): RedirectResponse
+    public function assignBadge(Request $request, User $user, NotifyBadgeAward $notify): RedirectResponse
     {
         $input = $request->validate([
             'badge_ids' => ['required', 'array', 'list', 'min:1'],
@@ -122,7 +123,13 @@ class StaffUserController extends Controller
                 'source' => 'manual',
             ];
         }
-        $user->badges()->syncWithoutDetaching($awards);
+        $changes = $user->badges()->syncWithoutDetaching($awards);
+        foreach ($changes['attached'] as $badgeId) {
+            $badge = $badges->firstWhere('id', $badgeId);
+            if ($badge !== null) {
+                $notify->forUser($user, $badge);
+            }
+        }
 
         return back()->with('status', $badges->count().' insignias agregadas a la cuenta.');
     }
@@ -137,8 +144,8 @@ class StaffUserController extends Controller
     public function store(Request $request, SyncRoleBadges $syncRoleBadges): RedirectResponse
     {
         $input = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/\A[a-z0-9][a-z0-9_-]*\z/', 'not_regex:/\Alegacy-/', 'unique:users'],
+            'name' => ['required', 'string', 'max:22'],
+            'username' => ['required', 'string', 'min:3', 'max:12', 'regex:/\A[a-z0-9][a-z0-9_-]*\z/', 'not_regex:/\Alegacy-/', 'unique:users'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'max:64', 'confirmed', Password::defaults()],
             'role' => ['required', Rule::in(array_keys(Role::labels()))],

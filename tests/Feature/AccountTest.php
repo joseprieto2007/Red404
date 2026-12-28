@@ -53,6 +53,19 @@ test('registration assigns the default role and sends verification', function ()
     Notification::assertSentTo($user, VerifyEmail::class);
 });
 
+test('registration rejects passwords shorter than ten characters', function () {
+    $this->post(route('register'), [
+        'username' => 'shortpass',
+        'name' => 'Ada',
+        'email' => 'shortpass@example.com',
+        'password' => '123456789',
+        'password_confirmation' => '123456789',
+    ])->assertSessionHasErrors('password');
+
+    $this->assertGuest();
+    $this->assertDatabaseMissing('users', ['email' => 'shortpass@example.com']);
+});
+
 test('registration rejects a case variant of an existing username in Spanish', function () {
     User::factory()->create(['username' => 'adal']);
 
@@ -230,6 +243,17 @@ test('a public profile links to its fixed username without exposing the email', 
         ->assertSee('/users/grace')
         ->assertDontSee($user->email)
         ->assertDontSee('Grace <Hopper>', escape: false);
+});
+
+test('the own profile avatar links to profile customization and is not draggable', function () {
+    $user = User::factory()->create(['username' => 'joseprieto']);
+
+    $this->actingAs($user)->get(route('users.show', $user->username))
+        ->assertOk()
+        ->assertSee('href="'.route('account.edit').'"', false)
+        ->assertSee('aria-label="Personalizar perfil"', false)
+        ->assertSee('draggable="false"', false)
+        ->assertSee('avatar-picker-edit', false);
 });
 
 test('comments and solutions are available from account activity instead of the public profile tabs', function () {

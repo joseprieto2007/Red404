@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\ModerationLog;
+use App\Actions\SyncRoleBadges;
 use App\Models\Category;
 use App\Models\MediaUpload;
 use App\Models\Post;
@@ -19,6 +20,7 @@ Artisan::command('forum:promote-admin {username}', function (): int {
         }
         $candidate->forceFill(['role' => User::ROLE_ADMINISTRATOR])->save();
         app(ModerationLog::class)->record(null, 'user', $candidate->id, 'role:administrator', 'Asignación desde la consola.');
+        app(SyncRoleBadges::class)->forUser($candidate);
 
         return $candidate;
     }, 3) : null;

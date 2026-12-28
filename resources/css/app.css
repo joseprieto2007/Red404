@@ -545,6 +545,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .avatar-picker-edit { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / .48); color: #fff; opacity: 0; transition: opacity .15s ease; pointer-events: none; }
 .avatar-picker-edit .ui-icon { width: 1.5rem; height: 1.5rem; }
 .avatar-picker:hover .avatar-picker-edit, .avatar-picker:focus-within .avatar-picker-edit { opacity: 1; }
+.profile-avatar-edit-link { user-select: none; }
+.profile-avatar-edit-link .avatar { user-drag: none; -webkit-user-drag: none; }
 @media (prefers-reduced-motion: reduce) {
     .avatar-picker-edit { transition: none; }
 }

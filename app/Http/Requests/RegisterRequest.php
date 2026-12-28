@@ -24,7 +24,7 @@ class RegisterRequest extends FormRequest
             'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/\A[a-z0-9][a-z0-9_-]*\z/', 'not_regex:/\Alegacy-/', 'unique:users'],
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'max:64', 'confirmed', Password::defaults()],
+            'password' => ['required', 'string', 'min:10', 'max:64', 'confirmed', Password::defaults()],
         ];
     }
 }
