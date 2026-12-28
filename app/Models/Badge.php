@@ -17,21 +17,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $icon_svg
  * @property string|null $icon_path
  * @property bool $is_active
+ * @property bool $is_permanent
  */
-#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'icon_path', 'is_active', 'rule_type', 'rule_value', 'rule_values', 'sort_order'])]
+#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'icon_path', 'is_active', 'is_permanent', 'rule_type', 'rule_value', 'rule_values', 'sort_order'])]
 class Badge extends Model
 {
-    public const RULE_TYPES = [
-        'manual' => 'Asignación manual',
-        'role' => 'Por rol',
-        'posts_count' => 'Por cantidad de publicaciones (próximamente)',
-        'account_age' => 'Por antigüedad de cuenta (próximamente)',
-        'first_account' => 'Primera cuenta registrada (próximamente)',
-        'event' => 'Por evento (próximamente)',
-    ];
-
-    public const AUTOMATED_RULE_TYPES = ['role'];
-
     /** @use HasFactory<BadgeFactory> */
     use HasFactory;
 
@@ -42,7 +32,7 @@ class Badge extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'rule_values' => 'array'];
+        return ['is_active' => 'boolean', 'is_permanent' => 'boolean', 'rule_values' => 'array'];
     }
 
     /** @return BelongsToMany<User, $this> */

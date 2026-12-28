@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\EvaluateBadgeConditions;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\AvatarThumbnail;
@@ -27,20 +28,22 @@ class ProfileController extends Controller
         return $this->showProfile($request, $request->user(), 'saved');
     }
 
-    public function follow(Request $request, User $user): RedirectResponse
+    public function follow(Request $request, User $user, EvaluateBadgeConditions $badgeConditions): RedirectResponse
     {
         abort_if($request->user()->is($user), 422, 'No puedes seguir tu propio perfil.');
 
         $request->user()->following()->syncWithoutDetaching($user->id);
+        $badgeConditions->forUser($user, ['followers_count']);
 
         return back()->with('status', 'Ahora sigues a @'.$user->username.'.');
     }
 
-    public function unfollow(Request $request, User $user): RedirectResponse
+    public function unfollow(Request $request, User $user, EvaluateBadgeConditions $badgeConditions): RedirectResponse
     {
         abort_if($request->user()->is($user), 422, 'No puedes dejar de seguir tu propio perfil.');
 
         $request->user()->following()->detach($user->id);
+        $badgeConditions->forUser($user, ['followers_count']);
 
         return back()->with('status', 'Dejaste de seguir a @'.$user->username.'.');
     }

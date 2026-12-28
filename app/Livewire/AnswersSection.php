@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Actions\EvaluateBadgeConditions;
 use App\Actions\ForumNotifications;
 use App\Actions\Thread;
 use App\Models\Post;
@@ -44,7 +45,7 @@ class AnswersSection extends Component
         $this->composerOpen = old('document') !== null;
     }
 
-    public function publishAnswer(RichDocument $documents, ForumNotifications $notifications, Thread $threads): void
+    public function publishAnswer(RichDocument $documents, ForumNotifications $notifications, Thread $threads, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->mayParticipate('answer'), 403, 'Tu cuenta no dispone de este permiso de participación.');
@@ -70,17 +71,20 @@ class AnswersSection extends Component
         $this->composerOpen = false;
         $this->resetPage('respuestas');
         $this->dispatch('toast', message: 'Se publicó la respuesta.');
+        $badgeConditions->forUser($user, ['answers_count']);
     }
 
-    public function toggleAnswerLike(int $answerId, Thread $threads, ForumNotifications $notifications): void
+    public function toggleAnswerLike(int $answerId, Thread $threads, ForumNotifications $notifications, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->mayParticipate('like'), 403, 'Tu cuenta no dispone de este permiso de participación.');
 
         $post = Post::visible()->findOrFail($this->postId);
 
-        $threads->change($post, function (Post $locked) use ($answerId, $threads, $user, $notifications): void {
+        $receiverId = null;
+        $threads->change($post, function (Post $locked) use ($answerId, $threads, $user, $notifications, &$receiverId): void {
             $answer = $threads->answer($locked, $answerId);
+            $receiverId = $answer->author_id;
             abort_if($answer->author_id === $user->id, 403, 'No puedes marcar tu propio contenido con Me gusta.');
             $keys = ['answer_id' => $answer->id, 'user_id' => $user->id];
             if (DB::table('answer_likes')->where($keys)->exists()) {
@@ -92,9 +96,12 @@ class AnswersSection extends Component
             DB::table('answer_likes')->insertOrIgnore($keys);
             $notifications->send($answer->author, $user, 'answer-like', $locked, $answer);
         });
+        if ($receiverId !== null && ($receiver = User::find($receiverId)) !== null) {
+            $badgeConditions->forUser($receiver, ['likes_received_count']);
+        }
     }
 
-    public function toggleSolution(int $answerId, ForumNotifications $notifications, Thread $threads): void
+    public function toggleSolution(int $answerId, ForumNotifications $notifications, Thread $threads, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
@@ -118,26 +125,43 @@ class AnswersSection extends Component
             DB::table('accepted_solutions')->updateOrInsert(['post_id' => $locked->id], ['answer_id' => $answer->id]);
             $notifications->send($answer->author, $user, 'accepted', $locked, $answer);
         });
+        $users = User::query()->whereKey($post->author_id)->get();
+        foreach ($users as $candidate) {
+            $badgeConditions->forUser($candidate, ['resolved_posts_count']);
+        }
 
         $this->dispatch('toast', message: $removed
             ? 'Se retiró la solución.'
             : 'La respuesta se marcó como solución.');
     }
 
-    public function deleteAnswer(int $answerId, Thread $threads): void
+    public function deleteAnswer(int $answerId, Thread $threads, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
 
         $post = Post::visible()->findOrFail($this->postId);
+        $answerAuthorId = null;
 
-        $threads->change($post, function (Post $locked) use ($answerId, $threads, $user): void {
+        $threads->change($post, function (Post $locked) use ($answerId, $threads, $user, &$answerAuthorId): void {
             $answer = $threads->answer($locked, $answerId);
+            $answerAuthorId = $answer->author_id;
             Gate::forUser($user)->authorize('delete', [$answer, $locked]);
             DB::table('accepted_solutions')->where('post_id', $locked->id)->where('answer_id', $answer->id)->delete();
             $answer->delete();
         });
 
+        $users = User::query()->whereIn('id', array_filter([$answerAuthorId, $post->author_id]))->get();
+        foreach ($users as $candidate) {
+            $conditionKeys = [];
+            if ($candidate->id === $answerAuthorId) {
+                $conditionKeys[] = 'answers_count';
+            }
+            if ($candidate->id === $post->author_id) {
+                $conditionKeys[] = 'resolved_posts_count';
+            }
+            $badgeConditions->forUser($candidate, $conditionKeys);
+        }
         $this->redirectRoute('posts.show', ['post' => $this->postId]);
         $this->dispatch('toast', message: 'Se eliminó la respuesta.');
     }

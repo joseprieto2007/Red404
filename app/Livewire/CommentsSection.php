@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Actions\EvaluateBadgeConditions;
 use App\Actions\ForumNotifications;
 use App\Actions\Thread;
 use App\Models\Comment;
@@ -73,17 +74,17 @@ class CommentsSection extends Component
         }
     }
 
-    public function publishComment(Thread $threads, ForumNotifications $notifications): void
+    public function publishComment(Thread $threads, ForumNotifications $notifications, EvaluateBadgeConditions $badgeConditions): void
     {
-        $this->publish(null, $threads, $notifications);
+        $this->publish(null, $threads, $notifications, $badgeConditions);
     }
 
-    public function publishReply(int $commentId, Thread $threads, ForumNotifications $notifications): void
+    public function publishReply(int $commentId, Thread $threads, ForumNotifications $notifications, EvaluateBadgeConditions $badgeConditions): void
     {
-        $this->publish($commentId, $threads, $notifications);
+        $this->publish($commentId, $threads, $notifications, $badgeConditions);
     }
 
-    private function publish(?int $replyToId, Thread $threads, ForumNotifications $notifications): void
+    private function publish(?int $replyToId, Thread $threads, ForumNotifications $notifications, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->mayParticipate('comment'), 403, 'Tu cuenta no dispone de este permiso de participación.');
@@ -140,18 +141,23 @@ class CommentsSection extends Component
         $this->resetValidation('body');
         $this->resetPage('comentarios');
         $this->dispatch('comment-changed');
+        $badgeConditions->forUser($user, $replyToId === null
+            ? ['comments_count']
+            : ['comments_count', 'replies_count']);
         $this->dispatch('toast', message: 'Se publicó el comentario.');
     }
 
-    public function toggleAnswer(int $commentId, Thread $threads, ForumNotifications $notifications): void
+    public function toggleAnswer(int $commentId, Thread $threads, ForumNotifications $notifications, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
         $post = Post::visible()->findOrFail($this->postId);
         $marked = false;
+        $solutionAuthorId = null;
 
-        $threads->change($post, function (Post $locked) use ($commentId, $threads, $notifications, $user, &$marked): void {
+        $threads->change($post, function (Post $locked) use ($commentId, $threads, $notifications, $user, &$marked, &$solutionAuthorId): void {
             $comment = $threads->comment($locked, $commentId);
+            $solutionAuthorId = $comment->author_id;
             Gate::forUser($user)->authorize('markAnswer', [$comment, $locked]);
             $comment->is_answer = ! $comment->is_answer;
             $comment->save();
@@ -162,13 +168,24 @@ class CommentsSection extends Component
             }
         });
 
+        $users = User::query()->whereIn('id', array_filter([$solutionAuthorId, $post->author_id]))->get();
+        foreach ($users as $candidate) {
+            $conditionKeys = [];
+            if ($candidate->id === $solutionAuthorId) {
+                $conditionKeys[] = 'solutions_count';
+            }
+            if ($candidate->id === $post->author_id) {
+                $conditionKeys[] = 'resolved_posts_count';
+            }
+            $badgeConditions->forUser($candidate, $conditionKeys);
+        }
         $this->dispatch('comment-changed');
         $this->dispatch('toast', message: $marked
             ? 'El comentario se marcó como solución.'
             : 'Se retiró la solución del comentario.');
     }
 
-    public function deleteComment(int $commentId, Thread $threads): void
+    public function deleteComment(int $commentId, Thread $threads, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
@@ -188,6 +205,7 @@ class CommentsSection extends Component
         }
         $this->resetPage('comentarios');
         $this->dispatch('comment-changed');
+        $badgeConditions->forUser($user, ['comments_count', 'replies_count']);
         $this->dispatch('toast', message: 'Se eliminó el comentario.');
     }
 
