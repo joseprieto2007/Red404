@@ -38,7 +38,7 @@
                                 @if($badge->users_count === 1)
                                     Insignia única
                                 @else
-                                    1 de {{ $badge->users_count }} cuentas vinculadas
+                                    {{ $badge->users_count }} asignaciones
                                 @endif
                             </p>
                             <small class="muted">Asignada a este perfil el {{ \Carbon\Carbon::parse($badge->pivot->awarded_at)->format('d/m/Y') }}</small>
