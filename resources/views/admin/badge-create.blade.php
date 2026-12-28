@@ -4,8 +4,8 @@
             <h2>Nueva insignia</h2>
             <form method="post" action="{{ route('admin.badges.store') }}" class="form-stack" enctype="multipart/form-data">
                 @csrf
-                <div><label for="badge-name">Nombre</label><input id="badge-name" name="name" value="{{ old('name') }}" maxlength="100" required><small>En una progresión, el nombre de cada nivel se define abajo.</small></div>
-                <div><label for="badge-description">Leyenda predeterminada</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description') }}</textarea></div>
+                <div><label for="badge-name">Nombre</label><input id="badge-name" name="name" value="{{ old('name') }}" maxlength="100" required></div>
+                <div><label for="badge-description">Leyenda</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description') }}</textarea></div>
                 <div><label for="badge-color">Color hexadecimal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', '#0757b5') }}" required></div>
                 <div>
                     <label for="badge-rule-type">Regla de asignación</label>
@@ -41,12 +41,9 @@
                         @foreach(old('levels', [['threshold' => 1, 'color' => '#0757b5', 'legend' => 'Nivel inicial']]) as $index => $level)
                             <fieldset class="badge-level-row">
                                 <legend>Nivel {{ $index + 1 }}</legend>
-                                <label>Nombre<input name="levels[{{ $index }}][name]" maxlength="100" value="{{ $level['name'] ?? old('name', 'Insignia') }}" required></label>
                                 <label>Umbral<input name="levels[{{ $index }}][threshold]" type="number" min="1" value="{{ $level['threshold'] }}" required></label>
                                 <label>Color<input name="levels[{{ $index }}][color]" type="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" value="{{ $level['color'] }}" required></label>
                                 <label>Leyenda<textarea name="levels[{{ $index }}][legend]" rows="2" maxlength="1000" required>{{ $level['legend'] }}</textarea></label>
-                                <label>Icono SVG personalizado<textarea name="levels[{{ $index }}][icon_svg]" rows="3" maxlength="100000" placeholder="Opcional; si queda vacío usa el icono predeterminado"></textarea></label>
-                                <label>Archivo WebP personalizado<input name="levels[{{ $index }}][icon_file]" type="file" accept=".svg,.webp,image/svg+xml,image/webp"></label>
                                 <button type="button" class="button-secondary" data-badge-level-remove>Quitar nivel</button>
                             </fieldset>
                         @endforeach
@@ -72,7 +69,7 @@
                     <h2 id="badge-preview-title">{{ old('name', 'Nombre de la insignia') }}</h2>
                     <span id="badge-preview-icon" class="badge-dialog-icon"></span>
                     <span id="badge-preview-empty" class="muted">Agrega un archivo o código SVG.</span>
-                    <p id="badge-preview-description">{{ old('description', 'Leyenda de la insignia') }}</p>
+                    <p id="badge-preview-description">{{ old('description', 'Descripción de la insignia') }}</p>
                     <small class="muted">Asignada a este perfil el {{ now()->format('d/m/Y') }}</small>
                 </div>
             </div>

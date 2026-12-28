@@ -8,7 +8,6 @@ use App\Models\Badge;
 use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -44,42 +43,39 @@ class BadgeController extends Controller
             'metric' => ['required_if:rule_type,metric', Rule::in(array_keys(Badge::METRICS))],
             'levels' => ['required_if:rule_type,metric', 'array', 'list', 'min:1', 'max:20'],
             'levels.*.threshold' => ['required_if:rule_type,metric', 'integer', 'min:1', 'distinct'],
-            'levels.*.name' => ['required_if:rule_type,metric', 'string', 'max:100', 'distinct'],
             'levels.*.color' => ['required_if:rule_type,metric', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'levels.*.legend' => ['required_if:rule_type,metric', 'string', 'max:1000'],
-            'levels.*.icon_svg' => ['nullable', 'string', 'max:100000'],
-            'levels.*.icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml,webp', 'max:1024'],
         ]);
         $iconFile = $request->file('icon_file');
         $iconPath = null;
         $svg = '';
-        [$svg, $iconPath] = $this->prepareIcon($iconFile, $input['icon_svg'] ?? null);
+        if ($iconFile?->getMimeType() === 'image/webp') {
+            $iconPath = $iconFile->store('badges', 'local');
+            abort_unless(is_string($iconPath), 500, 'No se pudo guardar el icono.');
+        } else {
+            $svgSource = $iconFile?->get() ?? $input['icon_svg'] ?? '';
+            $svg = $this->sanitizeSvg($svgSource);
+        }
 
-        $badges = DB::transaction(function () use ($input, $request, $svg, $iconPath): Collection {
+        $badges = DB::transaction(function () use ($input, $svg, $iconPath): Collection {
             $sortOrder = (int) Badge::query()->max('sort_order') + 1;
             $levels = $input['rule_type'] === 'metric'
                 ? $input['levels']
-                : [['name' => $input['name'], 'threshold' => null, 'color' => $input['color'], 'legend' => $input['description'], 'icon_svg' => null, 'icon_file' => null]];
-            /** @var array<int, array{name: string, threshold: int|null, color: string, legend: string, icon_svg: string|null, icon_file: UploadedFile|null}> $levels */
+                : [['threshold' => null, 'color' => $input['color'], 'legend' => $input['description']]];
+            /** @var array<int, array{threshold: int|null, color: string, legend: string}> $levels */
             $group = $input['rule_type'] === 'metric' ? (string) Str::uuid() : null;
 
-            return collect($levels)->values()->map(function (array $level, int $index) use ($input, $request, $svg, $iconPath, $sortOrder, $group): Badge {
+            return collect($levels)->values()->map(function (array $level, int $index) use ($input, $svg, $iconPath, $sortOrder, $group): Badge {
                 $number = $index + 1;
-                $levelFile = $input['rule_type'] === 'metric'
-                    ? $request->file("levels.{$index}.icon_file")
-                    : null;
-                [$levelSvg, $levelIconPath] = $levelFile instanceof UploadedFile || trim((string) ($level['icon_svg'] ?? '')) !== ''
-                    ? $this->prepareIcon($levelFile, $level['icon_svg'] ?? null)
-                    : [$svg, $iconPath];
-                $name = $input['rule_type'] === 'metric' ? $level['name'] : $input['name'];
+                $name = $input['rule_type'] === 'metric' ? $input['name'].' · Nivel '.$number : $input['name'];
 
                 return Badge::create([
                     'name' => $name,
                     'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
                     'description' => $input['rule_type'] === 'metric' ? $level['legend'] : $input['description'],
                     'color' => $input['rule_type'] === 'metric' ? $level['color'] : $input['color'],
-                    'icon_svg' => $levelSvg,
-                    'icon_path' => $levelIconPath,
+                    'icon_svg' => $svg,
+                    'icon_path' => $iconPath,
                     'is_active' => true,
                     'rule_type' => $input['rule_type'],
                     'rule_value' => null,
@@ -226,20 +222,5 @@ class BadgeController extends Controller
         }
 
         return $svg;
-    }
-
-    /** @return array{0: string, 1: string|null} */
-    private function prepareIcon(?UploadedFile $file, ?string $svgSource): array
-    {
-        if ($file?->getMimeType() === 'image/webp') {
-            $path = $file->store('badges', 'local');
-            abort_unless(is_string($path), 500, 'No se pudo guardar el icono.');
-
-            return ['', $path];
-        }
-
-        $svg = trim((string) ($file?->get() ?? $svgSource ?? ''));
-
-        return [$svg === '' ? '' : $this->sanitizeSvg($svg), null];
     }
 }

@@ -961,12 +961,9 @@ const initBadgeLevels = () => {
         const row = document.createElement('fieldset');
         row.className = 'badge-level-row';
         row.innerHTML = `<legend>Nivel ${index + 1}</legend>
-            <label>Nombre<input name="levels[${index}][name]" maxlength="100" required></label>
             <label>Umbral<input name="levels[${index}][threshold]" type="number" min="1" required></label>
             <label>Color<input name="levels[${index}][color]" type="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" value="#0757b5" required></label>
             <label>Leyenda<textarea name="levels[${index}][legend]" rows="2" maxlength="1000" required></textarea></label>
-            <label>Icono SVG personalizado<textarea name="levels[${index}][icon_svg]" rows="3" maxlength="100000"></textarea></label>
-            <label>Archivo WebP personalizado<input name="levels[${index}][icon_file]" type="file" accept=".svg,.webp,image/svg+xml,image/webp"></label>
             <button type="button" class="button-secondary" data-badge-level-remove>Quitar nivel</button>`;
         list.append(row);
         refresh();
