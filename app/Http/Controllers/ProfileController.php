@@ -97,6 +97,10 @@ class ProfileController extends Controller
                 ->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
                 ->forListing()
                 ->latest()->orderByDesc('id')->paginate(20, total: $counts[$tab])->withQueryString();
+        } else {
+            $items = Post::visible()
+                ->forListing($user)
+                ->latest()->orderByDesc('id')->paginate(15, total: $counts['posts'])->withQueryString();
         }
 
         return view('users.show', [

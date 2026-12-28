@@ -13,6 +13,36 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
+test('moderation navigation shows resource counts and clears new history after opening it', function () {
+    $moderator = User::factory()->create(['role' => User::ROLE_MODERATOR]);
+    $reporter = User::factory()->create();
+    $post = Post::factory()->for($reporter, 'author')->create();
+
+    $this->actingAs($reporter)->post(route('reports.store', ['post', $post->id]), ['reason' => 'spam']);
+    DB::table('moderation_actions')->insert([
+        'actor_id' => $moderator->id,
+        'target_type' => 'post',
+        'target_id' => $post->id,
+        'action' => 'hide',
+        'reason' => 'Revisión pendiente.',
+        'created_at' => now(),
+    ]);
+
+    $response = $this->actingAs($moderator)->withSession([
+        'auth.password_confirmed_at' => now()->timestamp,
+        'admin.history_seen_at.'.$moderator->id => now()->subMinute()->toDateTimeString(),
+    ])->get(route('admin.posts'));
+
+    $response->assertOk()
+        ->assertSee('Publicaciones <span class="admin-nav-count">1</span>', false)
+        ->assertSee('Cuentas <span class="admin-nav-count">1</span>', false)
+        ->assertSee('Historial <span class="admin-nav-count">1</span>', false);
+
+    $this->get(route('admin.history'))
+        ->assertOk()
+        ->assertDontSee('Historial <span class="admin-nav-count">', false);
+});
+
 test('a duplicate report remains pending without hiding content and staff can dismiss it', function () {
     $post = Post::factory()->create();
     $reporter = User::factory()->create(['username' => 'reporter-hidden']);

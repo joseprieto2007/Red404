@@ -1,11 +1,21 @@
 @props(['title'])
 <x-layout :title="$title">
     <nav class="admin-nav profile-tabs" aria-label="Herramientas de moderación">
-        <a href="{{ route('admin.reports') }}" @if(request()->routeIs('admin.reports*')) aria-current="page" @endif>Reportes</a>
-        <a href="{{ route('admin.posts') }}" @if(request()->routeIs('admin.posts*') || request()->routeIs('admin.target*')) aria-current="page" @endif>Publicaciones</a>
-        <a href="{{ route('admin.users') }}" @if(request()->routeIs('admin.users*')) aria-current="page" @endif>Cuentas</a>
-        <a href="{{ route('admin.appeals') }}" @if(request()->routeIs('admin.appeals*')) aria-current="page" @endif>Apelaciones</a>
-        <a href="{{ route('admin.history') }}" @if(request()->routeIs('admin.history*')) aria-current="page" @endif>Historial</a>
+        <a href="{{ route('admin.reports') }}" @if(request()->routeIs('admin.reports*')) aria-current="page" @endif>
+            Reportes @if(($adminNavCounts['reports'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['reports'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.posts') }}" @if(request()->routeIs('admin.posts*') || request()->routeIs('admin.target*')) aria-current="page" @endif>
+            Publicaciones @if(($adminNavCounts['posts'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['posts'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.users') }}" @if(request()->routeIs('admin.users*')) aria-current="page" @endif>
+            Cuentas @if(($adminNavCounts['users'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['users'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.appeals') }}" @if(request()->routeIs('admin.appeals*')) aria-current="page" @endif>
+            Apelaciones @if(($adminNavCounts['appeals'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['appeals'] }}</span>@endif
+        </a>
+        <a href="{{ route('admin.history') }}" @if(request()->routeIs('admin.history*')) aria-current="page" @endif>
+            Historial @if(($adminNavCounts['history'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['history'] }}</span>@endif
+        </a>
         @can('administer', \App\Models\User::class)
             <a href="{{ route('admin.catalog.index', 'categories') }}" @if(request()->routeIs('admin.catalog.*') && request()->route('catalog') === 'categories') aria-current="page" @endif>Categorías</a>
             <a href="{{ route('admin.catalog.index', 'tags') }}" @if(request()->routeIs('admin.catalog.*') && request()->route('catalog') === 'tags') aria-current="page" @endif>Etiquetas</a>

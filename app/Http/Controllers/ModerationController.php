@@ -228,6 +228,7 @@ class ModerationController extends Controller
 
     public function history(Request $request): View
     {
+        $request->session()->put('admin.history_seen_at.'.$request->user()->id, now()->toDateTimeString());
         $input = $request->validate(['q' => ['nullable', 'string', 'max:120']]);
         $query = DB::table('moderation_actions as actions')->leftJoin('users as actors', 'actors.id', '=', 'actions.actor_id')
             ->select('actions.*', 'actors.username as actor');
