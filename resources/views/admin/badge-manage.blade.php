@@ -10,7 +10,14 @@
                 <div><label for="badge-color">Color hexadecimal del borde de la modal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', $badge->color) }}" required></div>
                 <div>
                     <label for="badge-rule-type">Regla de asignación</label>
+                    @if($family?->exists)
+                        <p class="notice muted">Familia: <strong>{{ $family->name }}</strong>. Condición heredada: <strong>{{ \App\Support\BadgeConditionCatalog::get($family->rule_type)['label'] }}</strong>.</p>
+                        <input type="hidden" name="rule_type" value="{{ $family->rule_type }}">
+                    @endif
                     <select id="badge-rule-type" name="rule_type" required>
+                        @if($family?->exists)
+                            <option value="{{ $family->rule_type }}" data-condition-type="integer" selected>{{ \App\Support\BadgeConditionCatalog::get($family->rule_type)['label'] }}</option>
+                        @else
                         @php($groupLabels = ['manual' => 'Asignación especial', 'roles' => 'Roles', 'posts' => 'Publicaciones', 'comments' => 'Participación', 'answers' => 'Reconocimiento', 'likes' => 'Reconocimiento', 'followers' => 'Reconocimiento', 'bookmarks' => 'Reconocimiento', 'age' => 'Antigüedad'])
                         @foreach($conditions as $group => $entries)
                             <optgroup label="{{ $groupLabels[$group] ?? ucfirst($group) }}">
@@ -19,6 +26,7 @@
                                 @endforeach
                             </optgroup>
                         @endforeach
+                        @endif
                     </select>
                 </div>
                 <div data-badge-condition-help class="notice muted"></div>

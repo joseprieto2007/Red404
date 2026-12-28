@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\EvaluateBadgeConditions;
 use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
+use App\Models\BadgeFamily;
 use App\Models\Role;
 use App\Support\BadgeConditionCatalog;
 use Illuminate\Http\RedirectResponse;
@@ -24,9 +25,13 @@ class BadgeController extends Controller
         return view('admin.badges', ['badges' => Badge::query()->withCount('users')->orderBy('sort_order')->orderBy('id')->get()]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('admin.badge-create', ['roles' => Role::labels(), 'conditions' => BadgeConditionCatalog::grouped()]);
+        $family = $request->integer('family') > 0
+            ? BadgeFamily::query()->whereKey($request->integer('family'))->firstOrFail()
+            : null;
+
+        return view('admin.badge-create', ['roles' => Role::labels(), 'conditions' => BadgeConditionCatalog::grouped(), 'family' => $family]);
     }
 
     public function store(Request $request, SyncRoleBadges $syncRoleBadges, EvaluateBadgeConditions $evaluator): RedirectResponse
@@ -46,7 +51,18 @@ class BadgeController extends Controller
                 ['nullable'],
             )],
             'is_permanent' => ['nullable', 'boolean'],
+            'family_id' => ['nullable', 'integer', 'exists:badge_families,id'],
         ]);
+        $family = isset($input['family_id'])
+            ? BadgeFamily::query()->whereKey($input['family_id'])->firstOrFail()
+            : null;
+        if ($family !== null) {
+            $input['rule_type'] = $family->rule_type;
+            if (! isset($input['rule_value']) || (int) $input['rule_value'] < 1) {
+                throw ValidationException::withMessages(['rule_value' => 'El nivel necesita una cantidad requerida válida.']);
+            }
+            abort_if($family->badges()->where('rule_value', $input['rule_value'])->exists(), 422, 'Ya existe un nivel con esa cantidad en la familia.');
+        }
         BadgeConditionCatalog::validateLegend($input['description'], $input['rule_type']);
         $iconFile = $request->file('icon_file');
         $iconPath = null;
@@ -71,7 +87,8 @@ class BadgeController extends Controller
             'rule_value' => $input['rule_value'] ?? null,
             'rule_values' => $input['rule_type'] === 'role' ? $input['rule_values'] : null,
             'is_permanent' => in_array($input['rule_type'], BadgeConditionCatalog::numericKeys(), true)
-                && $request->boolean('is_permanent'),
+                && ($family === null ? $request->boolean('is_permanent') : $family->is_permanent),
+            'family_id' => $family?->id,
             'sort_order' => (int) Badge::query()->max('sort_order') + 1,
         ]);
         if ($badge->rule_type === 'role') {
@@ -81,7 +98,9 @@ class BadgeController extends Controller
             $evaluator->forBadge($badge);
         }
 
-        return redirect()->route('admin.badges')->with('status', 'La insignia fue creada correctamente.');
+        return $family === null
+            ? redirect()->route('admin.badges')->with('status', 'La insignia fue creada correctamente.')
+            : redirect()->route('admin.badge-families.show', $family)->with('status', 'El nivel fue creado correctamente.');
     }
 
     public function reorder(Request $request): RedirectResponse
@@ -102,7 +121,7 @@ class BadgeController extends Controller
 
     public function edit(Badge $badge): View
     {
-        return view('admin.badge-manage', ['badge' => $badge, 'roles' => Role::labels(), 'conditions' => BadgeConditionCatalog::grouped()]);
+        return view('admin.badge-manage', ['badge' => $badge, 'roles' => Role::labels(), 'conditions' => BadgeConditionCatalog::grouped(), 'family' => $badge->family]);
     }
 
     public function update(Request $request, Badge $badge, SyncRoleBadges $syncRoleBadges, EvaluateBadgeConditions $evaluator): RedirectResponse
@@ -124,8 +143,16 @@ class BadgeController extends Controller
             )],
             'is_permanent' => ['nullable', 'boolean'],
         ]);
-        BadgeConditionCatalog::validateLegend($input['description'], $input['rule_type']);
         $wasNumeric = in_array($badge->rule_type, BadgeConditionCatalog::numericKeys(), true);
+        $family = $badge->family()->first();
+        if ($family !== null) {
+            $input['rule_type'] = $family->rule_type;
+            if (! isset($input['rule_value']) || (int) $input['rule_value'] < 1) {
+                throw ValidationException::withMessages(['rule_value' => 'El nivel necesita una cantidad requerida válida.']);
+            }
+            abort_if($family->badges()->where('rule_value', $input['rule_value'])->whereKeyNot($badge->id)->exists(), 422, 'Ya existe un nivel con esa cantidad en la familia.');
+        }
+        BadgeConditionCatalog::validateLegend($input['description'], $input['rule_type']);
         $iconFile = $request->file('icon_file');
         $previousIconPath = $badge->icon_path;
         $newIconPath = null;
@@ -139,7 +166,7 @@ class BadgeController extends Controller
             'rule_value' => $input['rule_value'] ?? null,
             'rule_values' => $input['rule_type'] === 'role' ? $input['rule_values'] : null,
             'is_permanent' => in_array($input['rule_type'], BadgeConditionCatalog::numericKeys(), true)
-                && $request->boolean('is_permanent'),
+                && ($family === null ? $request->boolean('is_permanent') : $family->is_permanent),
         ]);
         if ($iconFile?->getMimeType() === 'image/webp') {
             $newIconPath = $iconFile->store('badges', 'local');

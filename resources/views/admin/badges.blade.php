@@ -1,6 +1,16 @@
 <x-admin-layout title="Insignias">
     <div class="reading">
-        <p class="muted">Repositorio de insignias disponibles para asignar a las cuentas.</p>
+        <nav class="profile-tabs" aria-label="Sección de insignias">
+            <a href="{{ route('admin.badges') }}" aria-current="page">Insignias</a>
+            <a href="{{ route('admin.badge-families') }}">Familias</a>
+        </nav>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1>Insignias</h1>
+                <p class="muted">Repositorio de insignias disponibles para asignar a las cuentas.</p>
+            </div>
+            <a class="button primary" href="{{ route('admin.badges.create') }}">Crear insignia</a>
+        </div>
         <form method="post" action="{{ route('admin.badges.reorder') }}" data-badge-sort-form>
             @csrf @method('PATCH')
             <div data-badge-sort-fields></div>
