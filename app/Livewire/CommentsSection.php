@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Actions\ForumNotifications;
+use App\Actions\SyncMetricBadges;
 use App\Actions\Thread;
 use App\Models\Comment;
 use App\Models\Post;
@@ -73,17 +74,17 @@ class CommentsSection extends Component
         }
     }
 
-    public function publishComment(Thread $threads, ForumNotifications $notifications): void
+    public function publishComment(Thread $threads, ForumNotifications $notifications, SyncMetricBadges $syncMetricBadges): void
     {
-        $this->publish(null, $threads, $notifications);
+        $this->publish(null, $threads, $notifications, $syncMetricBadges);
     }
 
-    public function publishReply(int $commentId, Thread $threads, ForumNotifications $notifications): void
+    public function publishReply(int $commentId, Thread $threads, ForumNotifications $notifications, SyncMetricBadges $syncMetricBadges): void
     {
-        $this->publish($commentId, $threads, $notifications);
+        $this->publish($commentId, $threads, $notifications, $syncMetricBadges);
     }
 
-    private function publish(?int $replyToId, Thread $threads, ForumNotifications $notifications): void
+    private function publish(?int $replyToId, Thread $threads, ForumNotifications $notifications, SyncMetricBadges $syncMetricBadges): void
     {
         $user = Auth::user();
         abort_unless($user?->mayParticipate('comment'), 403, 'Tu cuenta no dispone de este permiso de participación.');
@@ -130,6 +131,7 @@ class CommentsSection extends Component
                 );
             }
         });
+        $syncMetricBadges->forUser($user);
 
         $this->reset('body');
         if ($replyToId !== null) {
@@ -143,7 +145,7 @@ class CommentsSection extends Component
         $this->dispatch('toast', message: 'Se publicó el comentario.');
     }
 
-    public function toggleAnswer(int $commentId, Thread $threads, ForumNotifications $notifications): void
+    public function toggleAnswer(int $commentId, Thread $threads, ForumNotifications $notifications, SyncMetricBadges $syncMetricBadges): void
     {
         $user = Auth::user();
         abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
@@ -163,12 +165,13 @@ class CommentsSection extends Component
         });
 
         $this->dispatch('comment-changed');
+        $syncMetricBadges->forUser($user);
         $this->dispatch('toast', message: $marked
             ? 'El comentario se marcó como solución.'
             : 'Se retiró la solución del comentario.');
     }
 
-    public function deleteComment(int $commentId, Thread $threads): void
+    public function deleteComment(int $commentId, Thread $threads, SyncMetricBadges $syncMetricBadges): void
     {
         $user = Auth::user();
         abort_unless($user?->isActive(), 403, 'Tu cuenta no puede participar en este momento.');
@@ -188,6 +191,7 @@ class CommentsSection extends Component
         }
         $this->resetPage('comentarios');
         $this->dispatch('comment-changed');
+        $syncMetricBadges->forUser($user);
         $this->dispatch('toast', message: 'Se eliminó el comentario.');
     }
 
