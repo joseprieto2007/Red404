@@ -5,10 +5,10 @@
             Reportes @if(($adminNavCounts['reports'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['reports'] }}</span>@endif
         </a>
         <a href="{{ route('admin.posts') }}" @if(request()->routeIs('admin.posts*') || request()->routeIs('admin.target*')) aria-current="page" @endif>
-            Publicaciones @if(($adminNavCounts['posts'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['posts'] }}</span>@endif
+            Publicaciones
         </a>
         <a href="{{ route('admin.users') }}" @if(request()->routeIs('admin.users*')) aria-current="page" @endif>
-            Cuentas @if(($adminNavCounts['users'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['users'] }}</span>@endif
+            Cuentas
         </a>
         <a href="{{ route('admin.appeals') }}" @if(request()->routeIs('admin.appeals*')) aria-current="page" @endif>
             Apelaciones @if(($adminNavCounts['appeals'] ?? 0) > 0)<span class="admin-nav-count">{{ $adminNavCounts['appeals'] }}</span>@endif
