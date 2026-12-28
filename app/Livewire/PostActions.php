@@ -2,8 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Actions\EvaluateBadgeConditions;
 use App\Actions\Thread;
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -20,12 +22,14 @@ class PostActions extends Component
         $this->postId = $postId;
     }
 
-    public function toggleLike(Thread $threads): void
+    public function toggleLike(Thread $threads, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->mayParticipate('like'), 403, 'Tu cuenta no dispone de este permiso de participación.');
 
-        $threads->change(Post::visible()->findOrFail($this->postId), function (Post $locked) use ($user): void {
+        $receiverId = null;
+        $threads->change(Post::visible()->findOrFail($this->postId), function (Post $locked) use ($user, &$receiverId): void {
+            $receiverId = $locked->author_id;
             abort_if($locked->author_id === $user->id, 403, 'No puedes marcar tu propio contenido con Me gusta.');
             $keys = ['post_id' => $locked->id, 'user_id' => $user->id];
             if (DB::table('post_likes')->where($keys)->exists()) {
@@ -36,16 +40,24 @@ class PostActions extends Component
 
             DB::table('post_likes')->insertOrIgnore($keys);
         });
+        if ($receiverId !== null && ($receiver = User::find($receiverId)) !== null) {
+            $badgeConditions->forUser($receiver, ['likes_received_count']);
+        }
     }
 
-    public function toggleBookmark(Thread $threads): void
+    public function toggleBookmark(Thread $threads, EvaluateBadgeConditions $badgeConditions): void
     {
         $user = Auth::user();
         abort_unless($user?->mayParticipate('bookmark'), 403, 'Tu cuenta no dispone de este permiso de participación.');
 
-        $threads->change(Post::visible()->findOrFail($this->postId), function (Post $locked) use ($user): void {
+        $receiverId = null;
+        $threads->change(Post::visible()->findOrFail($this->postId), function (Post $locked) use ($user, &$receiverId): void {
+            $receiverId = $locked->author_id;
             $this->toggleMembership('bookmarks', ['post_id' => $locked->id, 'user_id' => $user->id]);
         });
+        if ($receiverId !== null && ($receiver = User::find($receiverId)) !== null) {
+            $badgeConditions->forUser($receiver, ['bookmarks_received_count']);
+        }
     }
 
     /** @param array<string, int> $keys */

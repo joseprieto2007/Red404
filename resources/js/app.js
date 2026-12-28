@@ -923,8 +923,66 @@ const initRolePreview = () => {
     update();
 };
 
+const initBadgeConditionForm = () => {
+    const select = document.querySelector('#badge-rule-type');
+    const roleFields = document.querySelector('[data-badge-role-fields]');
+    const numberFields = document.querySelector('[data-badge-number-fields]');
+    const permanentField = document.querySelector('[data-badge-permanent-field]');
+    const help = document.querySelector('[data-badge-condition-help]');
+    const unit = document.querySelector('[data-badge-unit]');
+    const variables = document.querySelector('[data-badge-variable-list]');
+    const value = document.querySelector('#badge-rule-value');
+    const description = document.querySelector('#badge-description');
+    const preview = document.querySelector('#badge-preview-description');
+    if (!select || select.dataset.conditionReady === 'true') return;
+    select.dataset.conditionReady = 'true';
+
+    const toggle = (container, visible) => {
+        container?.toggleAttribute('hidden', !visible);
+        container?.querySelectorAll('input, select').forEach((field) => {
+            field.disabled = !visible;
+        });
+    };
+    const updateLegendPreview = () => {
+        if (!preview || !description) return;
+        const selected = select.options[select.selectedIndex];
+        const required = value?.value || '0';
+        const definition = selected?.dataset || {};
+        preview.textContent = description.value
+            .replaceAll('{cantidad}', required)
+            .replaceAll('{progreso}', '0')
+            .replaceAll('{faltantes}', required)
+            .replaceAll('{usuario}', 'Nombre del usuario')
+            .replaceAll('{otorgadas}', '0')
+            .replaceAll('{unidad}', definition.conditionUnit || '');
+    };
+    const update = () => {
+        const option = select.options[select.selectedIndex];
+        const numeric = option?.dataset.conditionType === 'integer';
+        const role = select.value === 'role';
+        toggle(roleFields, role);
+        toggle(numberFields, numeric);
+        toggle(permanentField, numeric);
+        if (help) help.textContent = option?.dataset.conditionDescription || '';
+        if (unit) unit.textContent = option?.dataset.conditionUnit ? `Unidad: ${option.dataset.conditionUnit}` : '';
+        if (variables) {
+            variables.replaceChildren(...(option?.dataset.conditionVariables || '').split(',').filter(Boolean).map((name) => {
+                const tag = document.createElement('code');
+                tag.textContent = `{${name}}`;
+                return tag;
+            }));
+        }
+        updateLegendPreview();
+    };
+    select.addEventListener('change', update);
+    value?.addEventListener('input', updateLegendPreview);
+    description?.addEventListener('input', updateLegendPreview);
+    update();
+};
+
 initImagePreviews();
 initBadgePreview();
+initBadgeConditionForm();
 initBadgeSorting();
 initRoleSorting();
 initRolePreview();

@@ -470,6 +470,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .admin-badge-option input { margin: 0; }
 .badge-rule-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .35rem; }
 .badge-rule-options label { display: inline-flex; align-items: center; gap: .35rem; margin: 0; font-weight: 400; }
+.badge-variable-help { display: grid; gap: .35rem; margin-top: .6rem; color: var(--muted); font-size: .82rem; }
+.badge-variable-help code { display: inline-block; margin-inline-end: .35rem; padding: .12rem .3rem; border: 1px solid var(--divider); border-radius: 4px; color: var(--ink); }
 .badge-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .8fr); gap: 1.5rem; align-items: start; }
 .badge-editor-form-column { min-width: 0; }
 .badge-editor-preview-panel { position: sticky; top: 1rem; align-self: start; min-height: 20rem; padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--divider); }

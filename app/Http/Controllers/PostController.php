@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ClassifyPost;
+use App\Actions\EvaluateBadgeConditions;
 use App\Actions\ForumNotifications;
 use App\Actions\ModerationLog;
 use App\Actions\Thread;
@@ -20,7 +21,11 @@ use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    public function __construct(private ClassifyPost $classification, private ForumNotifications $notifications) {}
+    public function __construct(
+        private ClassifyPost $classification,
+        private ForumNotifications $notifications,
+        private EvaluateBadgeConditions $badgeConditions,
+    ) {}
 
     public const FILTERS = [
         'all' => 'Todos',
@@ -170,6 +175,7 @@ class PostController extends Controller
         $status = $input['status'] === 'draft' ? 'Se guardó el borrador.' : 'Se guardó la publicación.';
         if ($input['status'] === 'published' && ! $wasPublished) {
             $this->notifications->sendToFollowers($user, $saved);
+            $this->badgeConditions->forUser($user, ['posts_count', 'questions_count', 'contributions_count']);
         }
         if ($input['status'] === 'draft') {
             return redirect()->route('users.show', ['user' => $user->username, 'tab' => 'drafts'])->with('status', $status);

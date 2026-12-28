@@ -5,17 +5,23 @@
             <form method="post" action="{{ route('admin.badges.store') }}" class="form-stack" enctype="multipart/form-data">
                 @csrf
                 <div><label for="badge-name">Nombre</label><input id="badge-name" name="name" value="{{ old('name') }}" maxlength="100" required></div>
-                <div><label for="badge-description">Descripción</label><textarea id="badge-description" name="description" rows="3" maxlength="1000" required>{{ old('description') }}</textarea></div>
+                <div><label for="badge-description">Leyenda</label><textarea id="badge-description" name="description" rows="5" maxlength="1000" required>{{ old('description') }}</textarea></div>
                 <div><label for="badge-color">Color hexadecimal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', '#0757b5') }}" required></div>
                 <div>
                     <label for="badge-rule-type">Regla de asignación</label>
                     <select id="badge-rule-type" name="rule_type" required>
-                        @foreach(\App\Models\Badge::RULE_TYPES as $key => $label)
-                            <option value="{{ $key }}" @selected(old('rule_type', 'manual') === $key) @disabled(! in_array($key, ['manual', 'role'], true))>{{ $label }}</option>
+                        @php($groupLabels = ['manual' => 'Asignación especial', 'roles' => 'Roles', 'posts' => 'Publicaciones', 'comments' => 'Participación', 'answers' => 'Reconocimiento', 'likes' => 'Reconocimiento', 'followers' => 'Reconocimiento', 'bookmarks' => 'Reconocimiento', 'age' => 'Antigüedad'])
+                        @foreach($conditions as $group => $entries)
+                            <optgroup label="{{ $groupLabels[$group] ?? ucfirst($group) }}">
+                                @foreach($entries as $key => $condition)
+                                    <option value="{{ $key }}" data-condition-type="{{ $condition['data_type'] }}" data-condition-description="{{ $condition['description'] }}" data-condition-variables="{{ implode(',', $condition['variables']) }}" data-condition-unit="{{ $condition['unit'] ?? '' }}" @selected(old('rule_type', 'manual') === $key)>{{ $condition['label'] }}</option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
                 </div>
-                <div>
+                <div data-badge-condition-help class="notice muted"></div>
+                <div data-badge-role-fields hidden>
                     <span>Roles requeridos</span>
                     <div class="badge-rule-options">
                         @foreach($roles as $key => $label)
@@ -23,6 +29,18 @@
                         @endforeach
                     </div>
                     <small>Solo se usan cuando la regla es “Por rol”. Puedes seleccionar varios.</small>
+                </div>
+                <div data-badge-number-fields hidden>
+                    <label for="badge-rule-value">Valor requerido</label>
+                    <input id="badge-rule-value" name="rule_value" type="number" min="1" value="{{ old('rule_value') }}">
+                    <small data-badge-unit></small>
+                    <div class="badge-variable-help">
+                        <strong>Variables disponibles:</strong>
+                        <span data-badge-variable-list></span>
+                    </div>
+                </div>
+                <div data-badge-permanent-field hidden>
+                    <label><input type="checkbox" name="is_permanent" value="1" @checked(old('is_permanent'))> Mantener la insignia aunque deje de cumplir la condición</label>
                 </div>
                 <div>
                      <label for="badge-icon-file">Archivo SVG o WebP animado</label>
@@ -44,7 +62,7 @@
                     <h2 id="badge-preview-title">{{ old('name', 'Nombre de la insignia') }}</h2>
                     <span id="badge-preview-icon" class="badge-dialog-icon"></span>
                     <span id="badge-preview-empty" class="muted">Agrega un archivo o código SVG.</span>
-                    <p id="badge-preview-description">{{ old('description', 'Descripción de la insignia') }}</p>
+                    <p id="badge-preview-description">{{ old('description', 'Leyenda de la insignia') }}</p>
                     <small class="muted">Asignada a este perfil el {{ now()->format('d/m/Y') }}</small>
                 </div>
             </div>
