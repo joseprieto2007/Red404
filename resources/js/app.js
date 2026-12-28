@@ -748,7 +748,21 @@ const initBadgePreview = () => {
         preview.innerHTML = root.outerHTML;
         if (empty) empty.hidden = true;
     };
-    const update = () => render(fileSvg || svgInput.value.trim() || initialMarkup);
+    const restoreInitial = () => {
+        preview.innerHTML = initialMarkup;
+        if (empty) empty.hidden = initialMarkup.trim() !== '';
+    };
+    const update = () => {
+        const source = fileSvg || svgInput.value.trim();
+
+        if (source) {
+            render(source);
+
+            return;
+        }
+
+        restoreInitial();
+    };
 
     fileInput.addEventListener('change', async () => {
         const file = fileInput.files?.[0];
