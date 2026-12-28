@@ -930,7 +930,6 @@ const initBadgeLevels = () => {
     const levels = document.querySelector('[data-badge-levels]');
     const list = document.querySelector('[data-badge-level-list]');
     const add = document.querySelector('[data-badge-level-add]');
-    const previewList = document.querySelector('.badge-editor-preview-list');
     if (!type || !list || type.dataset.levelsReady === 'true') return;
     type.dataset.levelsReady = 'true';
 
@@ -956,27 +955,6 @@ const initBadgeLevels = () => {
             });
         });
     };
-    const syncPreviews = () => {
-        if (!previewList) return;
-        const rows = [...list.querySelectorAll('.badge-level-row')];
-        while (previewList.children.length < rows.length && previewList.firstElementChild) {
-            previewList.append(previewList.firstElementChild.cloneNode(true));
-        }
-        while (previewList.children.length > rows.length) {
-            previewList.lastElementChild?.remove();
-        }
-        rows.forEach((row, index) => {
-            const preview = previewList.children[index];
-            const name = row.querySelector('[name$="[name]"]')?.value || 'Insignia';
-            const color = row.querySelector('[name$="[color]"]')?.value || '#0757b5';
-            const legend = row.querySelector('[name$="[legend]"]')?.value || 'Leyenda de la insignia';
-            preview.style.setProperty('--badge-color', color);
-            preview.querySelector('h2').textContent = name;
-            preview.querySelector('p').textContent = legend;
-        });
-        const heading = previewList.closest('.badge-editor-preview-panel')?.querySelector('h2');
-        if (heading) heading.textContent = `Vista previa de la familia (${rows.length})`;
-    };
     type.addEventListener('change', refresh);
     add?.addEventListener('click', () => {
         const index = list.querySelectorAll('.badge-level-row').length;
@@ -992,17 +970,13 @@ const initBadgeLevels = () => {
             <button type="button" class="button-secondary" data-badge-level-remove>Quitar nivel</button>`;
         list.append(row);
         refresh();
-        syncPreviews();
     });
     list.addEventListener('click', (event) => {
         if (!event.target.closest('[data-badge-level-remove]') || list.children.length <= 1) return;
         event.target.closest('.badge-level-row').remove();
         renumber();
-        syncPreviews();
     });
-    list.addEventListener('input', syncPreviews);
     refresh();
-    syncPreviews();
 };
 
 initImagePreviews();

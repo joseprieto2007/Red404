@@ -44,8 +44,8 @@
                                 <label>Nombre<input name="levels[{{ $index }}][name]" maxlength="100" value="{{ $level['name'] ?? old('name', 'Insignia') }}" required></label>
                                 <label>Umbral<input name="levels[{{ $index }}][threshold]" type="number" min="1" value="{{ $level['threshold'] }}" required></label>
                                 <label>Color<input name="levels[{{ $index }}][color]" type="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" value="{{ $level['color'] }}" required></label>
-                                <label>Leyenda<textarea name="levels[{{ $index }}][legend]" rows="5" maxlength="1000" required>{{ $level['legend'] }}</textarea></label>
-                                <label>Icono SVG personalizado<textarea name="levels[{{ $index }}][icon_svg]" rows="6" maxlength="100000" placeholder="Opcional; si queda vacío usa el icono predeterminado"></textarea></label>
+                                <label>Leyenda<textarea name="levels[{{ $index }}][legend]" rows="2" maxlength="1000" required>{{ $level['legend'] }}</textarea></label>
+                                <label>Icono SVG personalizado<textarea name="levels[{{ $index }}][icon_svg]" rows="3" maxlength="100000" placeholder="Opcional; si queda vacío usa el icono predeterminado"></textarea></label>
                                 <label>Archivo WebP personalizado<input name="levels[{{ $index }}][icon_file]" type="file" accept=".svg,.webp,image/svg+xml,image/webp"></label>
                                 <button type="button" class="button-secondary" data-badge-level-remove>Quitar nivel</button>
                             </fieldset>
@@ -66,18 +66,15 @@
             </form>
         </section>
         <section class="badge-editor-preview-panel">
-            <h2>Vista previa de la familia ({{ count(old('levels', [['threshold' => 1]])) }})</h2>
-            <div class="badge-editor-preview-list">
-                @foreach(old('levels', [['name' => 'Insignia', 'color' => '#0757b5', 'legend' => 'Leyenda de la insignia']]) as $level)
-                    <div class="badge-editor-modal-preview" data-badge-preview-card style="--badge-color: {{ $level['color'] ?? '#0757b5' }}">
-                        <div class="badge-dialog-content">
-                            <h2>{{ $level['name'] ?? 'Insignia' }}</h2>
-                            <span class="badge-dialog-icon"></span>
-                            <p>{{ $level['legend'] ?? 'Leyenda de la insignia' }}</p>
-                            <small class="muted">Preview del nivel</small>
-                        </div>
-                    </div>
-                @endforeach
+            <h2>Vista previa de la modal</h2>
+            <div class="badge-editor-modal-preview" style="--badge-color: {{ old('color', '#0757b5') }}">
+                <div class="badge-dialog-content">
+                    <h2 id="badge-preview-title">{{ old('name', 'Nombre de la insignia') }}</h2>
+                    <span id="badge-preview-icon" class="badge-dialog-icon"></span>
+                    <span id="badge-preview-empty" class="muted">Agrega un archivo o código SVG.</span>
+                    <p id="badge-preview-description">{{ old('description', 'Leyenda de la insignia') }}</p>
+                    <small class="muted">Asignada a este perfil el {{ now()->format('d/m/Y') }}</small>
+                </div>
             </div>
         </section>
     </div>
