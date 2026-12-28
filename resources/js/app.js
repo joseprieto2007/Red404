@@ -660,13 +660,16 @@ const initBadgeCelebration = () => {
     for (let index = 0; index < 36; index += 1) {
         const piece = document.createElement('span');
         piece.style.setProperty('--confetti-color', colors[index % colors.length]);
-        piece.style.setProperty('--confetti-x', `${(index * 31) % 120 - 60}%`);
+        piece.style.setProperty('--confetti-x', `${(index * 37) % 220 - 110}px`);
         piece.style.setProperty('--confetti-delay', `${(index % 9) * 45}ms`);
         piece.style.setProperty('--confetti-rotation', `${(index * 47) % 360}deg`);
         confetti.append(piece);
     }
     dialog.querySelector('.badge-dialog-content')?.prepend(confetti);
-    requestAnimationFrame(() => dialog.showModal());
+    requestAnimationFrame(() => {
+        dialog.showModal();
+        dialog.focus({ preventScroll: true });
+    });
 };
 
 const notificationReadStorageKey = 'red404-notifications-read-at';
@@ -951,7 +954,6 @@ const initBadgeConditionForm = () => {
     const permanentField = document.querySelector('[data-badge-permanent-field]');
     const help = document.querySelector('[data-badge-condition-help]');
     const unit = document.querySelector('[data-badge-unit]');
-    const variables = document.querySelector('[data-badge-variable-list]');
     const value = document.querySelector('#badge-rule-value');
     const description = document.querySelector('#badge-description');
     const preview = document.querySelector('#badge-preview-description');

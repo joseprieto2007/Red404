@@ -46,7 +46,7 @@
                     </dialog>
                 @endforeach
                 @if($badgeCelebration)
-                    <dialog class="badge-dialog badge-celebration-dialog" style="--badge-color: {{ $badgeCelebration->color }}" data-badge-celebration aria-labelledby="badge-celebration-title">
+                    <dialog class="badge-dialog badge-celebration-dialog" style="--badge-color: {{ $badgeCelebration->color }}" data-badge-celebration tabindex="-1" aria-labelledby="badge-celebration-title">
                         <div class="badge-dialog-content">
                             <button type="button" class="badge-dialog-close" data-badge-close aria-label="Cerrar">×</button>
                             <p class="badge-celebration-kicker">¡Nueva insignia desbloqueada!</p>

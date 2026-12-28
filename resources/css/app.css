@@ -464,7 +464,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-celebration-dialog .badge-dialog-content { overflow: hidden; }
 .badge-celebration-kicker { margin: 0 0 .35rem !important; color: var(--badge-color) !important; font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .badge-celebration-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.badge-celebration-confetti span { position: absolute; top: -1rem; left: 50%; width: .45rem; height: .8rem; background: var(--confetti-color); animation: badge-confetti-fall 1.7s var(--confetti-delay) ease-out forwards; transform: translateX(var(--confetti-x)) rotate(var(--confetti-rotation)); }
+.badge-celebration-confetti span { position: absolute; top: -1rem; left: 50%; width: .45rem; height: .8rem; background: var(--confetti-color); animation: badge-confetti-fall 1.7s var(--confetti-delay) ease-out forwards; transform: translateX(0) rotate(var(--confetti-rotation)); }
 @keyframes badge-confetti-fall { to { opacity: 0; transform: translate(var(--confetti-x), 19rem) rotate(calc(var(--confetti-rotation) + 540deg)); } }
 .admin-badge-list { display: grid; gap: .5rem; margin-block-end: 1rem; }
 .admin-badge-item { display: flex; align-items: center; gap: .65rem; }
