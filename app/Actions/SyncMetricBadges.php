@@ -23,7 +23,11 @@ class SyncMetricBadges
             $count = match ($metric) {
                 'posts' => Post::visible()->where('author_id', $user->id)->count(),
                 'comments' => Comment::visible()->where('author_id', $user->id)->count(),
-                'solutions' => Comment::visible()->where('author_id', $user->id)->where('is_answer', true)->count(),
+                'solutions' => (int) Comment::visible()
+                    ->where('author_id', $user->id)
+                    ->where('is_answer', true)
+                    ->selectRaw('count(distinct post_id) as aggregate')
+                    ->value('aggregate'),
                 default => 0,
             };
             $current = $levels
