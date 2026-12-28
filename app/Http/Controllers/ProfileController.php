@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\AvatarThumbnail;
@@ -18,7 +17,7 @@ class ProfileController extends Controller
     public function __invoke(Request $request, User $user): View
     {
         $tab = $request->query('tab');
-        $tab = in_array($tab, ['posts', 'drafts', 'answers', 'solutions', 'saved'], true) ? $tab : 'posts';
+        $tab = in_array($tab, ['posts', 'drafts', 'saved'], true) ? $tab : 'posts';
 
         return $this->showProfile($request, $user, $tab);
     }
@@ -72,12 +71,8 @@ class ProfileController extends Controller
             : null;
         $isFollowing = $following !== null;
 
-        $comments = Comment::visible()->where('author_id', $user->id)
-            ->selectRaw('count(*) as total, count(case when is_answer = 1 then 1 end) as solutions')->toBase()->first();
         $counts = [
             'posts' => Post::visible()->where('author_id', $user->id)->count(),
-            'answers' => (int) $comments->total,
-            'solutions' => (int) $comments->solutions,
         ];
 
         if ($isOwnProfile) {
@@ -102,13 +97,6 @@ class ProfileController extends Controller
                 ->whereHas('bookmarks', fn (Builder $users) => $users->whereKey($user->id))
                 ->forListing()
                 ->latest()->orderByDesc('id')->paginate(20, total: $counts[$tab])->withQueryString();
-        } else {
-            $commentQuery = Comment::visible()->where('author_id', $user->id)
-                ->with(['post' => fn ($post) => $post->select(['id', 'title'])]);
-            if ($tab === 'solutions') {
-                $commentQuery->where('is_answer', true);
-            }
-            $items = $commentQuery->latest()->orderByDesc('id')->paginate(15, total: $counts[$tab])->withQueryString();
         }
 
         return view('users.show', [

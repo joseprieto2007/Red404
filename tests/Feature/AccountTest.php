@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\ForumNotifications;
+use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -229,6 +230,27 @@ test('a public profile links to its fixed username without exposing the email', 
         ->assertSee('/users/grace')
         ->assertDontSee($user->email)
         ->assertDontSee('Grace <Hopper>', escape: false);
+});
+
+test('comments and solutions are available from account activity instead of the public profile tabs', function () {
+    $user = User::factory()->create();
+    $post = Post::factory()->create();
+    Comment::factory()->for($post)->for($user, 'author')->create(['body' => 'Comentario visible']);
+    Comment::factory()->for($post)->for($user, 'author')->create(['body' => 'Solución visible', 'is_answer' => true]);
+
+    $this->get(route('users.show', $user->username))
+        ->assertOk()
+        ->assertDontSeeText('Comentarios')
+        ->assertDontSeeText('Soluciones');
+
+    $this->actingAs($user)->get(route('account.edit', ['section' => 'comentarios']))
+        ->assertOk()
+        ->assertSeeText('Tus comentarios')
+        ->assertSeeText('Comentario visible')
+        ->assertSeeText('Solución visible')
+        ->assertSeeText('Solución aceptada');
+
+    $this->get(route('account.edit', ['section' => 'soluciones']))->assertNotFound();
 });
 
 test('a public profile renders compact external links with the GitHub mark', function () {

@@ -23,6 +23,7 @@
             <ul>
                 @foreach([
                     'me-gusta' => ['heart', 'Me gusta'],
+                    'comentarios' => ['comment', 'Comentarios'],
                     'siguiendo' => ['user', 'Siguiendo'],
                     'seguidores' => ['user', 'Seguidores'],
                 ] as $key => [$icon, $label])
@@ -166,10 +167,17 @@
                 </form>
             </section>
             @break
-            @case('me-gusta')
+             @case('me-gusta')
             <section class="account-section" aria-labelledby="account-section-title">
                 <h2 id="account-section-title">Publicaciones que te gustan</h2>
                 <x-post-list :posts="$items" />
+            </section>
+            @break
+            @case('comentarios')
+            <section class="account-section" aria-labelledby="account-section-title">
+                <h2 id="account-section-title">Tus comentarios</h2>
+                <x-profile-comment-list :comments="$items" />
+                {{ $items->links() }}
             </section>
             @break
             @case('siguiendo')

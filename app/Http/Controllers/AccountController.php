@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\ProtectAdministrators;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\AvatarThumbnail;
@@ -32,6 +33,10 @@ class AccountController extends Controller
                 ->whereHas('likes', fn ($users) => $users->whereKey($user->id))
                 ->forListing()
                 ->latest()->orderByDesc('id')->paginate(20)->withQueryString(),
+            'comentarios' => Comment::visible()
+                ->where('author_id', $user->id)
+                ->with(['post' => fn ($post) => $post->select(['id', 'title'])])
+                ->latest()->orderByDesc('id')->paginate(15)->withQueryString(),
             'siguiendo' => $user->following()->with('roles')->withCount('followers')->orderBy('username')->paginate(20)->withQueryString(),
             'seguidores' => $user->followers()->with('roles')->withCount('followers')->orderBy('username')->paginate(20)->withQueryString(),
             default => collect(),
