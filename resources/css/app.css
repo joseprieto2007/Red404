@@ -164,7 +164,8 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .footer-binary-matrix-row i.is-start { color: var(--footer-bit-min); }
 .skip-link { position: absolute; left: 1rem; top: -5rem; background: var(--surface); padding: .5rem; z-index: 2; }
 .skip-link:focus { top: .25rem; }
-.logo { display: block; }
+.logo { display: block; -webkit-user-select: none; user-select: none; }
+.logo img { -webkit-user-drag: none; user-select: none; }
 .logo img { width: 100%; height: auto; }
 .logo-dark, [data-theme="dark"] .logo-light { display: none; }
 [data-theme="dark"] .logo-dark { display: block; }
