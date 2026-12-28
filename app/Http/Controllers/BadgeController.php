@@ -34,8 +34,8 @@ class BadgeController extends Controller
     {
         $input = $request->validate([
             'name' => ['required', 'string', 'max:100', 'unique:badges,name'],
-            'description' => ['required', 'string', 'max:1000'],
-            'color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
+            'description' => ['required_unless:rule_type,metric', 'nullable', 'string', 'max:1000'],
+            'color' => ['required_unless:rule_type,metric', 'nullable', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'icon_svg' => ['nullable', 'string', 'max:100000'],
             'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml,webp', 'max:1024'],
             'rule_type' => ['required', Rule::in(array_keys(Badge::RULE_TYPES))],
@@ -125,15 +125,19 @@ class BadgeController extends Controller
 
     public function edit(Badge $badge): View
     {
-        return view('admin.badge-manage', ['badge' => $badge, 'roles' => Role::labels(), 'metrics' => Badge::METRICS]);
+        $levels = $badge->level_group === null
+            ? collect([$badge])
+            : Badge::query()->where('level_group', $badge->level_group)->orderBy('level')->orderBy('id')->get();
+
+        return view('admin.badge-manage', ['badge' => $badge, 'levels' => $levels, 'roles' => Role::labels(), 'metrics' => Badge::METRICS]);
     }
 
     public function update(Request $request, Badge $badge, SyncRoleBadges $syncRoleBadges, SyncMetricBadges $syncMetricBadges): RedirectResponse
     {
         $input = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('badges', 'name')->ignore($badge)],
-            'description' => ['required', 'string', 'max:1000'],
-            'color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
+            'description' => ['required_unless:rule_type,metric', 'nullable', 'string', 'max:1000'],
+            'color' => ['required_unless:rule_type,metric', 'nullable', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'icon_svg' => ['nullable', 'string', 'max:100000'],
             'icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml,webp', 'max:1024'],
             'is_active' => ['nullable', 'boolean'],
@@ -141,9 +145,23 @@ class BadgeController extends Controller
             'rule_values' => ['nullable', 'required_if:rule_type,role', 'array', 'list', 'min:1'],
             'rule_values.*' => ['required', 'distinct', Rule::in(array_keys(Role::labels()))],
             'metric' => ['required_if:rule_type,metric', Rule::in(array_keys(Badge::METRICS))],
-            'threshold' => ['required_if:rule_type,metric', 'integer', 'min:1'],
-            'legend' => ['required_if:rule_type,metric', 'string', 'max:1000'],
+            'threshold' => ['nullable', 'integer', 'min:1'],
+            'legend' => ['nullable', 'string', 'max:1000'],
+            'levels' => ['required_if:rule_type,metric', 'array', 'list', 'min:1', 'max:20'],
+            'levels.*.id' => ['nullable', 'integer', 'exists:badges,id'],
+            'levels.*.name' => ['required_if:rule_type,metric', 'string', 'max:100', 'distinct'],
+            'levels.*.threshold' => ['required_if:rule_type,metric', 'integer', 'min:1', 'distinct'],
+            'levels.*.color' => ['required_if:rule_type,metric', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
+            'levels.*.legend' => ['required_if:rule_type,metric', 'string', 'max:1000'],
+            'levels.*.icon_svg' => ['nullable', 'string', 'max:100000'],
+            'levels.*.icon_file' => ['nullable', 'file', 'mimes:svg,svg+xml,webp', 'max:1024'],
         ]);
+        if ($input['rule_type'] === 'metric') {
+            $this->updateMetricFamily($request, $badge, $input);
+            $syncMetricBadges->all();
+
+            return redirect()->route('admin.badges')->with('status', 'La familia de insignias fue actualizada correctamente.');
+        }
         $iconFile = $request->file('icon_file');
         $previousIconPath = $badge->icon_path;
         $newIconPath = null;
@@ -155,12 +173,12 @@ class BadgeController extends Controller
             'rule_type' => $input['rule_type'],
             'rule_value' => null,
             'rule_values' => $input['rule_type'] === 'role' ? $input['rule_values'] : null,
-            'metric' => $input['rule_type'] === 'metric' ? $input['metric'] : null,
-            'threshold' => $input['rule_type'] === 'metric' ? $input['threshold'] : null,
-            'legend' => $input['rule_type'] === 'metric' ? $input['legend'] : null,
-            'level_group' => $input['rule_type'] === 'metric' ? ($badge->level_group ?? (string) Str::uuid()) : null,
-            'level' => $input['rule_type'] === 'metric' ? ($badge->level ?? 1) : null,
-            'description' => $input['rule_type'] === 'metric' ? $input['legend'] : $input['description'],
+            'metric' => null,
+            'threshold' => null,
+            'legend' => null,
+            'level_group' => null,
+            'level' => null,
+            'description' => $input['description'],
         ]);
         if ($iconFile?->getMimeType() === 'image/webp') {
             $newIconPath = $iconFile->store('badges', 'local');
@@ -226,6 +244,63 @@ class BadgeController extends Controller
         }
 
         return $svg;
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function updateMetricFamily(Request $request, Badge $badge, array $input): void
+    {
+        /** @var array<int, array{id: int|null, name: string, threshold: int, color: string, legend: string, icon_svg?: string|null}> $levels */
+        $levels = array_values($input['levels']);
+        $group = $badge->level_group ?? (string) Str::uuid();
+        $family = $badge->level_group === null
+            ? collect([$badge])
+            : Badge::query()->where('level_group', $badge->level_group)->get();
+        $keptIds = [];
+
+        foreach ($levels as $index => $level) {
+            $levelBadge = isset($level['id'])
+                ? Badge::query()->whereKey($level['id'])->where('level_group', $badge->level_group)->firstOrFail()
+                : new Badge;
+            $levelFile = $request->file("levels.{$index}.icon_file");
+            $iconSvg = $levelBadge->icon_svg;
+            $iconPath = $levelBadge->icon_path;
+            if ($levelFile instanceof UploadedFile || trim((string) ($level['icon_svg'] ?? '')) !== '') {
+                [$iconSvg, $iconPath] = $this->prepareIcon($levelFile, $level['icon_svg'] ?? null);
+            } elseif (! $levelBadge->exists && $family->first() !== null) {
+                $iconSvg = $family->first()->icon_svg;
+                $iconPath = $family->first()->icon_path;
+            }
+
+            $levelBadge->fill([
+                'name' => $level['name'],
+                'slug' => $levelBadge->slug ?? Str::slug($level['name']).'-'.Str::lower(Str::random(6)),
+                'description' => $level['legend'],
+                'color' => $level['color'],
+                'icon_svg' => $iconSvg,
+                'icon_path' => $iconPath,
+                'is_active' => $request->boolean('is_active'),
+                'rule_type' => 'metric',
+                'rule_value' => null,
+                'rule_values' => null,
+                'level_group' => $group,
+                'level' => $index + 1,
+                'metric' => $input['metric'],
+                'threshold' => $level['threshold'],
+                'legend' => $level['legend'],
+            ]);
+            $levelBadge->save();
+            $keptIds[] = $levelBadge->id;
+        }
+
+        Badge::query()
+            ->where('level_group', $group)
+            ->whereNotIn('id', $keptIds)
+            ->get()
+            ->each(function (Badge $removed): void {
+                $removed->delete();
+            });
     }
 
     /** @return array{0: string, 1: string|null} */

@@ -430,6 +430,7 @@ test('metric badge progressions create independent levels and keep only the high
         ->and($levels[1]->name)->toBe('Publicador avanzado')
         ->and($levels[1]->legend)->toBe('Tercer publicación.')
         ->and($levels[1]->color)->toBe('#d97706');
+
     Post::factory()->count(2)->for($target, 'author')->create();
 
     app(SyncMetricBadges::class)->forUser($target);
@@ -439,6 +440,25 @@ test('metric badge progressions create independent levels and keep only the high
     app(SyncMetricBadges::class)->forUser($target);
     $this->assertDatabaseMissing('badge_user', ['badge_id' => $levels[0]->id, 'user_id' => $target->id, 'source' => 'metric']);
     $this->assertDatabaseHas('badge_user', ['badge_id' => $levels[1]->id, 'user_id' => $target->id, 'source' => 'metric']);
+
+    $this->actingAs($administrator)->withSession($session)
+        ->get(route('admin.badges.manage', $levels[0]))
+        ->assertOk()
+        ->assertSeeText('Vista previa de la familia (2)');
+
+    $this->actingAs($administrator)->withSession($session)
+        ->patch(route('admin.badges.update', $levels[0]), [
+            'name' => $levels[0]->name,
+            'rule_type' => 'metric',
+            'metric' => 'posts',
+            'is_active' => '1',
+            'levels' => [
+                ['id' => $levels[0]->id, 'name' => 'Publicador inicial', 'threshold' => 1, 'color' => '#0757b5', 'legend' => 'Primer nivel.'],
+                ['name' => 'Publicador experto', 'threshold' => 5, 'color' => '#dc2626', 'legend' => 'Quinta publicación.'],
+            ],
+        ])->assertRedirectToRoute('admin.badges');
+    $this->assertDatabaseMissing('badges', ['id' => $levels[1]->id]);
+    $this->assertDatabaseHas('badges', ['name' => 'Publicador experto', 'threshold' => 5]);
 });
 
 test('multiple accepted solutions in one post count as one metric solution', function () {
