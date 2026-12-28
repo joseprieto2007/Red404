@@ -17,14 +17,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $icon_svg
  * @property string|null $icon_path
  * @property bool $is_active
+ * @property string|null $level_group
+ * @property int|null $level
+ * @property string|null $metric
+ * @property int|null $threshold
+ * @property string|null $legend
  */
-#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'icon_path', 'is_active', 'rule_type', 'rule_value', 'rule_values', 'sort_order'])]
+#[Fillable(['name', 'slug', 'description', 'color', 'icon_svg', 'icon_path', 'is_active', 'rule_type', 'rule_value', 'rule_values', 'sort_order', 'level_group', 'level', 'metric', 'threshold', 'legend'])]
 class Badge extends Model
 {
+    public const METRICS = [
+        'posts' => 'Publicaciones',
+        'comments' => 'Comentarios',
+        'solutions' => 'Soluciones aceptadas',
+    ];
+
     public const RULE_TYPES = [
         'manual' => 'Asignación manual',
         'role' => 'Por rol',
-        'posts_count' => 'Por cantidad de publicaciones (próximamente)',
+        'metric' => 'Por métrica y niveles',
         'account_age' => 'Por antigüedad de cuenta (próximamente)',
         'first_account' => 'Primera cuenta registrada (próximamente)',
         'event' => 'Por evento (próximamente)',
@@ -42,7 +53,7 @@ class Badge extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'rule_values' => 'array'];
+        return ['is_active' => 'boolean', 'rule_values' => 'array', 'level' => 'integer', 'threshold' => 'integer'];
     }
 
     /** @return BelongsToMany<User, $this> */

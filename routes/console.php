@@ -50,6 +50,7 @@ Artisan::command('forum:prune-media', function (): void {
 })->purpose('Delete expired temporary editor images');
 
 Schedule::command('forum:prune-media')->hourly()->withoutOverlapping();
+Schedule::command('forum:sync-badges')->hourly()->withoutOverlapping();
 
 Artisan::command('forum:prune-categories', function (): void {
     $cutoff = now()->subDays(Category::INACTIVE_RETENTION_DAYS);
