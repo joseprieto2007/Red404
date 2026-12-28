@@ -19,7 +19,7 @@
         @can('administer', \App\Models\User::class)
             <a href="{{ route('admin.catalog.index', 'categories') }}" @if(request()->routeIs('admin.catalog.*') && request()->route('catalog') === 'categories') aria-current="page" @endif>Categorías</a>
             <a href="{{ route('admin.catalog.index', 'tags') }}" @if(request()->routeIs('admin.catalog.*') && request()->route('catalog') === 'tags') aria-current="page" @endif>Etiquetas</a>
-            <a href="{{ route('admin.badges') }}" @if(request()->routeIs('admin.badges*')) aria-current="page" @endif>Insignias</a>
+            <a href="{{ route('admin.badges') }}" @if(request()->routeIs('admin.badges*') || request()->routeIs('admin.badge-families*')) aria-current="page" @endif>Insignias</a>
             <a href="{{ route('admin.roles') }}" @if(request()->routeIs('admin.roles*')) aria-current="page" @endif>Roles y permisos</a>
         @endcan
     </nav>
