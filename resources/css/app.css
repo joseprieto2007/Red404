@@ -166,6 +166,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .skip-link:focus { top: .25rem; }
 .logo { display: block; -webkit-user-select: none; user-select: none; }
 .logo img { -webkit-user-drag: none; user-select: none; }
+.header-logo-link { -webkit-user-drag: none; user-select: none; }
 .logo img { width: 100%; height: auto; }
 .logo-dark, [data-theme="dark"] .logo-light { display: none; }
 [data-theme="dark"] .logo-dark { display: block; }
