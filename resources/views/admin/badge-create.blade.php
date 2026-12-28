@@ -8,15 +8,25 @@
                 <div><label for="badge-description">Leyenda</label><textarea id="badge-description" name="description" rows="5" maxlength="1000" required>{{ old('description') }}</textarea></div>
                 <div><label for="badge-color">Color hexadecimal</label><input id="badge-color" name="color" type="text" inputmode="text" pattern="#[0-9a-fA-F]{6}" maxlength="7" placeholder="#0757B5" value="{{ old('color', '#0757b5') }}" required></div>
                 <div>
-                    <label for="badge-rule-type">Regla de asignación</label>
                     @if($family?->exists)
-                        <p class="notice muted">Familia: <strong>{{ $family->name }}</strong>. Condición heredada: <strong>{{ \App\Support\BadgeConditionCatalog::get($family->rule_type)['label'] }}</strong>.</p>
+                    <label for="badge-rule-type">Condición de la familia</label>
+                        @php($familyCondition = \App\Support\BadgeConditionCatalog::get($family->rule_type))
+                        <div class="badge-condition-readonly">
+                            <span>Familia: <strong>{{ $family->name }}</strong></span>
+                            <span>Condición heredada: <strong>{{ $familyCondition['label'] }}</strong></span>
+                        </div>
                         <input type="hidden" name="family_id" value="{{ $family->id }}">
                         <input type="hidden" name="rule_type" value="{{ $family->rule_type }}">
-                        <select id="badge-rule-type" name="rule_type_display" required disabled>
-                            <option value="{{ $family->rule_type }}">{{ \App\Support\BadgeConditionCatalog::get($family->rule_type)['label'] }}</option>
+                        <select id="badge-rule-type" class="badge-condition-source" name="rule_type_display" tabindex="-1" aria-hidden="true" disabled>
+                            <option value="{{ $family->rule_type }}"
+                                data-condition-type="{{ $familyCondition['data_type'] }}"
+                                data-condition-description="{{ $familyCondition['description'] }}"
+                                data-condition-variables="{{ implode(',', $familyCondition['variables']) }}"
+                                data-condition-unit="{{ $familyCondition['unit'] ?? '' }}"
+                                selected>{{ $familyCondition['label'] }}</option>
                         </select>
                     @else
+                    <label for="badge-rule-type">Regla de asignación</label>
                     <select id="badge-rule-type" name="rule_type" required>
                         @php($groupLabels = ['manual' => 'Asignación especial', 'roles' => 'Roles', 'posts' => 'Publicaciones', 'comments' => 'Participación', 'answers' => 'Reconocimiento', 'likes' => 'Reconocimiento', 'followers' => 'Reconocimiento', 'bookmarks' => 'Reconocimiento', 'age' => 'Antigüedad'])
                         @foreach($conditions as $group => $entries)
