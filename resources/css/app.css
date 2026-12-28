@@ -462,6 +462,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-dialog p { margin: 0 0 .65rem; color: var(--muted); }
 .badge-dialog .badge-dialog-count { font-weight: 600; color: var(--badge-color); }
 .badge-celebration-dialog .badge-dialog-content { overflow: hidden; }
+.badge-celebration-dialog:focus-visible { outline: none; }
 .badge-celebration-kicker { margin: 0 0 .35rem !important; color: var(--badge-color) !important; font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .badge-celebration-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .badge-celebration-confetti span { position: absolute; top: -1rem; left: 50%; width: .45rem; height: .8rem; background: var(--confetti-color); animation: badge-confetti-fall 1.7s var(--confetti-delay) ease-out forwards; transform: translateX(0) rotate(var(--confetti-rotation)); }

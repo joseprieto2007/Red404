@@ -48,7 +48,6 @@
                 @if($badgeCelebration)
                     <dialog class="badge-dialog badge-celebration-dialog" style="--badge-color: {{ $badgeCelebration->color }}" data-badge-celebration tabindex="-1" aria-labelledby="badge-celebration-title">
                         <div class="badge-dialog-content">
-                            <button type="button" class="badge-dialog-close" data-badge-close aria-label="Cerrar">×</button>
                             <p class="badge-celebration-kicker">¡Nueva insignia desbloqueada!</p>
                             <h2 id="badge-celebration-title">{{ $badgeCelebration->name }}</h2>
                             <span class="badge-dialog-icon">
