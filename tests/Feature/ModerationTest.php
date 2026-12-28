@@ -419,13 +419,17 @@ test('metric badge progressions create independent levels and keep only the high
             'rule_type' => 'metric',
             'metric' => 'posts',
             'levels' => [
-                ['threshold' => 1, 'color' => '#0757b5', 'legend' => 'Primer nivel.'],
-                ['threshold' => 3, 'color' => '#d97706', 'legend' => 'Tercer publicación.'],
+                ['name' => 'Publicador inicial', 'threshold' => 1, 'color' => '#0757b5', 'legend' => 'Primer nivel.'],
+                ['name' => 'Publicador avanzado', 'threshold' => 3, 'color' => '#d97706', 'legend' => 'Tercer publicación.'],
             ],
         ])->assertRedirectToRoute('admin.badges');
 
     $levels = Badge::query()->where('level_group', '!=', null)->orderBy('level')->get();
     expect($levels)->toHaveCount(2);
+    expect($levels[0]->name)->toBe('Publicador inicial')
+        ->and($levels[1]->name)->toBe('Publicador avanzado')
+        ->and($levels[1]->legend)->toBe('Tercer publicación.')
+        ->and($levels[1]->color)->toBe('#d97706');
     Post::factory()->count(2)->for($target, 'author')->create();
 
     app(SyncMetricBadges::class)->forUser($target);
@@ -435,6 +439,28 @@ test('metric badge progressions create independent levels and keep only the high
     app(SyncMetricBadges::class)->forUser($target);
     $this->assertDatabaseMissing('badge_user', ['badge_id' => $levels[0]->id, 'user_id' => $target->id, 'source' => 'metric']);
     $this->assertDatabaseHas('badge_user', ['badge_id' => $levels[1]->id, 'user_id' => $target->id, 'source' => 'metric']);
+});
+
+test('multiple accepted solutions in one post count as one metric solution', function () {
+    $user = User::factory()->create();
+    $firstPost = Post::factory()->for($user, 'author')->create();
+    $badge = Badge::factory()->create([
+        'rule_type' => 'metric',
+        'level_group' => 'solutions-group',
+        'level' => 1,
+        'metric' => 'solutions',
+        'threshold' => 2,
+        'is_active' => true,
+    ]);
+
+    Comment::factory()->count(3)->for($user, 'author')->for($firstPost, 'post')->create(['is_answer' => true]);
+    app(SyncMetricBadges::class)->forUser($user);
+    $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id, 'user_id' => $user->id]);
+
+    $secondPost = Post::factory()->for($user, 'author')->create();
+    Comment::factory()->for($user, 'author')->for($secondPost, 'post')->create(['is_answer' => true]);
+    app(SyncMetricBadges::class)->forUser($user);
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $user->id, 'source' => 'metric']);
 });
 
 test('administrators can create and assign badges to an account', function () {
