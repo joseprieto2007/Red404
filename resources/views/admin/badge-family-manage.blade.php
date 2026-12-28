@@ -21,7 +21,13 @@
                         @forelse($family->badges as $index => $badge)
                             <tr>
                                 <td>{{ $index + 1 }}</td>
-                                <td><span class="badge-icon" style="--badge-color: {{ $badge->color }}">{!! $badge->icon_svg !!}</span></td>
+                                <td><span class="badge-icon" style="--badge-color: {{ $badge->color }}">
+                                    @if($badge->icon_path)
+                                        <img src="{{ $badge->iconUrl() }}" loading="lazy" alt="">
+                                    @else
+                                        {!! $badge->icon_svg !!}
+                                    @endif
+                                </span></td>
                                 <td>{{ $badge->name }}</td>
                                 <td><span class="color-swatch" style="background: {{ $badge->color }}"></span>{{ $badge->color }}</td>
                                 <td>{{ $badge->rule_value }} {{ \App\Support\BadgeConditionCatalog::get($family->rule_type)['unit'] }}</td>
