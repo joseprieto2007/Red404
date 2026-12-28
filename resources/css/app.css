@@ -474,7 +474,6 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .badge-editor-form-column { min-width: 0; }
 .badge-editor-preview-panel { position: sticky; top: 1rem; align-self: start; min-height: 20rem; padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--divider); }
 .badge-editor-preview-panel > h2 { margin: 0; padding-bottom: 3rem; }
-.badge-editor-preview-list { display: grid; gap: 1rem; }
 .badge-editor-modal-preview { max-width: 22rem; margin: 0 auto; border: 3px solid var(--badge-color); border-radius: 10px; background-color: var(--surface); background-image: linear-gradient(135deg, color-mix(in srgb, var(--badge-color) 22%, transparent), transparent 42%), linear-gradient(315deg, color-mix(in srgb, var(--badge-color) 16%, transparent), transparent 55%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--badge-color) 5%, transparent) 0 2px, transparent 2px 6px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--badge-color) 4%, transparent) 0 2px, transparent 2px 6px); box-shadow: 0 1rem 3rem rgb(0 0 0 / .2), 0 0 0 1px color-mix(in srgb, var(--badge-color) 35%, transparent); }
 .badge-editor-modal-preview .badge-dialog-content { min-height: 16rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .badge-editor-modal-preview .badge-dialog-icon { margin-block: .75rem 1rem; }
@@ -978,12 +977,6 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
 .report-form-actions > button { justify-self: auto; }
 summary { color: var(--link); cursor: pointer; }
 .admin-nav { margin-bottom: 1rem; font-size: .875rem; }
-.badge-levels-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.badge-level-row { display: grid; gap: .75rem; margin-top: .75rem; padding: 1rem; border: 1px solid var(--divider); border-radius: 6px; background: var(--subtle); }
-.badge-level-row legend { padding-inline: .25rem; color: var(--muted); font-size: .82rem; font-weight: 600; }
-.badge-level-row label { display: grid; gap: .25rem; }
-.badge-level-row textarea { min-height: 7rem; resize: vertical; }
-.badge-level-row input[type="file"] { width: 100%; }
 .admin-nav .admin-nav-count { display: inline-grid; min-width: 1.25rem; height: 1.25rem; margin-inline-start: .25rem; padding-inline: .25rem; place-items: center; border-radius: 999px; background: #dc2626; color: #fff; font-size: .68rem; font-weight: 700; line-height: 1; vertical-align: middle; }
 .admin-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
 .admin-page-heading h1 { margin-block: 0; }
