@@ -34,13 +34,38 @@ test('moderation navigation shows resource counts and clears new history after o
     ])->get(route('admin.posts'));
 
     $response->assertOk()
-        ->assertSee('Publicaciones <span class="admin-nav-count">1</span>', false)
-        ->assertSee('Cuentas <span class="admin-nav-count">1</span>', false)
-        ->assertSee('Historial <span class="admin-nav-count">1</span>', false);
+        ->assertDontSee('Publicaciones <span class="admin-nav-count">', false)
+        ->assertDontSee('Cuentas <span class="admin-nav-count">', false)
+        ->assertSee('class="admin-nav-count">1</span>', false);
 
     $this->get(route('admin.history'))
         ->assertOk()
         ->assertDontSee('Historial <span class="admin-nav-count">', false);
+});
+
+test('the appeals navigation count includes only pending appeals', function () {
+    $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
+    $appellant = User::factory()->create();
+    $appealId = DB::table('appeals')->insertGetId([
+        'user_id' => $appellant->id,
+        'status' => 'pending',
+        'reason' => 'Solicito revisar la suspensión.',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $session = ['auth.password_confirmed_at' => now()->timestamp];
+
+    $this->actingAs($administrator)->withSession($session)->get(route('admin.posts'))
+        ->assertSee('class="admin-nav-count">1</span>', false);
+
+    DB::table('appeals')->where('id', $appealId)->update([
+        'status' => 'accepted',
+        'reviewed_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->actingAs($administrator)->withSession($session)->get(route('admin.posts'))
+        ->assertDontSee('class="admin-nav-count"', false);
 });
 
 test('a duplicate report remains pending without hiding content and staff can dismiss it', function () {

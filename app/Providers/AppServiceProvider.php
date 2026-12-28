@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Actions\ForumNotifications;
 use App\Actions\ModerateContent;
 use App\Models\Appeal;
-use App\Models\Post;
 use App\Models\User;
 use App\Support\BinaryFooter;
 use Carbon\CarbonImmutable;
@@ -69,12 +68,8 @@ class AppServiceProvider extends ServiceProvider
             if (! $attributes->has($key)) {
                 $seenAt = request()->session()->get('admin.history_seen_at.'.$user->id);
                 $attributes->set($key, [
-                    'reports' => app(ModerateContent::class)->reportsFor($user)->count(),
-                    'posts' => Post::withTrashed()->count(),
-                    'users' => User::query()
-                        ->when(! $user->isAdministrator(), fn ($users) => $users->where('role', User::ROLE_USER))
-                        ->count(),
-                    'appeals' => Appeal::query()->count(),
+                    'reports' => app(ModerateContent::class)->reportsFor($user)->where('status', 'pending')->count(),
+                    'appeals' => Appeal::query()->where('status', Appeal::STATUS_PENDING)->count(),
                     'history' => $seenAt === null
                         ? 0
                         : DB::table('moderation_actions')->where('created_at', '>', $seenAt)->count(),
