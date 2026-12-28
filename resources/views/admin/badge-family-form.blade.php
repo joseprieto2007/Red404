@@ -1,10 +1,5 @@
 <x-admin-layout :title="($family->exists ? 'Editar familia' : 'Crear familia')">
     <div class="reading">
-        <nav class="profile-tabs" aria-label="Sección de insignias">
-            <a href="{{ route('admin.badges') }}">Insignias</a>
-            <a href="{{ route('admin.badge-families') }}" aria-current="page">Familias</a>
-        </nav>
-        <h1>{{ $family->exists ? 'Editar familia' : 'Crear familia' }}</h1>
         <form method="post" action="{{ $family->exists ? route('admin.badge-families.update', $family) : route('admin.badge-families.store') }}" class="form-stack">
             @csrf
             @if($family->exists) @method('PATCH') @endif

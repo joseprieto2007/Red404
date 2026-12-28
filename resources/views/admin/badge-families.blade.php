@@ -1,16 +1,5 @@
 <x-admin-layout title="Familias de insignias">
     <div class="reading">
-        <nav class="profile-tabs" aria-label="Sección de insignias">
-            <a href="{{ route('admin.badges') }}">Insignias</a>
-            <a href="{{ route('admin.badge-families') }}" aria-current="page">Familias</a>
-        </nav>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h1>Familias de insignias</h1>
-                <p class="muted">Agrupa niveles con una misma condición y mantiene un único nivel activo por usuario.</p>
-            </div>
-            <a class="button primary" href="{{ route('admin.badge-families.create') }}">Crear familia</a>
-        </div>
         <form method="get" class="form-inline mt-4">
             <label for="family-search">Buscar</label>
             <input id="family-search" name="search" value="{{ $search }}" placeholder="Nombre o identificador">
