@@ -54,7 +54,7 @@
             @endauth
             <nav class="shell flex flex-wrap items-center gap-x-3 gap-y-2 py-3" aria-label="Navegación principal">
                 @unless(request()->routeIs('home'))
-                    <a href="{{ route('home') }}" aria-label="Red404, inicio"><x-logo class="w-14" /></a>
+                    <a class="header-logo-link" href="{{ route('home') }}" aria-label="Red404, inicio" draggable="false"><x-logo class="w-14" /></a>
                 @endunless
                 <span class="grow"></span>
                 @guest
