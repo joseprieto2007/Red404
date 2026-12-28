@@ -23,8 +23,6 @@ class ForumCatalogSeeder extends Seeder
             'Herramientas de desarrollo',
             'Programación general',
         ];
-        $tags = ['PHP', 'Laravel', 'JavaScript', 'TypeScript', 'Python', 'Java', 'C#', 'C++', 'SQL', 'MySQL', 'Git', 'Linux', 'Docker', 'HTML', 'CSS', 'React'];
-
         DB::table('categories')
             ->where('slug', 'algoritmos-y-estructuras-de-datos')
             ->update(['slug' => 'algoritmos', 'name' => 'Algoritmos', 'updated_at' => now()]);
@@ -36,11 +34,5 @@ class ForumCatalogSeeder extends Seeder
             'updated_at' => now(),
         ], $categories));
 
-        DB::table('tags')->insertOrIgnore(array_map(fn (string $name): array => [
-            'key' => Str::lower($name),
-            'name' => $name,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ], $tags));
     }
 }

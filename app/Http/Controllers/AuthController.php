@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\AwardFoundingBadge;
 use App\Http\Requests\RegisterRequest;
 use App\Models\Appeal;
 use App\Models\User;
@@ -20,9 +21,10 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function register(RegisterRequest $request): RedirectResponse
+    public function register(RegisterRequest $request, AwardFoundingBadge $foundingBadge): RedirectResponse
     {
         $user = User::create($request->validated());
+        $foundingBadge->forUser($user);
         Auth::login($user);
         $request->session()->regenerate();
         rescue(fn () => event(new Registered($user)));

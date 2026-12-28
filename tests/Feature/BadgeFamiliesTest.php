@@ -41,6 +41,20 @@ test('an administrator can create a family from a catalog condition', function (
     ]);
 });
 
+test('the founding badge is assigned only to the first twenty-five accounts', function () {
+    User::factory()->count(24)->create();
+    $twentyFifth = User::factory()->create();
+    $twentySixth = User::factory()->create();
+    $badge = Badge::factory()->create(['name' => 'Usuario Precursor', 'is_permanent' => true]);
+
+    $award = app(AwardFoundingBadge::class);
+    $award->forUser($twentyFifth);
+    $award->forUser($twentySixth);
+
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $twentyFifth->id, 'source' => 'milestone']);
+    $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id, 'user_id' => $twentySixth->id]);
+});
+
 test('a new family badge inherits the family condition through the existing badge form', function () {
     $administrator = User::factory()->create(['role' => User::ROLE_ADMINISTRATOR]);
     $family = BadgeFamily::factory()->create(['rule_type' => 'posts_count']);
