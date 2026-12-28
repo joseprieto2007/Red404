@@ -69,6 +69,22 @@ class ProfileController extends Controller
         abort_if(in_array($tab, ['drafts', 'saved'], true) && ! $isOwnProfile, 404);
         $user->loadCount('followers');
         $user->load(['badges' => fn ($badges) => $badges->withCount('users')->where('is_active', true)->orderBy('sort_order')->orderBy('id')]);
+        $badgeCelebration = null;
+        if ($isOwnProfile) {
+            $badgeNotification = $request->user()->notifications()
+                ->where('type', 'badge-level')
+                ->whereNull('read_at')
+                ->latest('created_at')
+                ->first();
+            $badge = $badgeNotification === null
+                ? null
+                : $user->badges->firstWhere('id', $badgeNotification->data['badge_id'] ?? null);
+
+            if ($badgeNotification !== null && $badge !== null) {
+                $badgeCelebration = $badge;
+                $badgeNotification->markAsRead();
+            }
+        }
         $following = ! $isOwnProfile
             ? $request->user()?->following()->whereKey($user->id)->first()
             : null;
@@ -114,6 +130,7 @@ class ProfileController extends Controller
             'isOwnProfile' => $isOwnProfile,
             'isFollowing' => (bool) $isFollowing,
             'followNotificationsEnabled' => (bool) $following?->pivot->getAttribute('notifications_enabled'),
+            'badgeCelebration' => $badgeCelebration,
         ]);
     }
 

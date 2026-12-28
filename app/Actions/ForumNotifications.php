@@ -84,7 +84,7 @@ class ForumNotifications
     /** @return Builder<DatabaseNotification> */
     public function visible(User $user): Builder
     {
-        return $user->notifications()->getQuery()->whereNotIn('type', ['like'])->where(function (Builder $notifications): void {
+        return $user->notifications()->getQuery()->whereNotIn('type', ['like', 'badge-level'])->where(function (Builder $notifications): void {
             $notifications->whereNull('data->post_id')
                 ->orWhere(function (Builder $activity): void {
                     $activity->whereExists(Post::visible()->whereColumn('posts.id', 'notifications.data->post_id')->selectRaw('1'))
