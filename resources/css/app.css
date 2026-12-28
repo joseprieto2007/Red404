@@ -980,6 +980,13 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
 summary { color: var(--link); cursor: pointer; }
 .admin-nav { margin-bottom: 1rem; font-size: .875rem; }
 .admin-nav .admin-nav-count { display: inline-grid; min-width: 1.25rem; height: 1.25rem; margin-inline-start: .25rem; padding-inline: .25rem; place-items: center; border-radius: 999px; background: #dc2626; color: #fff; font-size: .68rem; font-weight: 700; line-height: 1; vertical-align: middle; }
+.badge-section-heading { margin-bottom: .35rem; }
+.badge-section-heading h1 { margin: 0; }
+.badge-section-description { margin: 0 0 .85rem; color: var(--muted); }
+.badge-subnav { display: flex; flex-wrap: wrap; gap: 1.15rem; margin: 0 0 1.25rem; border-bottom: 1px solid var(--divider); font-size: .9rem; }
+.badge-subnav a { padding: .5rem .1rem .6rem; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; }
+.badge-subnav a:hover { color: var(--ink); }
+.badge-subnav a[aria-current="page"] { border-bottom-color: var(--focus); color: var(--ink); font-weight: 600; }
 .admin-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
 .admin-page-heading h1 { margin-block: 0; }
 .admin-create-account { max-width: 42rem; }

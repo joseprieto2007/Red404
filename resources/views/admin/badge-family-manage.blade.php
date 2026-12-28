@@ -1,12 +1,8 @@
 <x-admin-layout :title="'Gestionar familia '.$family->name">
     <div class="reading">
-        <nav class="profile-tabs" aria-label="Sección de insignias">
-            <a href="{{ route('admin.badges') }}">Insignias</a>
-            <a href="{{ route('admin.badge-families') }}" aria-current="page">Familias</a>
-        </nav>
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1>{{ $family->name }}</h1>
+                <h2>Familia: {{ $family->name }}</h2>
                 <p class="muted">{{ $family->description }}</p>
                 <p><strong>Condición:</strong> {{ \App\Support\BadgeConditionCatalog::get($family->rule_type)['label'] }} · <strong>{{ $family->is_permanent ? 'Permanente' : 'Recalculable' }}</strong></p>
             </div>

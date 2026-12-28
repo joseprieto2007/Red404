@@ -55,11 +55,8 @@
             <a class="button primary icon-label" href="{{ route('admin.catalog.create', request()->route('catalog')) }}"><x-ui-icon name="plus" /> Crear {{ request()->route('catalog') === 'categories' ? 'categoría' : 'etiqueta' }}</a>
         </div>
         {{ $slot }}
-    @elseif(request()->routeIs('admin.badges'))
-        <div class="admin-page-heading">
-            <h1>{{ $title }}</h1>
-            <a class="button primary icon-label" href="{{ route('admin.badges.create') }}"><x-ui-icon name="plus" /> Crear insignia</a>
-        </div>
+    @elseif(request()->routeIs('admin.badges*') || request()->routeIs('admin.badge-families*'))
+        @include('admin.partials.badge-section-header')
         {{ $slot }}
     @elseif(request()->routeIs('admin.roles'))
         <div class="admin-page-heading">
