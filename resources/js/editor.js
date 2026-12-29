@@ -248,6 +248,7 @@ function imageNodeView() {
                 figure.style.maxWidth = '';
                 if (figure.getAttribute('style') === '') figure.removeAttribute('style');
             }
+            figure.classList.toggle('img-pixelated', pixelated);
             image.classList.toggle('img-pixelated', pixelated);
             layoutButtons.forEach(({ button, value }) => {
                 button.setAttribute('aria-checked', String((node.attrs.float ?? null) === value));

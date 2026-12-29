@@ -33,25 +33,25 @@ class SystemAnnouncementSeeder extends Seeder
             'name' => 'La chispa inicial',
             'requirement' => '3 publicaciones',
             'image' => 'nivel-chispa.webp',
-            'scale' => 12,
+            'scale' => 15,
             'float' => 'left',
-            'blurb' => 'La primera chispa enciende la conversación: cada tema que abres acerca a alguien que buscaba respuesta. Al llegar a tu tercera publicación recibirás esta insignia en tu perfil, junto a la costumbre de compartir lo que sabes, preguntar sin miedo y responder con calma a quien empieza. No hay atajos: solo participar con ganas de sumar.',
+            'blurb' => 'La primera chispa enciende la conversación: cada tema que abres acerca a alguien que buscaba respuesta. Al llegar a tu tercera publicación recibirás esta insignia en tu perfil, junto a la costumbre de compartir lo que sabes, preguntar sin miedo y responder con calma a quien empieza.',
         ],
         [
             'name' => 'Tejedor de ideas',
             'requirement' => '10 publicaciones',
             'image' => 'nivel-tejedor.webp',
-            'scale' => 12,
+            'scale' => 15,
             'float' => 'right',
-            'blurb' => 'Tus preguntas y respuestas ya conectan a otras personas: diez publicaciones para tejer la comunidad. Cada hilo que abres o contestas suma un nudo a esa red que sostiene al foro, y esta insignia reconoce a quien convierte dudas sueltas en conversaciones útiles para todos. No hace falta ser experto: basta con leer bien y responder con honestidad.',
+            'blurb' => 'Tus preguntas y respuestas ya conectan a otras personas: diez publicaciones para tejer la comunidad. Cada hilo que abres o contestas suma un nudo a esa red que sostiene al foro, y esta insignia reconoce a quien convierte dudas sueltas en conversaciones útiles para todos.',
         ],
         [
             'name' => 'Faro de la comunidad',
             'requirement' => '25 publicaciones',
             'image' => 'nivel-faro.webp',
-            'scale' => 12,
+            'scale' => 15,
             'float' => 'left',
-            'blurb' => 'Tu constancia orienta a quienes llegan después: veinticinco publicaciones para encender el faro. Quien publica con regularidad marca el camino de los recién llegados, y esta insignia distingue a las voces que ya son referencia cuando alguien necesita ayuda de verdad. Cada publicación cuenta, también las pequeñas.',
+            'blurb' => 'Tu constancia orienta a quienes llegan después: veinticinco publicaciones para encender el faro. Quien publica con regularidad marca el camino de los recién llegados, y esta insignia distingue a las voces que ya son referencia cuando alguien necesita ayuda de verdad.',
         ],
     ];
 
@@ -146,7 +146,11 @@ class SystemAnnouncementSeeder extends Seeder
     {
         $content = [
             ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => 'Insignias de publicaciones']]],
-            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Publicar en Red404 tiene premio: la familia Publicaciones tiene tres niveles que se otorgan solos. Solo tienes que publicar y la insignia llega.']]],
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'text', 'text' => 'Publicar en Red404 tiene premio. La familia '],
+                ['type' => 'text', 'text' => 'Publicaciones', 'marks' => [['type' => 'bold']]],
+                ['type' => 'text', 'text' => ' reúne tres insignias permanentes que se desbloquean solas: no hay que solicitarlas ni canjearlas. Solo publica y, al alcanzar la cifra indicada, la insignia aparecerá en tu perfil.'],
+            ]],
         ];
 
         foreach (self::LEVELS as $index => $level) {
@@ -159,13 +163,25 @@ class SystemAnnouncementSeeder extends Seeder
                 'height' => 24,
                 'pixelated' => true,
             ]];
+            $content[] = ['type' => 'heading', 'attrs' => ['level' => 3], 'content' => [['type' => 'text', 'text' => $level['name']]]];
             $content[] = ['type' => 'paragraph', 'content' => [
-                ['type' => 'text', 'text' => $level['name'], 'marks' => [['type' => 'bold']]],
-                ['type' => 'text', 'text' => ' — '.$level['requirement'].'. '.$level['blurb']],
+                ['type' => 'text', 'text' => 'Requisito: '.$level['requirement'].'. ', 'marks' => [['type' => 'bold']]],
+                ['type' => 'text', 'text' => $level['blurb']],
             ]];
         }
 
-        $content[] = ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Las insignias no se pierden: una vez conseguidas permanecen en tu perfil para siempre. Empieza con la primera publicación, sigue participando y deja que tu constancia haga el resto: cada nivel se desbloquea automáticamente al alcanzar la cifra indicada y se celebra con un aviso en tu cuenta. No hay prisa: las insignias llegan mientras disfrutas del camino.']]];
+        $content[] = ['type' => 'heading', 'attrs' => ['level' => 3], 'content' => [['type' => 'text', 'text' => 'Cómo funciona']]];
+        $content[] = ['type' => 'orderedList', 'content' => [
+            ['type' => 'listItem', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Publica en Red404: cada tema o respuesta cuenta para tu siguiente nivel.']]]]],
+            ['type' => 'listItem', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Al llegar a 3, 10 o 25 publicaciones recibirás un aviso y una celebración en tu cuenta.']]]]],
+            ['type' => 'listItem', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'La insignia se queda en tu perfil para siempre; no caduca ni se pierde.']]]]],
+        ]];
+        $content[] = ['type' => 'blockquote', 'content' => [
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'text', 'text' => 'No hay atajos ni prisa:', 'marks' => [['type' => 'bold']]],
+                ['type' => 'text', 'text' => ' las insignias llegan mientras disfrutas del camino. Empieza por la primera publicación y deja que tu constancia haga el resto.'],
+            ]],
+        ]];
         $document = ['type' => 'doc', 'content' => $content];
 
         app(RichDocument::class)->parse(json_encode($document, JSON_THROW_ON_ERROR));
@@ -180,6 +196,6 @@ class SystemAnnouncementSeeder extends Seeder
             self::LEVELS,
         ));
 
-        return 'Insignias de publicaciones. Publica en Red404 y desbloquea las tres insignias permanentes de la familia Publicaciones: '.$levels.'. Las insignias no se pierden.';
+        return 'Insignias de publicaciones. Publica en Red404 y desbloquea las tres insignias permanentes de la familia Publicaciones: '.$levels.'. Cómo funciona: publica, alcanza 3, 10 o 25 publicaciones y recibe tu insignia para siempre.';
     }
 }
