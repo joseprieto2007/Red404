@@ -275,6 +275,50 @@ test('the editor rejects image layouts outside the supported options', function 
     ])->assertUnprocessable()->assertJsonValidationErrors('document');
 });
 
+test('images can be scaled gradually and stay sharp when resized', function () {
+    Storage::fake('local');
+    $author = User::factory()->create();
+    $category = Category::factory()->create();
+    $tag = Tag::factory()->create();
+    $image = $this->actingAs($author)->postJson(route('media.store'), [
+        'image' => UploadedFile::fake()->image('pluma.png', 320, 200),
+    ])->assertCreated()->json('src');
+    $badge = $this->actingAs($author)->postJson(route('media.store'), [
+        'image' => UploadedFile::fake()->image('insignia.png', 24, 24),
+    ])->assertCreated()->json('src');
+    $document = ['type' => 'doc', 'content' => [
+        ['type' => 'image', 'attrs' => ['src' => $image, 'alt' => 'Pluma', 'scale' => 45, 'float' => 'left', 'width' => 320, 'height' => 200]],
+        ['type' => 'image', 'attrs' => ['src' => $badge, 'alt' => 'Insignia', 'scale' => 30, 'pixelated' => true, 'width' => 24, 'height' => 24]],
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Un párrafo lo bastante largo para acompañar a las dos imágenes y comprobar su escala.']]],
+    ]];
+
+    $this->post(route('posts.store'), [
+        'title' => 'Una publicación con imágenes a escala gradual',
+        'type' => Post::QUESTION,
+        'category_id' => $category->id,
+        'tag_names' => [$tag->name],
+        'document' => json_encode($document),
+    ])->assertRedirectToRoute('posts.show', $post = Post::sole());
+
+    $this->get(route('posts.show', $post))->assertOk()
+        ->assertSeeHtml('<img loading="lazy" class="img-left" style="width: 45%; max-width: min(100%, 320px);" width="320" height="200" src="'.$image.'" alt="Pluma">')
+        ->assertSeeHtml('<img loading="lazy" class="img-pixelated" style="width: 30%; max-width: 100%;" width="24" height="24" src="'.$badge.'" alt="Insignia">');
+});
+
+test('the editor rejects image scales outside the supported range', function () {
+    $author = User::factory()->create();
+    $upload = MediaUpload::factory()->create(['user_id' => $author->id]);
+
+    foreach ([150, 5, '60'] as $scale) {
+        $this->actingAs($author)->postJson(route('editor.preview'), [
+            'document' => json_encode(['type' => 'doc', 'content' => [
+                ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Pluma', 'scale' => $scale]],
+                ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Un texto suficientemente largo para que la validación de la escala sea el único motivo del rechazo.']]],
+            ]]),
+        ])->assertUnprocessable()->assertJsonValidationErrors('document');
+    }
+});
+
 test('media upload validation rejects unsupported files and images over the size limit', function () {
     $user = User::factory()->create();
     Storage::fake('local');

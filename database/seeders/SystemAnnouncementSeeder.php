@@ -27,13 +27,13 @@ class SystemAnnouncementSeeder extends Seeder
     /** Color de la línea de publicaciones de la cuenta de sistema. */
     private const SYSTEM_COLOR = '#E5A322';
 
-    /** @var list<array{name: string, requirement: string, image: string, size: string, float: string, blurb: string}> */
+    /** @var list<array{name: string, requirement: string, image: string, scale: int, float: string, blurb: string}> */
     private const LEVELS = [
         [
             'name' => 'La chispa inicial',
             'requirement' => '3 publicaciones',
             'image' => 'nivel-chispa.webp',
-            'size' => 'small',
+            'scale' => 32,
             'float' => 'left',
             'blurb' => 'La primera chispa enciende la conversación: tres publicaciones y la insignia se queda en tu perfil.',
         ],
@@ -41,7 +41,7 @@ class SystemAnnouncementSeeder extends Seeder
             'name' => 'Tejedor de ideas',
             'requirement' => '10 publicaciones',
             'image' => 'nivel-tejedor.webp',
-            'size' => 'small',
+            'scale' => 32,
             'float' => 'right',
             'blurb' => 'Tus preguntas y respuestas ya conectan a otras personas: diez publicaciones para tejer la comunidad.',
         ],
@@ -49,7 +49,7 @@ class SystemAnnouncementSeeder extends Seeder
             'name' => 'Faro de la comunidad',
             'requirement' => '25 publicaciones',
             'image' => 'nivel-faro.webp',
-            'size' => 'small',
+            'scale' => 32,
             'float' => 'left',
             'blurb' => 'Tu constancia orienta a quienes llegan después: veinticinco publicaciones para encender el faro.',
         ],
@@ -153,8 +153,11 @@ class SystemAnnouncementSeeder extends Seeder
             $content[] = ['type' => 'image', 'attrs' => [
                 'src' => '/media/'.$images[$index]->id,
                 'alt' => $level['name'],
-                'size' => $level['size'],
+                'scale' => $level['scale'],
                 'float' => $level['float'],
+                'width' => 24,
+                'height' => 24,
+                'pixelated' => true,
             ]];
             $content[] = ['type' => 'paragraph', 'content' => [[
                 'type' => 'text',
