@@ -33,25 +33,25 @@ class SystemAnnouncementSeeder extends Seeder
             'name' => 'La chispa inicial',
             'requirement' => '3 publicaciones',
             'image' => 'nivel-chispa.webp',
-            'scale' => 32,
+            'scale' => 12,
             'float' => 'left',
-            'blurb' => 'La primera chispa enciende la conversación: tres publicaciones y la insignia se queda en tu perfil.',
+            'blurb' => 'La primera chispa enciende la conversación: cada tema que abres acerca a alguien que buscaba respuesta. Al llegar a tu tercera publicación recibirás esta insignia en tu perfil, junto a la costumbre de compartir lo que sabes, preguntar sin miedo y responder con calma a quien empieza. No hay atajos: solo participar con ganas de sumar.',
         ],
         [
             'name' => 'Tejedor de ideas',
             'requirement' => '10 publicaciones',
             'image' => 'nivel-tejedor.webp',
-            'scale' => 32,
+            'scale' => 12,
             'float' => 'right',
-            'blurb' => 'Tus preguntas y respuestas ya conectan a otras personas: diez publicaciones para tejer la comunidad.',
+            'blurb' => 'Tus preguntas y respuestas ya conectan a otras personas: diez publicaciones para tejer la comunidad. Cada hilo que abres o contestas suma un nudo a esa red que sostiene al foro, y esta insignia reconoce a quien convierte dudas sueltas en conversaciones útiles para todos. No hace falta ser experto: basta con leer bien y responder con honestidad.',
         ],
         [
             'name' => 'Faro de la comunidad',
             'requirement' => '25 publicaciones',
             'image' => 'nivel-faro.webp',
-            'scale' => 32,
+            'scale' => 12,
             'float' => 'left',
-            'blurb' => 'Tu constancia orienta a quienes llegan después: veinticinco publicaciones para encender el faro.',
+            'blurb' => 'Tu constancia orienta a quienes llegan después: veinticinco publicaciones para encender el faro. Quien publica con regularidad marca el camino de los recién llegados, y esta insignia distingue a las voces que ya son referencia cuando alguien necesita ayuda de verdad. Cada publicación cuenta, también las pequeñas.',
         ],
     ];
 
@@ -159,13 +159,13 @@ class SystemAnnouncementSeeder extends Seeder
                 'height' => 24,
                 'pixelated' => true,
             ]];
-            $content[] = ['type' => 'paragraph', 'content' => [[
-                'type' => 'text',
-                'text' => $level['name'].' — '.$level['requirement'].'. '.$level['blurb'],
-            ]]];
+            $content[] = ['type' => 'paragraph', 'content' => [
+                ['type' => 'text', 'text' => $level['name'], 'marks' => [['type' => 'bold']]],
+                ['type' => 'text', 'text' => ' — '.$level['requirement'].'. '.$level['blurb']],
+            ]];
         }
 
-        $content[] = ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Las insignias no se pierden: una vez conseguidas permanecen en tu perfil para siempre. Empieza con la primera.']]];
+        $content[] = ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Las insignias no se pierden: una vez conseguidas permanecen en tu perfil para siempre. Empieza con la primera publicación, sigue participando y deja que tu constancia haga el resto: cada nivel se desbloquea automáticamente al alcanzar la cifra indicada y se celebra con un aviso en tu cuenta. No hay prisa: las insignias llegan mientras disfrutas del camino.']]];
         $document = ['type' => 'doc', 'content' => $content];
 
         app(RichDocument::class)->parse(json_encode($document, JSON_THROW_ON_ERROR));

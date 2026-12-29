@@ -51,13 +51,13 @@ test('the system account keeps a yellow post line and images beside the text', f
     $attributes = array_column($images, 'attrs');
 
     expect($attributes)->toHaveCount(3)
-        ->and(array_column($attributes, 'scale'))->toBe([32, 32, 32])
+        ->and(array_column($attributes, 'scale'))->toBe([12, 12, 12])
         ->and(array_column($attributes, 'float'))->toBe(['left', 'right', 'left'])
         ->and(array_column($attributes, 'pixelated'))->toBe([true, true, true])
         ->and(array_column($attributes, 'width'))->toBe([24, 24, 24])
         ->and(array_column($attributes, 'height'))->toBe([24, 24, 24]);
 
     $html = app(RichDocument::class)->render($post->document)->toHtml();
-    expect($html)->toContain('class="img-left img-pixelated" style="width: 32%; max-width: 100%;" width="24" height="24"')
-        ->toContain('class="img-right img-pixelated" style="width: 32%; max-width: 100%;" width="24" height="24"');
+    expect($html)->toContain('class="img-left img-pixelated" style="width: 12%; max-width: 100%;" width="24" height="24"')
+        ->toContain('class="img-right img-pixelated" style="width: 12%; max-width: 100%;" width="24" height="24"');
 });
