@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\MediaUpload;
 use App\Models\Post;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\RichDocument;
 use Illuminate\Database\Seeder;
@@ -19,11 +20,39 @@ class SystemAnnouncementSeeder extends Seeder
 
     private const PIN_HOURS = 8760;
 
-    /** @var list<array{name: string, requirement: string, image: string}> */
+    private const ROLE_NAME = 'system';
+
+    private const ROLE_LABEL = 'Sistema';
+
+    /** Color de la línea de publicaciones de la cuenta de sistema. */
+    private const SYSTEM_COLOR = '#E5A322';
+
+    /** @var list<array{name: string, requirement: string, image: string, size: string, float: string, blurb: string}> */
     private const LEVELS = [
-        ['name' => 'La chispa inicial', 'requirement' => '3 publicaciones', 'image' => 'nivel-chispa.webp'],
-        ['name' => 'Tejedor de ideas', 'requirement' => '10 publicaciones', 'image' => 'nivel-tejedor.webp'],
-        ['name' => 'Faro de la comunidad', 'requirement' => '25 publicaciones', 'image' => 'nivel-faro.webp'],
+        [
+            'name' => 'La chispa inicial',
+            'requirement' => '3 publicaciones',
+            'image' => 'nivel-chispa.webp',
+            'size' => 'small',
+            'float' => 'left',
+            'blurb' => 'La primera chispa enciende la conversación: tres publicaciones y la insignia se queda en tu perfil.',
+        ],
+        [
+            'name' => 'Tejedor de ideas',
+            'requirement' => '10 publicaciones',
+            'image' => 'nivel-tejedor.webp',
+            'size' => 'small',
+            'float' => 'right',
+            'blurb' => 'Tus preguntas y respuestas ya conectan a otras personas: diez publicaciones para tejer la comunidad.',
+        ],
+        [
+            'name' => 'Faro de la comunidad',
+            'requirement' => '25 publicaciones',
+            'image' => 'nivel-faro.webp',
+            'size' => 'small',
+            'float' => 'left',
+            'blurb' => 'Tu constancia orienta a quienes llegan después: veinticinco publicaciones para encender el faro.',
+        ],
     ];
 
     public function run(): void
@@ -35,25 +64,25 @@ class SystemAnnouncementSeeder extends Seeder
                 'email' => 'sistema@red404.test',
                 'password' => Hash::make(Str::random(40)),
                 'email_verified_at' => now(),
-                'role' => User::ROLE_USER,
+                'role' => self::ROLE_NAME,
             ],
         );
+
+        $this->assignSystemRole($system);
 
         $category = Category::query()->where('slug', 'otra')->firstOrFail();
         $images = $this->storeImages($system);
         $document = $this->document($images);
 
-        $post = Post::query()->firstOrCreate(
-            ['title' => self::TITLE],
-            [
-                'author_id' => $system->id,
-                'category_id' => $category->id,
-                'type' => Post::CONTRIBUTION,
-                'document' => $document,
-                'body_text' => $this->plainText(),
-                'published_at' => now(),
-            ],
-        );
+        $post = Post::query()->firstOrNew(['title' => self::TITLE]);
+        $post->forceFill([
+            'author_id' => $system->id,
+            'category_id' => $category->id,
+            'type' => Post::CONTRIBUTION,
+            'document' => $document,
+            'body_text' => $this->plainText(),
+            'published_at' => $post->published_at ?? now(),
+        ])->save();
 
         $post->forceFill([
             'pinned_until' => now()->addHours(self::PIN_HOURS),
@@ -63,6 +92,25 @@ class SystemAnnouncementSeeder extends Seeder
         foreach ($images as $image) {
             $image->forceFill(['post_id' => $post->id])->save();
         }
+    }
+
+    private function assignSystemRole(User $system): void
+    {
+        Role::query()->firstOrCreate(
+            ['name' => self::ROLE_NAME],
+            [
+                'label' => self::ROLE_LABEL,
+                'description' => 'Cuenta oficial de Red404 para los avisos de la comunidad.',
+                'color' => self::SYSTEM_COLOR,
+                'post_color_enabled' => true,
+                'post_color' => self::SYSTEM_COLOR,
+                'guard_name' => 'web',
+                'sort_order' => (int) Role::query()->max('sort_order') + 1,
+            ],
+        );
+
+        $system->forceFill(['role' => self::ROLE_NAME])->save();
+        $system->syncRoles([self::ROLE_NAME]);
     }
 
     /** @return list<MediaUpload> */
@@ -98,15 +146,23 @@ class SystemAnnouncementSeeder extends Seeder
     {
         $content = [
             ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => 'Insignias de publicaciones']]],
-            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Publica en Red404 y desbloquea estas insignias permanentes. Cada una se otorga automáticamente al alcanzar el número de publicaciones indicado:']]],
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Publicar en Red404 tiene premio: la familia Publicaciones tiene tres niveles que se otorgan solos. Solo tienes que publicar y la insignia llega.']]],
         ];
 
         foreach (self::LEVELS as $index => $level) {
-            $content[] = ['type' => 'image', 'attrs' => ['src' => '/media/'.$images[$index]->id, 'alt' => $level['name']]];
-            $content[] = ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $level['name'].' — '.$level['requirement'].'.']]];
+            $content[] = ['type' => 'image', 'attrs' => [
+                'src' => '/media/'.$images[$index]->id,
+                'alt' => $level['name'],
+                'size' => $level['size'],
+                'float' => $level['float'],
+            ]];
+            $content[] = ['type' => 'paragraph', 'content' => [[
+                'type' => 'text',
+                'text' => $level['name'].' — '.$level['requirement'].'. '.$level['blurb'],
+            ]]];
         }
 
-        $content[] = ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Las insignias no se pierden: una vez obtenidas, permanecen en tu perfil para siempre.']]];
+        $content[] = ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Las insignias no se pierden: una vez conseguidas permanecen en tu perfil para siempre. Empieza con la primera.']]];
         $document = ['type' => 'doc', 'content' => $content];
 
         app(RichDocument::class)->parse(json_encode($document, JSON_THROW_ON_ERROR));
@@ -121,6 +177,6 @@ class SystemAnnouncementSeeder extends Seeder
             self::LEVELS,
         ));
 
-        return 'Insignias de publicaciones. Publica en Red404 y desbloquea insignias permanentes: '.$levels.'. Las insignias no se pierden.';
+        return 'Insignias de publicaciones. Publica en Red404 y desbloquea las tres insignias permanentes de la familia Publicaciones: '.$levels.'. Las insignias no se pierden.';
     }
 }

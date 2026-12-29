@@ -23,6 +23,12 @@ class RichDocument
 
     private const BLOCKS = ['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'codeBlock', 'horizontalRule', 'image'];
 
+    /** Tamaños admitidos para las imágenes del editor. */
+    private const IMAGE_SIZES = [null, 'small', 'medium', 'large', 'full'];
+
+    /** Flotados admitidos: a la izquierda o a la derecha del texto, o ninguno. */
+    private const IMAGE_FLOATS = [null, 'left', 'right'];
+
     private const TAGS = [
         'paragraph' => 'p', 'blockquote' => 'blockquote', 'bulletList' => 'ul', 'orderedList' => 'ol',
         'listItem' => 'li', 'bold' => 'strong', 'italic' => 'em', 'strike' => 's', 'underline' => 'u',
@@ -167,8 +173,10 @@ class RichDocument
         if (! is_string($src) || preg_match('~\A/media/([a-f0-9-]{36})\z~', $src, $match) !== 1 || ! Str::isUuid($match[1])) {
             $this->invalid();
         }
-        $this->attrs($attrs, ['src', 'alt', 'title', 'width', 'height'], is_string($alt) && Str::length($alt) <= 255
-            && ($attrs['title'] ?? null) === null && ($attrs['width'] ?? null) === null && ($attrs['height'] ?? null) === null);
+        $this->attrs($attrs, ['src', 'alt', 'title', 'width', 'height', 'size', 'float'], is_string($alt) && Str::length($alt) <= 255
+            && ($attrs['title'] ?? null) === null && ($attrs['width'] ?? null) === null && ($attrs['height'] ?? null) === null
+            && in_array($attrs['size'] ?? null, self::IMAGE_SIZES, true)
+            && in_array($attrs['float'] ?? null, self::IMAGE_FLOATS, true));
         $media[] = $match[1];
     }
 
@@ -235,10 +243,30 @@ class RichDocument
             'hardBreak' => '<br>',
             'horizontalRule' => '<hr>',
             'orderedList' => '<ol start="'.(int) ($attrs['start'] ?? 1).'" type="'.e($attrs['type'] ?? '1').'">'.$inner.'</ol>',
-            'image' => '<img loading="lazy" src="'.e(($staff ? '/admin' : '').$attrs['src']).'" alt="'.e($attrs['alt'] ?? '').'">',
+            'image' => $this->renderImage($attrs, $staff),
             'codeBlock' => $this->renderCode($inner, $attrs['language'] ?? 'plaintext'),
             default => isset(self::TAGS[$type]) ? '<'.self::TAGS[$type].'>'.$inner.'</'.self::TAGS[$type].'>' : '',
         };
+    }
+
+    /** @param array<string, mixed> $attrs */
+    private function renderImage(array $attrs, bool $staff): string
+    {
+        $classes = [];
+        $size = $attrs['size'] ?? null;
+        $float = $attrs['float'] ?? null;
+
+        if (is_string($size) && in_array($size, self::IMAGE_SIZES, true)) {
+            $classes[] = 'img-'.$size;
+        }
+
+        if (is_string($float) && in_array($float, self::IMAGE_FLOATS, true)) {
+            $classes[] = 'img-'.$float;
+        }
+
+        $class = $classes === [] ? '' : ' class="'.e(implode(' ', $classes)).'"';
+
+        return '<img loading="lazy"'.$class.' src="'.e(($staff ? '/admin' : '').$attrs['src']).'" alt="'.e($attrs['alt'] ?? '').'">';
     }
 
     /** @param array<string, mixed> $attrs */

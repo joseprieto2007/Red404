@@ -238,6 +238,43 @@ test('an editor rejects someone else’s media reference', function () {
     ])->assertUnprocessable()->assertJsonValidationErrors('document');
 });
 
+test('images can be resized and placed next to the text when publishing', function () {
+    Storage::fake('local');
+    $author = User::factory()->create();
+    $category = Category::factory()->create();
+    $tag = Tag::factory()->create();
+    $image = $this->actingAs($author)->postJson(route('media.store'), [
+        'image' => UploadedFile::fake()->image('pluma.png'),
+    ])->assertCreated()->json('src');
+    $document = ['type' => 'doc', 'content' => [
+        ['type' => 'image', 'attrs' => ['src' => $image, 'alt' => 'Pluma', 'size' => 'small', 'float' => 'left']],
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'El párrafo acompaña a la imagen y fluye a su alrededor sin perder legibilidad.']]],
+    ]];
+
+    $response = $this->post(route('posts.store'), [
+        'title' => 'Una publicación con la imagen junto al texto',
+        'type' => Post::QUESTION,
+        'category_id' => $category->id,
+        'tag_names' => [$tag->name],
+        'document' => json_encode($document),
+    ])->assertRedirectToRoute('posts.show', $post = Post::sole());
+
+    $this->get(route('posts.show', $post))->assertOk()
+        ->assertSeeHtml('<img loading="lazy" class="img-small img-left" src="'.$image.'" alt="Pluma">');
+});
+
+test('the editor rejects image layouts outside the supported options', function () {
+    $author = User::factory()->create();
+    $upload = MediaUpload::factory()->create(['user_id' => $author->id]);
+
+    $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode(['type' => 'doc', 'content' => [
+            ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Pluma', 'size' => 'gigante']],
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Un texto suficientemente largo para que la validación de la imagen sea el único motivo del rechazo.']]],
+        ]]),
+    ])->assertUnprocessable()->assertJsonValidationErrors('document');
+});
+
 test('media upload validation rejects unsupported files and images over the size limit', function () {
     $user = User::factory()->create();
     Storage::fake('local');

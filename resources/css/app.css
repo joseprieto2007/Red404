@@ -549,6 +549,7 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .profile-avatar-edit-link .avatar { user-drag: none; -webkit-user-drag: none; }
 @media (prefers-reduced-motion: reduce) {
     .avatar-picker-edit { transition: none; }
+    .editor-image-tools { transition: none; }
 }
 .filters {
     display: flex;
@@ -788,6 +789,14 @@ small, .muted { color: var(--muted); font-size: .875rem; }
 .rich-text blockquote { border-inline-start: 3px solid var(--divider); padding-inline-start: .75rem; color: var(--muted); }
 .rich-text hr { border-color: var(--divider); }
 .rich-text img { display: block; width: auto; max-width: min(100%, 44rem); max-height: 32rem; height: auto; margin: 1rem auto !important; border-radius: 6px; object-fit: contain; }
+.rich-text img.img-small { width: 32%; }
+.rich-text img.img-medium { width: 56%; }
+.rich-text img.img-large { width: 82%; }
+.rich-text img.img-full { width: 100%; max-width: 100%; }
+.rich-text img.img-left, .rich-text img.img-right { max-width: min(48%, 24rem); clear: both; }
+.rich-text img.img-left { float: left; margin: .4rem 1rem .6rem 0 !important; }
+.rich-text img.img-right { float: right; margin: .4rem 0 .6rem 1rem !important; }
+.rich-text::after, .rich-text .tiptap::after { content: ''; display: table; clear: both; }
 .post-detail .rich-text img { cursor: zoom-in; }
 .image-lightbox { inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 4.5rem 1rem 5rem; border: 0; background: transparent; overflow: auto; display: grid; place-items: center; box-sizing: border-box; }
 .image-lightbox::backdrop { background: rgb(0 0 0 / .78); }
@@ -817,6 +826,27 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
 .editor-toolbar .editor-preview-button { margin-inline-start: auto; padding-inline: .55rem; border-color: var(--divider); }
 .editor-tools select { min-height: 2.25rem; max-width: 100%; }
 .editor-surface .tiptap, .editor-preview { min-height: 11rem; padding: .6rem .75rem; }
+.editor-image { position: relative; max-width: min(100%, 44rem); margin: 0 auto; }
+.editor-image > img { display: block; width: 100%; max-width: 100%; max-height: 32rem; height: auto; margin: 0 !important; border-radius: 6px; object-fit: contain; }
+.editor-image.img-small { width: 32%; }
+.editor-image.img-medium { width: 56%; }
+.editor-image.img-large { width: 82%; }
+.editor-image.img-full { width: 100%; max-width: 100%; }
+.editor-image.img-left, .editor-image.img-right { max-width: min(48%, 24rem); clear: both; }
+.editor-image.img-left { float: left; margin: .4rem 1rem .6rem 0; }
+.editor-image.img-right { float: right; margin: .4rem 0 .6rem 1rem; }
+.editor-image-tools { position: absolute; inset-block-start: .35rem; inset-inline-start: .35rem; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; padding: .25rem; background: var(--surface); border: 1px solid var(--divider); border-radius: 6px; box-shadow: 0 4px 12px rgb(0 0 0 / .18); opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.editor-image:hover .editor-image-tools, .editor-image:focus-within .editor-image-tools, .editor-image.is-active .editor-image-tools { opacity: 1; pointer-events: auto; }
+.editor-image-tools button { display: inline-flex; align-items: center; justify-content: center; min-height: 1.85rem; padding: .15rem .4rem; background: transparent; border-color: transparent; font-size: .78rem; }
+.editor-image-tools button:hover { background: var(--subtle); border-color: var(--divider); }
+.editor-image-tools button[aria-pressed="true"] { background: var(--subtle); border-color: var(--focus); color: var(--link); }
+.editor-image-tools-sep { inline-size: 1px; block-size: 1.15rem; background: var(--divider); }
+@media (max-width: 47.99rem) {
+    .rich-text img.img-left, .rich-text img.img-right,
+    .editor-image.img-left, .editor-image.img-right { float: none; clear: none; max-width: min(100%, 44rem); margin: 1rem auto !important; }
+    .rich-text img.img-small, .rich-text img.img-medium, .rich-text img.img-large,
+    .editor-image.img-small, .editor-image.img-medium, .editor-image.img-large { width: 100%; max-width: min(100%, 44rem); }
+}
 .editor-feedback { padding-inline: .75rem; }
 .rich-text .hljs-keyword, .rich-text .hljs-selector-tag { color: var(--danger); }
 .rich-text .hljs-string, .rich-text .hljs-attr, .rich-text .hljs-addition { color: var(--success); }
