@@ -43,7 +43,7 @@ const pixelArtLimit = 64;
 function measureImage(file) {
     return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
-        const image = new Image();
+        const image = document.createElement('img');
         image.addEventListener('load', () => {
             resolve({ width: image.naturalWidth, height: image.naturalHeight });
             URL.revokeObjectURL(url);
