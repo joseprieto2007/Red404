@@ -842,6 +842,10 @@ html.lightbox-open, html.lightbox-open body { overflow: hidden; }
 .editor-image-tools button:hover { background: var(--subtle); border-color: var(--divider); }
 .editor-image-tools button[aria-pressed="true"] { background: var(--subtle); border-color: var(--focus); color: var(--link); }
 .editor-image-tools-sep { inline-size: 1px; block-size: 1.15rem; background: var(--divider); }
+.editor-image-handle { position: absolute; inset-block-end: .3rem; inset-inline-end: .3rem; z-index: 3; display: none; inline-size: .95rem; block-size: .95rem; border: 2px solid var(--focus); border-radius: 3px; background: var(--surface); box-shadow: 0 1px 4px rgb(0 0 0 / .25); cursor: nwse-resize; touch-action: none; }
+.editor-image.img-right .editor-image-handle { inset-inline-end: auto; inset-inline-start: .3rem; cursor: nesw-resize; }
+.editor-image:hover .editor-image-handle, .editor-image:focus-within .editor-image-handle, .editor-image.is-active .editor-image-handle, .editor-image.is-resizing .editor-image-handle { display: block; }
+.editor-image.is-resizing { user-select: none; }
 .editor-image-scale { display: inline-flex; align-items: center; gap: .25rem; padding-inline: .2rem; }
 .editor-image-scale input { width: 5rem; height: 1.85rem; margin: 0; accent-color: var(--focus); cursor: pointer; }
 .editor-image-scale-value { min-inline-size: 2.4rem; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }

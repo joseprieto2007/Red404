@@ -142,7 +142,7 @@ function imageNodeView() {
         addSeparator();
         const scaleControl = document.createElement('label');
         scaleControl.className = 'editor-image-scale';
-        scaleControl.title = 'Ancho de la imagen';
+        scaleControl.title = 'Ancho de la imagen (también puedes arrastrar la esquina)';
         const slider = document.createElement('input');
         slider.type = 'range';
         slider.min = '10';
@@ -165,6 +165,21 @@ function imageNodeView() {
         addSeparator();
         addControl('↑', 'Mover la imagen una posición hacia arriba', null, () => moveImage(instance, getPos(), -1));
         addControl('↓', 'Mover la imagen una posición hacia abajo', null, () => moveImage(instance, getPos(), 1));
+
+        const handle = document.createElement('span');
+        handle.className = 'editor-image-handle';
+        handle.setAttribute('aria-hidden', 'true');
+        handle.title = 'Arrastra para redimensionar';
+        figure.append(handle);
+        let resizing = null;
+        const previewScale = (value) => {
+            const pixelated = Boolean(node.attrs.pixelated) || isPixelArt(image);
+            const natural = Number.isFinite(node.attrs.width) ? `, ${node.attrs.width}px` : '';
+            figure.style.width = `${value}%`;
+            figure.style.maxWidth = pixelated ? '100%' : `min(100%, 44rem${natural})`;
+            slider.value = String(value);
+            scaleValue.textContent = `${value} %`;
+        };
 
         const render = () => {
             if (image.getAttribute('src') !== node.attrs.src) image.src = node.attrs.src;
@@ -192,6 +207,53 @@ function imageNodeView() {
         image.addEventListener('load', render);
         render();
 
+        const startResize = (event) => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const container = figure.parentElement;
+            if (!container) return;
+            const styles = getComputedStyle(container);
+            const containerWidth = container.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+            const rect = figure.getBoundingClientRect();
+            if (containerWidth <= 0 || rect.width <= 0) return;
+            const float = node.attrs.float;
+            resizing = {
+                pointer: event.pointerId,
+                startX: event.clientX,
+                width: rect.width,
+                containerWidth,
+                factor: float === 'right' ? -1 : float === 'left' ? 1 : 2,
+                initial: currentScale(),
+                scale: currentScale(),
+            };
+            handle.setPointerCapture(event.pointerId);
+            figure.classList.add('is-resizing');
+        };
+        const moveResize = (event) => {
+            if (!resizing || event.pointerId !== resizing.pointer) return;
+            event.preventDefault();
+            const delta = (event.clientX - resizing.startX) * resizing.factor;
+            const width = Math.min(resizing.containerWidth, Math.max(resizing.containerWidth * 0.1, resizing.width + delta));
+            const scale = Math.min(100, Math.max(10, Math.round((width / resizing.containerWidth) * 100)));
+            if (scale === resizing.scale) return;
+            resizing.scale = scale;
+            previewScale(scale);
+        };
+        const endResize = (event) => {
+            if (!resizing) return;
+            const { pointer, initial, scale } = resizing;
+            resizing = null;
+            figure.classList.remove('is-resizing');
+            if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
+            if (scale !== initial) updateScale(scale);
+            else render();
+        };
+        handle.addEventListener('pointerdown', startResize);
+        handle.addEventListener('pointermove', moveResize);
+        handle.addEventListener('pointerup', endResize);
+        handle.addEventListener('pointercancel', endResize);
+
         return {
             dom: figure,
             update: (updatedNode) => {
@@ -202,9 +264,15 @@ function imageNodeView() {
             },
             selectNode: () => figure.classList.add('is-active'),
             deselectNode: () => figure.classList.remove('is-active'),
-            stopEvent: (event) => tools.contains(event.target),
+            stopEvent: (event) => tools.contains(event.target) || handle.contains(event.target),
             ignoreMutation: () => true,
-            destroy: () => image.removeEventListener('load', render),
+            destroy: () => {
+                image.removeEventListener('load', render);
+                handle.removeEventListener('pointerdown', startResize);
+                handle.removeEventListener('pointermove', moveResize);
+                handle.removeEventListener('pointerup', endResize);
+                handle.removeEventListener('pointercancel', endResize);
+            },
         };
     };
 }
