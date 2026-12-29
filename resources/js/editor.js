@@ -29,16 +29,46 @@ const imageSizes = [
     ['large', 'Grande'],
     ['full', 'Completa'],
 ];
-const imageFloats = [
-    [null, 'Centrada'],
-    ['left', 'Izquierda'],
-    ['right', 'Derecha'],
-];
+const floatValues = ['left', 'right', 'behind', 'front'];
 
 const sizeClasses = imageSizes.map(([value]) => `img-${value}`);
-const floatClasses = imageFloats.filter(([value]) => value !== null).map(([value]) => `img-${value}`);
-const sizePercents = { small: 32, medium: 56, large: 82, full: 100 };
+const floatClasses = floatValues.map((value) => `img-${value}`);
 const pixelArtLimit = 64;
+
+const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+const imageLayouts = [
+    {
+        value: null,
+        label: 'Arriba y abajo',
+        hint: 'El texto queda arriba y abajo de la imagen.',
+        icon: '<rect x="6" y="8" width="12" height="8" rx="1"/><path d="M4 4h16M4 20h16"/>',
+    },
+    {
+        value: 'left',
+        label: 'Al lado, texto a la derecha',
+        hint: 'La imagen queda a la izquierda y el texto la rodea.',
+        icon: '<rect x="3" y="6" width="8" height="12" rx="1"/><path d="M14 7h7M14 11h7M14 15h7M14 19h5"/>',
+    },
+    {
+        value: 'right',
+        label: 'Al lado, texto a la izquierda',
+        hint: 'La imagen queda a la derecha y el texto la rodea.',
+        icon: '<rect x="13" y="6" width="8" height="12" rx="1"/><path d="M3 7h7M3 11h7M3 15h7M5 19h6"/>',
+    },
+    {
+        value: 'behind',
+        label: 'Detrás del texto',
+        hint: 'El texto se muestra sobre la imagen.',
+        icon: '<rect x="6" y="5" width="12" height="14" rx="1" stroke-dasharray="2 2"/><path d="M3 9h18M3 13h18M3 17h12"/>',
+    },
+    {
+        value: 'front',
+        label: 'Delante del texto',
+        hint: 'La imagen se muestra sobre el texto.',
+        icon: '<rect x="6" y="5" width="12" height="14" rx="1"/><path d="M3 9h3M18 9h3M3 13h3M18 13h3M3 17h3M18 17h3"/>',
+    },
+];
 
 function measureImage(file) {
     return new Promise((resolve) => {
@@ -94,34 +124,27 @@ function imageNodeView() {
         const image = document.createElement('img');
         figure.append(image);
 
-        const tools = document.createElement('div');
-        tools.className = 'editor-image-tools';
-        tools.setAttribute('role', 'toolbar');
-        tools.setAttribute('aria-label', 'Opciones de la imagen');
-        tools.addEventListener('mousedown', (event) => {
-            if (!(event.target instanceof HTMLInputElement)) {
-                event.preventDefault();
-            }
-        });
-        figure.append(tools);
+        const layoutButton = document.createElement('button');
+        layoutButton.type = 'button';
+        layoutButton.className = 'editor-image-layout';
+        layoutButton.title = 'Ajuste del texto';
+        layoutButton.setAttribute('aria-label', 'Ajuste del texto');
+        layoutButton.setAttribute('aria-haspopup', 'menu');
+        layoutButton.setAttribute('aria-expanded', 'false');
+        layoutButton.innerHTML = icon('<path d="M4 5h16M4 19h16M4 12h4m8 0h4"/><rect x="9" y="8" width="6" height="8" rx="1"/>');
+        figure.append(layoutButton);
 
-        const controls = [];
-        const addControl = (label, hint, isActive, press) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = label;
-            button.title = hint;
-            button.setAttribute('aria-label', hint);
-            button.addEventListener('click', press);
-            tools.append(button);
-            controls.push({ button, isActive });
-        };
-        const addSeparator = () => {
-            const separator = document.createElement('span');
-            separator.className = 'editor-image-tools-sep';
-            separator.setAttribute('aria-hidden', 'true');
-            tools.append(separator);
-        };
+        const menu = document.createElement('div');
+        menu.className = 'editor-image-menu';
+        menu.setAttribute('role', 'menu');
+        menu.setAttribute('aria-label', 'Ajuste del texto');
+        figure.append(menu);
+
+        const heading = document.createElement('span');
+        heading.className = 'editor-image-menu-heading';
+        heading.textContent = 'Ajuste del texto';
+        menu.append(heading);
+
         const selectImage = (attributes) => {
             const position = getPos();
             if (typeof position !== 'number') return;
@@ -133,126 +156,172 @@ function imageNodeView() {
             const { state, view } = instance;
             view.dispatch(state.tr.setNodeMarkup(position, undefined, { ...node.attrs, scale: value, size: null }));
         };
-        const currentScale = () => node.attrs.scale ?? sizePercents[node.attrs.size] ?? 100;
 
-        imageSizes.forEach(([value, label]) => {
-            const percent = sizePercents[value];
-            addControl(label, `Tamaño ${label.toLowerCase()}`, () => currentScale() === percent, () => selectImage({ scale: percent, size: null }));
+        const layoutButtons = imageLayouts.map((layout) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('role', 'menuitemradio');
+            button.title = layout.hint;
+            button.innerHTML = `${icon(layout.icon)}<span>${layout.label}</span>`;
+            button.addEventListener('click', () => {
+                setMenuOpen(false);
+                selectImage({ float: layout.value });
+            });
+            menu.append(button);
+            return { button, value: layout.value };
         });
-        addSeparator();
-        const scaleControl = document.createElement('label');
-        scaleControl.className = 'editor-image-scale';
-        scaleControl.title = 'Ancho de la imagen (también puedes arrastrar la esquina)';
-        const slider = document.createElement('input');
-        slider.type = 'range';
-        slider.min = '10';
-        slider.max = '100';
-        slider.step = '1';
-        slider.setAttribute('aria-label', 'Ancho de la imagen en porcentaje');
-        const scaleValue = document.createElement('span');
-        scaleValue.className = 'editor-image-scale-value';
-        scaleControl.append(slider, scaleValue);
-        tools.append(scaleControl);
-        slider.addEventListener('input', () => {
-            const value = Number(slider.value);
-            scaleValue.textContent = `${value} %`;
-            updateScale(value);
-        });
-        addSeparator();
-        imageFloats.forEach(([value, label]) => {
-            addControl(label, `Imagen ${value === null ? 'centrada' : `a la ${label.toLowerCase()}`}`, () => (node.attrs.float ?? null) === value, () => selectImage({ float: value }));
-        });
-        addSeparator();
-        addControl('↑', 'Mover la imagen una posición hacia arriba', null, () => moveImage(instance, getPos(), -1));
-        addControl('↓', 'Mover la imagen una posición hacia abajo', null, () => moveImage(instance, getPos(), 1));
 
-        const handle = document.createElement('span');
-        handle.className = 'editor-image-handle';
-        handle.setAttribute('aria-hidden', 'true');
-        handle.title = 'Arrastra para redimensionar';
-        figure.append(handle);
-        let resizing = null;
+        const separator = document.createElement('span');
+        separator.className = 'editor-image-menu-sep';
+        menu.append(separator);
+
+        const addMove = (label, direction) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('role', 'menuitem');
+            button.innerHTML = `${icon(direction < 0 ? '<path d="M12 19V5m-6 6 6-6 6 6"/>' : '<path d="M12 5v14m6-6-6 6-6-6"/>')}<span>${label}</span>`;
+            button.addEventListener('click', () => {
+                setMenuOpen(false);
+                moveImage(instance, getPos(), direction);
+            });
+            menu.append(button);
+        };
+        addMove('Mover arriba', -1);
+        addMove('Mover abajo', 1);
+
+        [layoutButton, menu].forEach((element) => {
+            element.addEventListener('mousedown', (event) => event.preventDefault());
+        });
+
+        const setMenuOpen = (open) => {
+            figure.classList.toggle('is-menu-open', open);
+            layoutButton.setAttribute('aria-expanded', String(open));
+        };
+        const toggleMenu = () => setMenuOpen(!figure.classList.contains('is-menu-open'));
+        layoutButton.addEventListener('click', toggleMenu);
+
+        const onOutsidePointerDown = (event) => {
+            if (event.target instanceof Node && !figure.contains(event.target)) setMenuOpen(false);
+        };
+        const onKeydown = (event) => {
+            if (event.key === 'Escape' && figure.classList.contains('is-menu-open')) {
+                setMenuOpen(false);
+                layoutButton.focus();
+            }
+        };
+        document.addEventListener('pointerdown', onOutsidePointerDown);
+        document.addEventListener('keydown', onKeydown);
+
+        const corners = ['nw', 'ne', 'sw', 'se'];
+        const handles = corners.map((corner) => {
+            const handle = document.createElement('span');
+            handle.className = `editor-image-handle editor-image-handle-${corner}`;
+            handle.dataset.handle = corner;
+            handle.setAttribute('aria-hidden', 'true');
+            handle.title = 'Arrastra para redimensionar';
+            figure.append(handle);
+            return handle;
+        });
+
+        const pixelatedImage = () => Boolean(node.attrs.pixelated) || isPixelArt(image);
+        const maxWidthFor = () => {
+            const width = node.attrs.width;
+            return pixelatedImage() || !Number.isFinite(width) ? '100%' : `min(100%, ${width}px)`;
+        };
         const previewScale = (value) => {
-            const pixelated = Boolean(node.attrs.pixelated) || isPixelArt(image);
-            const natural = Number.isFinite(node.attrs.width) ? `, ${node.attrs.width}px` : '';
             figure.style.width = `${value}%`;
-            figure.style.maxWidth = pixelated ? '100%' : `min(100%, 44rem${natural})`;
-            slider.value = String(value);
-            scaleValue.textContent = `${value} %`;
+            figure.style.maxWidth = maxWidthFor();
         };
 
         const render = () => {
             if (image.getAttribute('src') !== node.attrs.src) image.src = node.attrs.src;
             image.alt = node.attrs.alt || '';
             const scaled = Number.isFinite(node.attrs.scale);
-            const pixelated = Boolean(node.attrs.pixelated) || isPixelArt(image);
+            const pixelated = pixelatedImage();
             figure.classList.remove(...sizeClasses, ...floatClasses);
             if (!scaled && node.attrs.size) figure.classList.add(`img-${node.attrs.size}`);
             if (node.attrs.float) figure.classList.add(`img-${node.attrs.float}`);
             if (scaled) {
-                figure.style.width = `${node.attrs.scale}%`;
-                const natural = Number.isFinite(node.attrs.width) ? `, ${node.attrs.width}px` : '';
-                figure.style.maxWidth = pixelated ? '100%' : `min(100%, 44rem${natural})`;
+                previewScale(node.attrs.scale);
             } else {
                 figure.style.width = '';
                 figure.style.maxWidth = '';
+                if (figure.getAttribute('style') === '') figure.removeAttribute('style');
             }
             image.classList.toggle('img-pixelated', pixelated);
-            slider.value = String(currentScale());
-            scaleValue.textContent = `${currentScale()} %`;
-            controls.forEach(({ button, isActive }) => {
-                if (isActive) button.setAttribute('aria-pressed', String(isActive()));
+            layoutButtons.forEach(({ button, value }) => {
+                button.setAttribute('aria-checked', String((node.attrs.float ?? null) === value));
             });
         };
         image.addEventListener('load', render);
         render();
 
+        let resizing = null;
         const startResize = (event) => {
-            if (event.button !== 0) return;
+            if (event.button !== 0 || !(event.currentTarget instanceof HTMLElement)) return;
+            const corner = event.currentTarget.dataset.handle;
+            if (!corner) return;
             event.preventDefault();
             event.stopPropagation();
             const container = figure.parentElement;
             if (!container) return;
             const styles = getComputedStyle(container);
-            const containerWidth = container.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+            const containerWidth = container.clientWidth - parseFloat(styles.paddingLeft || '0') - parseFloat(styles.paddingRight || '0');
             const rect = figure.getBoundingClientRect();
             if (containerWidth <= 0 || rect.width <= 0) return;
-            const float = node.attrs.float;
+            const pixelated = pixelatedImage();
+            const naturalWidth = Number.isFinite(node.attrs.width) && node.attrs.width > 0 ? node.attrs.width : image.naturalWidth;
+            const capWidth = pixelated || !naturalWidth ? containerWidth : Math.min(containerWidth, naturalWidth);
+            const float = node.attrs.float ?? null;
+            const factor = float === 'left' || float === 'right' ? 1 : 2;
             resizing = {
                 pointer: event.pointerId,
+                handle: event.currentTarget,
                 startX: event.clientX,
-                width: rect.width,
+                startWidth: rect.width,
                 containerWidth,
-                factor: float === 'right' ? -1 : float === 'left' ? 1 : 2,
-                initial: currentScale(),
-                scale: currentScale(),
+                capWidth,
+                minWidth: containerWidth * 0.01,
+                deltaFactor: (corner.endsWith('e') ? 1 : -1) * factor,
+                scale: Math.min(100, Math.max(1, Math.round(rect.width / containerWidth * 100))),
+                moved: false,
             };
-            handle.setPointerCapture(event.pointerId);
+            document.body.classList.add('editor-resizing');
+            document.body.style.setProperty('--editor-resize-cursor', corner === 'nw' || corner === 'se' ? 'nwse-resize' : 'nesw-resize');
+            event.currentTarget.setPointerCapture(event.pointerId);
             figure.classList.add('is-resizing');
         };
         const moveResize = (event) => {
             if (!resizing || event.pointerId !== resizing.pointer) return;
             event.preventDefault();
-            const delta = (event.clientX - resizing.startX) * resizing.factor;
-            const width = Math.min(resizing.containerWidth, Math.max(resizing.containerWidth * 0.1, resizing.width + delta));
-            const scale = Math.min(100, Math.max(10, Math.round((width / resizing.containerWidth) * 100)));
+            const targetWidth = Math.min(
+                resizing.capWidth,
+                Math.max(resizing.minWidth, resizing.startWidth + (event.clientX - resizing.startX) * resizing.deltaFactor),
+            );
+            const scale = Math.min(100, Math.max(1, Math.round((targetWidth / resizing.containerWidth) * 100)));
             if (scale === resizing.scale) return;
             resizing.scale = scale;
+            resizing.moved = true;
             previewScale(scale);
         };
-        const endResize = (event) => {
+        const endResize = () => {
             if (!resizing) return;
-            const { pointer, initial, scale } = resizing;
+            const { handle, pointer, moved, scale } = resizing;
             resizing = null;
             figure.classList.remove('is-resizing');
+            document.body.classList.remove('editor-resizing');
+            document.body.style.removeProperty('--editor-resize-cursor');
             if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
-            if (scale !== initial) updateScale(scale);
+            if (moved) updateScale(scale);
             else render();
         };
-        handle.addEventListener('pointerdown', startResize);
-        handle.addEventListener('pointermove', moveResize);
-        handle.addEventListener('pointerup', endResize);
-        handle.addEventListener('pointercancel', endResize);
+        handles.forEach((handle) => {
+            handle.addEventListener('pointerdown', startResize);
+            handle.addEventListener('pointermove', moveResize);
+            handle.addEventListener('pointerup', endResize);
+            handle.addEventListener('pointercancel', endResize);
+            handle.addEventListener('lostpointercapture', endResize);
+        });
 
         return {
             dom: figure,
@@ -263,15 +332,27 @@ function imageNodeView() {
                 return true;
             },
             selectNode: () => figure.classList.add('is-active'),
-            deselectNode: () => figure.classList.remove('is-active'),
-            stopEvent: (event) => tools.contains(event.target) || handle.contains(event.target),
+            deselectNode: () => {
+                figure.classList.remove('is-active');
+                setMenuOpen(false);
+            },
+            stopEvent: (event) => layoutButton.contains(event.target) || menu.contains(event.target)
+                || handles.some((handle) => handle.contains(event.target)),
             ignoreMutation: () => true,
             destroy: () => {
                 image.removeEventListener('load', render);
-                handle.removeEventListener('pointerdown', startResize);
-                handle.removeEventListener('pointermove', moveResize);
-                handle.removeEventListener('pointerup', endResize);
-                handle.removeEventListener('pointercancel', endResize);
+                layoutButton.removeEventListener('click', toggleMenu);
+                document.removeEventListener('pointerdown', onOutsidePointerDown);
+                document.removeEventListener('keydown', onKeydown);
+                handles.forEach((handle) => {
+                    handle.removeEventListener('pointerdown', startResize);
+                    handle.removeEventListener('pointermove', moveResize);
+                    handle.removeEventListener('pointerup', endResize);
+                    handle.removeEventListener('pointercancel', endResize);
+                    handle.removeEventListener('lostpointercapture', endResize);
+                });
+                document.body.classList.remove('editor-resizing');
+                document.body.style.removeProperty('--editor-resize-cursor');
             },
         };
     };
@@ -311,10 +392,7 @@ const localImages = Image.extend({
             },
             float: {
                 default: null,
-                parseHTML: (element) => {
-                    if (element.classList.contains('img-left')) return 'left';
-                    return element.classList.contains('img-right') ? 'right' : null;
-                },
+                parseHTML: (element) => floatValues.find((value) => element.classList.contains(`img-${value}`)) ?? null,
                 renderHTML: (attributes) => (attributes.float ? { class: `img-${attributes.float}` } : {}),
             },
             scale: {
