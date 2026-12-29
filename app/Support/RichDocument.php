@@ -26,11 +26,11 @@ class RichDocument
     /** Tamaños admitidos para las imágenes del editor (preajustes heredados). */
     private const IMAGE_SIZES = [null, 'small', 'medium', 'large', 'full'];
 
-    /** Flotados admitidos: a la izquierda o a la derecha del texto, o ninguno. */
-    private const IMAGE_FLOATS = [null, 'left', 'right'];
+    /** Ajustes de texto admitidos: al lado, detrás, delante, o en bloque (arriba y abajo). */
+    private const IMAGE_FLOATS = [null, 'left', 'right', 'behind', 'front'];
 
     /** Porcentaje mínimo y máximo del ancho disponible para una imagen. */
-    private const IMAGE_SCALE_MIN = 10;
+    private const IMAGE_SCALE_MIN = 1;
 
     private const IMAGE_SCALE_MAX = 100;
 

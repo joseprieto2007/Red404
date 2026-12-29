@@ -267,12 +267,33 @@ test('the editor rejects image layouts outside the supported options', function 
     $author = User::factory()->create();
     $upload = MediaUpload::factory()->create(['user_id' => $author->id]);
 
-    $this->actingAs($author)->postJson(route('editor.preview'), [
-        'document' => json_encode(['type' => 'doc', 'content' => [
-            ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Pluma', 'size' => 'gigante']],
-            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Un texto suficientemente largo para que la validación de la imagen sea el único motivo del rechazo.']]],
-        ]]),
-    ])->assertUnprocessable()->assertJsonValidationErrors('document');
+    foreach ([['size' => 'gigante'], ['float' => 'diagonal']] as $layout) {
+        $this->actingAs($author)->postJson(route('editor.preview'), [
+            'document' => json_encode(['type' => 'doc', 'content' => [
+                ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Pluma', ...$layout]],
+                ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Un texto suficientemente largo para que la validación de la imagen sea el único motivo del rechazo.']]],
+            ]]),
+        ])->assertUnprocessable()->assertJsonValidationErrors('document');
+    }
+});
+
+test('images can be layered behind or in front of the text', function () {
+    $author = User::factory()->create();
+    $upload = MediaUpload::factory()->create(['user_id' => $author->id]);
+    $document = ['type' => 'doc', 'content' => [
+        ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Fondo', 'float' => 'behind', 'scale' => 40]],
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'El texto se muestra sobre la imagen colocada detrás del párrafo.']]],
+        ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Frente', 'float' => 'front', 'scale' => 30]],
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'La imagen delante se superpone al texto que viene después.']]],
+    ]];
+
+    $response = $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode($document),
+    ])->assertOk();
+
+    $html = $response->json('html');
+    expect($html)->toContain('class="img-behind" style="width: 40%; max-width: 100%;"')
+        ->toContain('class="img-front" style="width: 30%; max-width: 100%;"');
 });
 
 test('images can be scaled gradually and stay sharp when resized', function () {
@@ -309,7 +330,7 @@ test('the editor rejects image scales outside the supported range', function () 
     $author = User::factory()->create();
     $upload = MediaUpload::factory()->create(['user_id' => $author->id]);
 
-    foreach ([150, 5, '60'] as $scale) {
+    foreach ([150, 0, '60'] as $scale) {
         $this->actingAs($author)->postJson(route('editor.preview'), [
             'document' => json_encode(['type' => 'doc', 'content' => [
                 ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Pluma', 'scale' => $scale]],
