@@ -37,6 +37,28 @@ const imageFloats = [
 
 const sizeClasses = imageSizes.map(([value]) => `img-${value}`);
 const floatClasses = imageFloats.filter(([value]) => value !== null).map(([value]) => `img-${value}`);
+const sizePercents = { small: 32, medium: 56, large: 82, full: 100 };
+const pixelArtLimit = 64;
+
+function measureImage(file) {
+    return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        image.addEventListener('load', () => {
+            resolve({ width: image.naturalWidth, height: image.naturalHeight });
+            URL.revokeObjectURL(url);
+        });
+        image.addEventListener('error', () => {
+            resolve(null);
+            URL.revokeObjectURL(url);
+        });
+        image.src = url;
+    });
+}
+
+function isPixelArt(image) {
+    return image.naturalWidth > 0 && image.naturalWidth <= pixelArtLimit && image.naturalHeight <= pixelArtLimit;
+}
 
 function moveImage(editor, position, direction) {
     if (typeof position !== 'number') return false;
@@ -76,7 +98,11 @@ function imageNodeView() {
         tools.className = 'editor-image-tools';
         tools.setAttribute('role', 'toolbar');
         tools.setAttribute('aria-label', 'Opciones de la imagen');
-        tools.addEventListener('mousedown', (event) => event.preventDefault());
+        tools.addEventListener('mousedown', (event) => {
+            if (!(event.target instanceof HTMLInputElement)) {
+                event.preventDefault();
+            }
+        });
         figure.append(tools);
 
         const controls = [];
@@ -101,9 +127,36 @@ function imageNodeView() {
             if (typeof position !== 'number') return;
             instance.chain().focus().setNodeSelection(position).updateAttributes('image', attributes).run();
         };
+        const updateScale = (value) => {
+            const position = getPos();
+            if (typeof position !== 'number') return;
+            const { state, view } = instance;
+            view.dispatch(state.tr.setNodeMarkup(position, undefined, { ...node.attrs, scale: value, size: null }));
+        };
+        const currentScale = () => node.attrs.scale ?? sizePercents[node.attrs.size] ?? 100;
 
         imageSizes.forEach(([value, label]) => {
-            addControl(label, `Tamaño ${label.toLowerCase()}`, () => (node.attrs.size ?? 'medium') === value, () => selectImage({ size: value }));
+            const percent = sizePercents[value];
+            addControl(label, `Tamaño ${label.toLowerCase()}`, () => currentScale() === percent, () => selectImage({ scale: percent, size: null }));
+        });
+        addSeparator();
+        const scaleControl = document.createElement('label');
+        scaleControl.className = 'editor-image-scale';
+        scaleControl.title = 'Ancho de la imagen';
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = '10';
+        slider.max = '100';
+        slider.step = '1';
+        slider.setAttribute('aria-label', 'Ancho de la imagen en porcentaje');
+        const scaleValue = document.createElement('span');
+        scaleValue.className = 'editor-image-scale-value';
+        scaleControl.append(slider, scaleValue);
+        tools.append(scaleControl);
+        slider.addEventListener('input', () => {
+            const value = Number(slider.value);
+            scaleValue.textContent = `${value} %`;
+            updateScale(value);
         });
         addSeparator();
         imageFloats.forEach(([value, label]) => {
@@ -116,13 +169,27 @@ function imageNodeView() {
         const render = () => {
             if (image.getAttribute('src') !== node.attrs.src) image.src = node.attrs.src;
             image.alt = node.attrs.alt || '';
+            const scaled = Number.isFinite(node.attrs.scale);
+            const pixelated = Boolean(node.attrs.pixelated) || isPixelArt(image);
             figure.classList.remove(...sizeClasses, ...floatClasses);
-            if (node.attrs.size) figure.classList.add(`img-${node.attrs.size}`);
+            if (!scaled && node.attrs.size) figure.classList.add(`img-${node.attrs.size}`);
             if (node.attrs.float) figure.classList.add(`img-${node.attrs.float}`);
+            if (scaled) {
+                figure.style.width = `${node.attrs.scale}%`;
+                const natural = Number.isFinite(node.attrs.width) ? `, ${node.attrs.width}px` : '';
+                figure.style.maxWidth = pixelated ? '100%' : `min(100%, 44rem${natural})`;
+            } else {
+                figure.style.width = '';
+                figure.style.maxWidth = '';
+            }
+            image.classList.toggle('img-pixelated', pixelated);
+            slider.value = String(currentScale());
+            scaleValue.textContent = `${currentScale()} %`;
             controls.forEach(({ button, isActive }) => {
                 if (isActive) button.setAttribute('aria-pressed', String(isActive()));
             });
         };
+        image.addEventListener('load', render);
         render();
 
         return {
@@ -137,6 +204,7 @@ function imageNodeView() {
             deselectNode: () => figure.classList.remove('is-active'),
             stopEvent: (event) => tools.contains(event.target),
             ignoreMutation: () => true,
+            destroy: () => image.removeEventListener('load', render),
         };
     };
 }
@@ -146,12 +214,28 @@ const localImages = Image.extend({
         return [{ tag: 'img[src^="/media/"]' }];
     },
     addAttributes() {
+        const dimension = {
+            default: null,
+            parseHTML: (element, name) => {
+                const value = Number.parseInt(element.getAttribute(name) ?? '', 10);
+                return Number.isFinite(value) ? value : null;
+            },
+        };
+
         return {
             src: { default: null },
             alt: { default: null },
             title: { default: null },
-            width: { default: null },
-            height: { default: null },
+            width: {
+                ...dimension,
+                parseHTML: (element) => dimension.parseHTML(element, 'width'),
+                renderHTML: (attributes) => (attributes.width ? { width: attributes.width } : {}),
+            },
+            height: {
+                ...dimension,
+                parseHTML: (element) => dimension.parseHTML(element, 'height'),
+                renderHTML: (attributes) => (attributes.height ? { height: attributes.height } : {}),
+            },
             size: {
                 default: null,
                 parseHTML: (element) => imageSizes.find(([value]) => element.classList.contains(`img-${value}`))?.[0] ?? null,
@@ -164,6 +248,19 @@ const localImages = Image.extend({
                     return element.classList.contains('img-right') ? 'right' : null;
                 },
                 renderHTML: (attributes) => (attributes.float ? { class: `img-${attributes.float}` } : {}),
+            },
+            scale: {
+                default: null,
+                parseHTML: (element) => {
+                    const match = /(?:^|;)\s*width:\s*(\d+)%/.exec(element.getAttribute('style') ?? '');
+                    return match ? Number(match[1]) : null;
+                },
+                renderHTML: (attributes) => (Number.isFinite(attributes.scale) ? { style: `width: ${attributes.scale}%` } : {}),
+            },
+            pixelated: {
+                default: null,
+                parseHTML: (element) => (element.classList.contains('img-pixelated') ? true : null),
+                renderHTML: (attributes) => (attributes.pixelated ? { class: 'img-pixelated' } : {}),
             },
         };
     },
@@ -344,11 +441,20 @@ function activateEditor(root) {
             for (const file of files) {
                 const alt = await openPrompt('Describe la imagen (deja vacío si es decorativa):');
                 if (alt === null) continue;
+                const dimensions = await measureImage(file);
                 const src = await uploadImage(root.dataset.upload, file, (progress) => {
                     feedback.textContent = `Subiendo imagen: ${progress} %`;
                 });
                 const at = uploadKey.getState(editor.state);
-                editor.chain().focus().insertContentAt(at, { type: 'image', attrs: { src, alt: alt.slice(0, 255) } }).run();
+                const attrs = { src, alt: alt.slice(0, 255) };
+                if (dimensions) {
+                    attrs.width = dimensions.width;
+                    attrs.height = dimensions.height;
+                    if (dimensions.width <= pixelArtLimit && dimensions.height <= pixelArtLimit) {
+                        attrs.pixelated = true;
+                    }
+                }
+                editor.chain().focus().insertContentAt(at, { type: 'image', attrs }).run();
             }
             feedback.textContent = 'Carga de imágenes completada.';
         } catch (error) {

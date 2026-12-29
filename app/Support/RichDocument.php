@@ -23,11 +23,19 @@ class RichDocument
 
     private const BLOCKS = ['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'codeBlock', 'horizontalRule', 'image'];
 
-    /** Tamaños admitidos para las imágenes del editor. */
+    /** Tamaños admitidos para las imágenes del editor (preajustes heredados). */
     private const IMAGE_SIZES = [null, 'small', 'medium', 'large', 'full'];
 
     /** Flotados admitidos: a la izquierda o a la derecha del texto, o ninguno. */
     private const IMAGE_FLOATS = [null, 'left', 'right'];
+
+    /** Porcentaje mínimo y máximo del ancho disponible para una imagen. */
+    private const IMAGE_SCALE_MIN = 10;
+
+    private const IMAGE_SCALE_MAX = 100;
+
+    /** Lado máximo original de una imagen subida, en píxeles. */
+    private const IMAGE_MAX_DIMENSION = 8000;
 
     private const TAGS = [
         'paragraph' => 'p', 'blockquote' => 'blockquote', 'bulletList' => 'ul', 'orderedList' => 'ol',
@@ -173,10 +181,18 @@ class RichDocument
         if (! is_string($src) || preg_match('~\A/media/([a-f0-9-]{36})\z~', $src, $match) !== 1 || ! Str::isUuid($match[1])) {
             $this->invalid();
         }
-        $this->attrs($attrs, ['src', 'alt', 'title', 'width', 'height', 'size', 'float'], is_string($alt) && Str::length($alt) <= 255
-            && ($attrs['title'] ?? null) === null && ($attrs['width'] ?? null) === null && ($attrs['height'] ?? null) === null
+        $width = $attrs['width'] ?? null;
+        $height = $attrs['height'] ?? null;
+        $scale = $attrs['scale'] ?? null;
+        $dimension = fn (mixed $value): bool => $value === null
+            || (is_int($value) && $value >= 1 && $value <= self::IMAGE_MAX_DIMENSION);
+        $this->attrs($attrs, ['src', 'alt', 'title', 'width', 'height', 'size', 'float', 'scale', 'pixelated'], is_string($alt) && Str::length($alt) <= 255
+            && ($attrs['title'] ?? null) === null
+            && $dimension($width) && $dimension($height)
             && in_array($attrs['size'] ?? null, self::IMAGE_SIZES, true)
-            && in_array($attrs['float'] ?? null, self::IMAGE_FLOATS, true));
+            && in_array($attrs['float'] ?? null, self::IMAGE_FLOATS, true)
+            && ($scale === null || (is_int($scale) && $scale >= self::IMAGE_SCALE_MIN && $scale <= self::IMAGE_SCALE_MAX))
+            && (($attrs['pixelated'] ?? null) === null || is_bool($attrs['pixelated'])));
         $media[] = $match[1];
     }
 
@@ -255,8 +271,12 @@ class RichDocument
         $classes = [];
         $size = $attrs['size'] ?? null;
         $float = $attrs['float'] ?? null;
+        $scale = $attrs['scale'] ?? null;
+        $width = $attrs['width'] ?? null;
+        $height = $attrs['height'] ?? null;
+        $pixelated = ($attrs['pixelated'] ?? null) === true;
 
-        if (is_string($size) && in_array($size, self::IMAGE_SIZES, true)) {
+        if ($scale === null && is_string($size) && in_array($size, self::IMAGE_SIZES, true)) {
             $classes[] = 'img-'.$size;
         }
 
@@ -264,9 +284,22 @@ class RichDocument
             $classes[] = 'img-'.$float;
         }
 
-        $class = $classes === [] ? '' : ' class="'.e(implode(' ', $classes)).'"';
+        if ($pixelated) {
+            $classes[] = 'img-pixelated';
+        }
 
-        return '<img loading="lazy"'.$class.' src="'.e(($staff ? '/admin' : '').$attrs['src']).'" alt="'.e($attrs['alt'] ?? '').'">';
+        $style = '';
+        if (is_int($scale) && $scale >= self::IMAGE_SCALE_MIN && $scale <= self::IMAGE_SCALE_MAX) {
+            $natural = is_int($width) && $width >= 1 && $width <= self::IMAGE_MAX_DIMENSION;
+            $max = ! $pixelated && $natural ? 'min(100%, '.$width.'px)' : '100%';
+            $style = ' style="width: '.$scale.'%; max-width: '.$max.';"';
+        }
+
+        $class = $classes === [] ? '' : ' class="'.e(implode(' ', $classes)).'"';
+        $dimensions = (is_int($width) && $width >= 1 && $width <= self::IMAGE_MAX_DIMENSION ? ' width="'.$width.'"' : '')
+            .(is_int($height) && $height >= 1 && $height <= self::IMAGE_MAX_DIMENSION ? ' height="'.$height.'"' : '');
+
+        return '<img loading="lazy"'.$class.$style.$dimensions.' src="'.e(($staff ? '/admin' : '').$attrs['src']).'" alt="'.e($attrs['alt'] ?? '').'">';
     }
 
     /** @param array<string, mixed> $attrs */
