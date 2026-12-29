@@ -880,7 +880,7 @@ body.editor-resizing { user-select: none; }
     .editor-image.img-left, .editor-image.img-right { float: none; clear: none; max-width: 100%; margin: 1rem auto !important; }
     .rich-text img.img-small, .rich-text img.img-medium, .rich-text img.img-large,
     .editor-image.img-small, .editor-image.img-medium, .editor-image.img-large,
-    .rich-text img[style*="width"], .editor-image[style*="width"] { width: 100% !important; }
+    .rich-text img:not(.img-pixelated)[style*="width"], .editor-image:not(.img-pixelated)[style*="width"] { width: 100% !important; }
     .rich-text img.img-small, .rich-text img.img-medium, .rich-text img.img-large,
     .editor-image.img-small, .editor-image.img-medium, .editor-image.img-large { max-width: 100%; }
 }
