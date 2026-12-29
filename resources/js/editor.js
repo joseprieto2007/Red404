@@ -2,7 +2,7 @@ import { Editor, Extension } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Highlight from '@tiptap/extension-highlight';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { NodeSelection, Plugin, PluginKey } from '@tiptap/pm/state';
 import { highlightCode, openPrompt } from './rich-text.js';
 
 const uploadKey = new PluginKey('red404-upload');
@@ -23,9 +23,164 @@ const uploadPosition = Extension.create({
     },
 });
 
+const imageSizes = [
+    ['small', 'Pequeña'],
+    ['medium', 'Mediana'],
+    ['large', 'Grande'],
+    ['full', 'Completa'],
+];
+const imageFloats = [
+    [null, 'Centrada'],
+    ['left', 'Izquierda'],
+    ['right', 'Derecha'],
+];
+
+const sizeClasses = imageSizes.map(([value]) => `img-${value}`);
+const floatClasses = imageFloats.filter(([value]) => value !== null).map(([value]) => `img-${value}`);
+
+function moveImage(editor, position, direction) {
+    if (typeof position !== 'number') return false;
+    const { state } = editor;
+    const node = state.doc.nodeAt(position);
+    if (!node) return false;
+    const $position = state.doc.resolve(position);
+    const parent = $position.parent;
+    let index = -1;
+    let offset = $position.start();
+    for (let i = 0; i < parent.childCount; i++) {
+        if (offset === position) { index = i; break; }
+        offset += parent.child(i).nodeSize;
+    }
+    if (index === -1 || index + direction < 0 || index + direction >= parent.childCount) return false;
+    const from = position;
+    const to = position + node.nodeSize;
+    const neighbour = direction < 0 ? parent.child(index - 1) : parent.child(index + 1);
+    const insertAt = direction < 0 ? from - neighbour.nodeSize : from + neighbour.nodeSize;
+    const transaction = state.tr.delete(from, to).insert(insertAt, node);
+    transaction.setSelection(NodeSelection.create(transaction.doc, insertAt));
+    editor.view.dispatch(transaction);
+    editor.view.focus();
+    return true;
+}
+
+function imageNodeView() {
+    return ({ node, getPos, editor: instance }) => {
+        const figure = document.createElement('figure');
+        figure.className = 'editor-image';
+        figure.contentEditable = 'false';
+
+        const image = document.createElement('img');
+        figure.append(image);
+
+        const tools = document.createElement('div');
+        tools.className = 'editor-image-tools';
+        tools.setAttribute('role', 'toolbar');
+        tools.setAttribute('aria-label', 'Opciones de la imagen');
+        tools.addEventListener('mousedown', (event) => event.preventDefault());
+        figure.append(tools);
+
+        const controls = [];
+        const addControl = (label, hint, isActive, press) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.title = hint;
+            button.setAttribute('aria-label', hint);
+            button.addEventListener('click', press);
+            tools.append(button);
+            controls.push({ button, isActive });
+        };
+        const addSeparator = () => {
+            const separator = document.createElement('span');
+            separator.className = 'editor-image-tools-sep';
+            separator.setAttribute('aria-hidden', 'true');
+            tools.append(separator);
+        };
+        const selectImage = (attributes) => {
+            const position = getPos();
+            if (typeof position !== 'number') return;
+            instance.chain().focus().setNodeSelection(position).updateAttributes('image', attributes).run();
+        };
+
+        imageSizes.forEach(([value, label]) => {
+            addControl(label, `Tamaño ${label.toLowerCase()}`, () => (node.attrs.size ?? 'medium') === value, () => selectImage({ size: value }));
+        });
+        addSeparator();
+        imageFloats.forEach(([value, label]) => {
+            addControl(label, `Imagen ${value === null ? 'centrada' : `a la ${label.toLowerCase()}`}`, () => (node.attrs.float ?? null) === value, () => selectImage({ float: value }));
+        });
+        addSeparator();
+        addControl('↑', 'Mover la imagen una posición hacia arriba', null, () => moveImage(instance, getPos(), -1));
+        addControl('↓', 'Mover la imagen una posición hacia abajo', null, () => moveImage(instance, getPos(), 1));
+
+        const render = () => {
+            if (image.getAttribute('src') !== node.attrs.src) image.src = node.attrs.src;
+            image.alt = node.attrs.alt || '';
+            figure.classList.remove(...sizeClasses, ...floatClasses);
+            if (node.attrs.size) figure.classList.add(`img-${node.attrs.size}`);
+            if (node.attrs.float) figure.classList.add(`img-${node.attrs.float}`);
+            controls.forEach(({ button, isActive }) => {
+                if (isActive) button.setAttribute('aria-pressed', String(isActive()));
+            });
+        };
+        render();
+
+        return {
+            dom: figure,
+            update: (updatedNode) => {
+                if (updatedNode.type !== node.type) return false;
+                node = updatedNode;
+                render();
+                return true;
+            },
+            selectNode: () => figure.classList.add('is-active'),
+            deselectNode: () => figure.classList.remove('is-active'),
+            stopEvent: (event) => tools.contains(event.target),
+            ignoreMutation: () => true,
+        };
+    };
+}
+
 const localImages = Image.extend({
     parseHTML() {
         return [{ tag: 'img[src^="/media/"]' }];
+    },
+    addAttributes() {
+        return {
+            src: { default: null },
+            alt: { default: null },
+            title: { default: null },
+            width: { default: null },
+            height: { default: null },
+            size: {
+                default: null,
+                parseHTML: (element) => imageSizes.find(([value]) => element.classList.contains(`img-${value}`))?.[0] ?? null,
+                renderHTML: (attributes) => (attributes.size ? { class: `img-${attributes.size}` } : {}),
+            },
+            float: {
+                default: null,
+                parseHTML: (element) => {
+                    if (element.classList.contains('img-left')) return 'left';
+                    return element.classList.contains('img-right') ? 'right' : null;
+                },
+                renderHTML: (attributes) => (attributes.float ? { class: `img-${attributes.float}` } : {}),
+            },
+        };
+    },
+    addNodeView() {
+        return imageNodeView();
+    },
+    addKeyboardShortcuts() {
+        const move = (direction) => ({ editor }) => {
+            const { selection } = editor.state;
+            if (selection.node?.type.name !== 'image') return false;
+            return moveImage(editor, selection.from, direction);
+        };
+
+        return {
+            'Alt-ArrowUp': move(-1),
+            'Alt-ArrowDown': move(1),
+        };
     },
 });
 

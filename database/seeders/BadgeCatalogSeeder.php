@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Badge;
 use App\Models\BadgeFamily;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BadgeCatalogSeeder extends Seeder
@@ -36,6 +37,7 @@ class BadgeCatalogSeeder extends Seeder
             'family_id' => null,
             'sort_order' => 1,
             'icon_svg' => $this->icon('star'),
+            'icon_path' => $this->seedImage('usuario-precursor.webp'),
         ]);
 
         $this->upsertBadge('Equipo Oficial', [
@@ -48,12 +50,13 @@ class BadgeCatalogSeeder extends Seeder
             'family_id' => null,
             'sort_order' => 0,
             'icon_svg' => $this->icon('shield'),
+            'icon_path' => $this->seedImage('equipo-oficial.webp'),
         ]);
 
         $levels = [
-            ['name' => 'La chispa inicial', 'description' => 'Toda comunidad comienza con una voz. Se otorga al publicar 3 posts y dar el primer paso para abrir la conversación en Red404.', 'color' => '#C67842', 'rule_value' => 3, 'sort_order' => 2, 'icon' => 'spark'],
-            ['name' => 'Tejedor de ideas', 'description' => 'Tus palabras ya conectan preguntas, experiencias y respuestas. Se otorga al publicar 10 posts que aporten valor a la conversación.', 'color' => '#748EB2', 'rule_value' => 10, 'sort_order' => 3, 'icon' => 'nodes'],
-            ['name' => 'Faro de la comunidad', 'description' => 'Tu constancia orienta a quienes llegan después. Se otorga al publicar 25 posts y convertir tu experiencia en conocimiento compartido.', 'color' => '#E5A322', 'rule_value' => 25, 'sort_order' => 4, 'icon' => 'beacon'],
+            ['name' => 'La chispa inicial', 'description' => 'Toda comunidad comienza con una voz. Se otorga al publicar 3 posts y dar el primer paso para abrir la conversación en Red404.', 'color' => '#C67842', 'rule_value' => 3, 'sort_order' => 2, 'icon' => 'spark', 'image' => 'nivel-chispa.webp'],
+            ['name' => 'Tejedor de ideas', 'description' => 'Tus palabras ya conectan preguntas, experiencias y respuestas. Se otorga al publicar 10 posts que aporten valor a la conversación.', 'color' => '#748EB2', 'rule_value' => 10, 'sort_order' => 3, 'icon' => 'nodes', 'image' => 'nivel-tejedor.webp'],
+            ['name' => 'Faro de la comunidad', 'description' => 'Tu constancia orienta a quienes llegan después. Se otorga al publicar 25 posts y convertir tu experiencia en conocimiento compartido.', 'color' => '#E5A322', 'rule_value' => 25, 'sort_order' => 4, 'icon' => 'beacon', 'image' => 'nivel-faro.webp'],
         ];
 
         foreach ($levels as $level) {
@@ -67,6 +70,7 @@ class BadgeCatalogSeeder extends Seeder
                 'family_id' => $family->id,
                 'sort_order' => $level['sort_order'],
                 'icon_svg' => $this->icon($level['icon']),
+                'icon_path' => $this->seedImage($level['image']),
             ]);
         }
     }
@@ -76,8 +80,22 @@ class BadgeCatalogSeeder extends Seeder
     {
         Badge::query()->updateOrCreate(
             ['name' => $name],
-            ['slug' => Str::slug($name), ...$attributes, 'is_active' => true, 'icon_path' => null],
+            ['slug' => Str::slug($name), 'is_active' => true, 'icon_path' => null, ...$attributes],
         );
+    }
+
+    private function seedImage(string $filename): string
+    {
+        $contents = file_get_contents(database_path('seeders/assets/badges/'.$filename));
+
+        if ($contents === false) {
+            throw new \RuntimeException("No se pudo leer la imagen de insignia: {$filename}");
+        }
+
+        $path = 'badges/'.$filename;
+        Storage::disk('local')->put($path, $contents);
+
+        return $path;
     }
 
     private function icon(string $type): string

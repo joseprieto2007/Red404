@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class EvaluateBadgeConditions
 {
-    public function __construct(private EvaluateBadgeFamilies $families) {}
+    public function __construct(private EvaluateBadgeFamilies $families, private NotifyBadgeAward $notify) {}
 
     /**
      * Evaluate only the conditions affected by the event that just occurred.
@@ -135,6 +135,7 @@ class EvaluateBadgeConditions
                 'updated_at' => now(),
             ]);
             $this->recordHistory($user, $badge, 'awarded');
+            $this->notify->forUser($user, $badge);
         }
     }
 

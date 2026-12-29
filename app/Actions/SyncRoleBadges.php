@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class SyncRoleBadges
 {
+    public function __construct(private NotifyBadgeAward $notify) {}
+
     public function forUser(User $user): void
     {
         if (! $user->isActive()) {
@@ -34,7 +36,13 @@ class SyncRoleBadges
 
         if ($roleBadges->isNotEmpty()) {
             $missing = $roleBadges->diff($user->badges()->pluck('badges.id'));
-            $user->badges()->attach($missing->values()->all(), ['awarded_at' => now(), 'source' => 'role']);
+            if ($missing->isNotEmpty()) {
+                $user->badges()->attach($missing->values()->all(), ['awarded_at' => now(), 'source' => 'role']);
+                Badge::query()->whereKey($missing)->get()
+                    ->each(function (Badge $badge) use ($user): void {
+                        $this->notify->forUser($user, $badge);
+                    });
+            }
         }
     }
 

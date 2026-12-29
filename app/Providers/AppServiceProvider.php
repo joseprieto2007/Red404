@@ -111,7 +111,7 @@ class AppServiceProvider extends ServiceProvider
         );
 
         Password::defaults(function (): Password {
-            $password = Password::min(12)->rules([
+            $password = Password::min(10)->rules([
                 function (string $attribute, mixed $value, Closure $fail): void {
                     if (is_string($value) && (strlen($value) > 72 || str_contains($value, "\0"))) {
                         $fail('La contraseña supera el tamaño permitido o contiene un carácter nulo.');

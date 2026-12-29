@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ForumCatalogSeeder::class,
             BadgeCatalogSeeder::class,
+            SystemAnnouncementSeeder::class,
             InitialAdministratorSeeder::class,
         ]);
     }

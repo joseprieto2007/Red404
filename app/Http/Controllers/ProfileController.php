@@ -71,18 +71,25 @@ class ProfileController extends Controller
         $user->load(['badges' => fn ($badges) => $badges->withCount('users')->where('is_active', true)->orderBy('sort_order')->orderBy('id')]);
         $badgeCelebration = null;
         if ($isOwnProfile) {
-            $badgeNotification = $request->user()->notifications()
+            $unreadBadgeNotifications = $request->user()->notifications()
                 ->where('type', 'badge-level')
                 ->whereNull('read_at')
                 ->latest('created_at')
-                ->first();
-            $badge = $badgeNotification === null
-                ? null
-                : $user->badges->firstWhere('id', $badgeNotification->data['badge_id'] ?? null);
+                ->limit(20)
+                ->get();
 
-            if ($badgeNotification !== null && $badge !== null) {
+            foreach ($unreadBadgeNotifications as $badgeNotification) {
+                $badge = $user->badges->firstWhere('id', $badgeNotification->data['badge_id'] ?? null);
+
+                if ($badge === null) {
+                    $badgeNotification->markAsRead();
+
+                    continue;
+                }
+
                 $badgeCelebration = $badge;
                 $badgeNotification->markAsRead();
+                break;
             }
         }
         $following = ! $isOwnProfile

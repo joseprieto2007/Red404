@@ -34,10 +34,10 @@
                     <div @class(['auth-field', 'auth-field-wide' => $mode === 'register'])><label for="email">Correo electrónico</label><input type="email" id="email" name="email" value="{{ old('email', $mode === 'reset' ? request()->string('email') : '') }}" autocomplete="{{ $mode === 'login' ? 'username' : 'email' }}" maxlength="255" required></div>
                 @endif
                 @if($mode !== 'forgot')
-                    <x-password-field class="auth-field auth-field-wide" :autocomplete="in_array($mode, ['register', 'reset']) ? 'new-password' : 'current-password'" />
+                    <x-password-field class="auth-field auth-field-wide" :autocomplete="in_array($mode, ['register', 'reset']) ? 'new-password' : 'current-password'" :minlength="$mode === 'register' ? 10 : null" />
                 @endif
                 @if(in_array($mode, ['register', 'reset']))
-                    <x-password-field class="auth-field auth-field-wide" name="password_confirmation" label="Repite la contraseña" autocomplete="new-password" />
+                    <x-password-field class="auth-field auth-field-wide" name="password_confirmation" label="Repite la contraseña" autocomplete="new-password" :minlength="$mode === 'register' ? 10 : null" />
                 @endif
                 @if($mode === 'login')
                     <label><input type="checkbox" name="remember" value="1"> Recordarme</label>

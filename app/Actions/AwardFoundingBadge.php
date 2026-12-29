@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 
 class AwardFoundingBadge
 {
+    public function __construct(private NotifyBadgeAward $notify) {}
+
     public function forUser(User $user): void
     {
         DB::transaction(function () use ($user): void {
@@ -19,6 +21,7 @@ class AwardFoundingBadge
 
             $accountNumber = User::query()
                 ->where('id', '<=', $user->id)
+                ->where('username', '!=', User::SYSTEM_USERNAME)
                 ->lockForUpdate()
                 ->count();
 
@@ -26,7 +29,7 @@ class AwardFoundingBadge
                 return;
             }
 
-            DB::table('badge_user')->insertOrIgnore([
+            $awarded = DB::table('badge_user')->insertOrIgnore([
                 'badge_id' => $badge->id,
                 'user_id' => $user->id,
                 'awarded_by' => null,
@@ -35,6 +38,10 @@ class AwardFoundingBadge
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            if ($awarded > 0) {
+                $this->notify->forUser($user, $badge);
+            }
         });
     }
 }

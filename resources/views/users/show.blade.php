@@ -1,7 +1,7 @@
 <x-layout :title="$user->name">
     <div class="profile-layout">
         <aside class="profile-sidebar" aria-label="Información del perfil">
-            <x-author :user="$user" large />
+            <x-author :user="$user" large :avatar-edit-url="$isOwnProfile ? route('account.edit') : null" />
             @php
                 $userRole = $user->roleModel();
             @endphp

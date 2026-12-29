@@ -45,6 +45,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public const CARD_COLUMNS = ['id', 'name', 'username', 'role', 'avatar_path'];
 
+    public const SYSTEM_USERNAME = 'red404';
+
     public const ROLE_USER = 'user';
 
     public const ROLE_MODERATOR = 'moderator';

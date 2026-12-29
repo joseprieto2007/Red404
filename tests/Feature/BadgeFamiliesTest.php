@@ -1,11 +1,14 @@
 <?php
 
+use App\Actions\AwardFoundingBadge;
 use App\Actions\EvaluateBadgeConditions;
+use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
 use App\Models\BadgeFamily;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 function familyBadge(BadgeFamily $family, string $name, int $requirement, bool $active = true): Badge
 {
@@ -53,6 +56,53 @@ test('the founding badge is assigned only to the first twenty-five accounts', fu
 
     $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $twentyFifth->id, 'source' => 'milestone']);
     $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id, 'user_id' => $twentySixth->id]);
+    expect($twentyFifth->notifications()->where('type', 'badge-level')->whereNull('read_at')->count())->toBe(1)
+        ->and($twentySixth->notifications()->where('type', 'badge-level')->count())->toBe(0);
+});
+
+test('gaining a role badge queues a profile celebration', function () {
+    $user = User::factory()->create();
+    $badge = Badge::factory()->create([
+        'name' => 'Equipo Oficial',
+        'rule_type' => 'role',
+        'rule_values' => ['administrator'],
+        'is_permanent' => true,
+    ]);
+
+    $sync = app(SyncRoleBadges::class);
+    $sync->forUser($user);
+    expect($user->badges()->whereKey($badge->id)->exists())->toBeFalse();
+
+    $user->forceFill(['role' => User::ROLE_ADMINISTRATOR])->save();
+    $sync->forUser($user);
+
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $user->id, 'source' => 'role']);
+    expect($user->notifications()->where('type', 'badge-level')->whereNull('read_at')->count())->toBe(1);
+});
+
+test('a stale badge celebration is dismissed so newer badges still appear', function () {
+    $user = User::factory()->create();
+    $badge = Badge::factory()->create(['name' => 'Insignia vigente']);
+    $user->badges()->attach($badge->id, ['awarded_at' => now(), 'source' => 'manual']);
+    $staleNotification = $user->notifications()->create([
+        'id' => Str::uuid()->toString(),
+        'type' => 'badge-level',
+        'data' => ['badge_id' => 999999, 'badge_name' => 'Insignia eliminada'],
+    ]);
+    $currentNotification = $user->notifications()->create([
+        'id' => Str::uuid()->toString(),
+        'type' => 'badge-level',
+        'data' => ['badge_id' => $badge->id, 'badge_name' => $badge->name],
+    ]);
+    $currentNotification->forceFill(['created_at' => now()->subMinute()])->save();
+
+    $this->actingAs($user)->get(route('users.show', $user))
+        ->assertOk()
+        ->assertSee('data-badge-celebration', escape: false)
+        ->assertSeeText($badge->name);
+
+    expect($staleNotification->fresh()->read_at)->not->toBeNull()
+        ->and($currentNotification->fresh()->read_at)->not->toBeNull();
 });
 
 test('a new family badge inherits the family condition through the existing badge form', function () {
