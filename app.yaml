@@ -39,22 +39,3 @@ volumes:
 
 scaling:
   mode: single_concurrency
-
-jobs:
-  - name: migrate
-    trigger: pre-deployment
-    action:
-      execute:
-        command: migrate
-
-  - name: seed
-    trigger: post-deployment
-    action:
-      execute:
-        command: seed
-
-  - name: scheduler
-    trigger: "*/15 * * * *"
-    action:
-      execute:
-        command: schedule
