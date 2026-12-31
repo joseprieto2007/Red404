@@ -123,4 +123,21 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Initial Administrator Seeder
+    |--------------------------------------------------------------------------
+    |
+    | Optional account created by the database seeder when these credentials
+    | are provided through the environment.
+    |
+    */
+
+    'initial_administrator' => [
+        'email' => env('INITIAL_ADMIN_EMAIL'),
+        'password' => env('INITIAL_ADMIN_PASSWORD'),
+        'name' => env('INITIAL_ADMIN_NAME', 'Administrador inicial'),
+        'username' => env('INITIAL_ADMIN_USERNAME', 'admin'),
+    ],
+
 ];
