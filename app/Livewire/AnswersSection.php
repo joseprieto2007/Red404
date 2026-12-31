@@ -197,18 +197,6 @@ class AnswersSection extends Component
         $this->composerAnswerId = null;
     }
 
-    /** @param array<string, int> $keys */
-    private function toggleMembership(string $table, array $keys): void
-    {
-        if (DB::table($table)->where($keys)->exists()) {
-            DB::table($table)->where($keys)->delete();
-
-            return;
-        }
-
-        DB::table($table)->insertOrIgnore($keys);
-    }
-
     public function render(): View
     {
         $post = Post::visible()->findOrFail($this->postId);

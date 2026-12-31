@@ -148,7 +148,10 @@ class SystemAnnouncementSeeder extends Seeder
         $system->syncRoles([self::ROLE_NAME]);
     }
 
-    /** @param list<string> $tags */
+    /**
+     * @param  array<string, mixed>  $document
+     * @param  list<string>  $tags
+     */
     private function saveAnnouncement(User $system, Category $category, string $title, array $document, string $plainText, array $tags): Post
     {
         app(RichDocument::class)->parse(json_encode($document, JSON_THROW_ON_ERROR));
@@ -248,6 +251,10 @@ class SystemAnnouncementSeeder extends Seeder
         return $media;
     }
 
+    /**
+     * @param  array{file: string, alt: string, width: int, height: int}  $meta
+     * @return array<string, mixed>
+     */
     private function welcomeImage(array $meta, MediaUpload $image, int $scale = 92): array
     {
         return ['type' => 'image', 'attrs' => [
@@ -259,7 +266,10 @@ class SystemAnnouncementSeeder extends Seeder
         ]];
     }
 
-    /** @param array<string, MediaUpload> $images */
+    /**
+     * @param  array<string, MediaUpload>  $images
+     * @return array<string, mixed>
+     */
     private function welcomeDocument(array $images): array
     {
         $paragraph = static fn (string $text): array => ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $text]]];
@@ -315,6 +325,7 @@ class SystemAnnouncementSeeder extends Seeder
     /**
      * @param  Collection<string, Badge>  $badges
      * @param  array<string, MediaUpload>  $images
+     * @return array<string, mixed>
      */
     private function badgesDocument(Collection $badges, array $images): array
     {

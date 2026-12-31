@@ -5,6 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Spatie\Permission\Models\Role as SpatieRole;
 
+/**
+ * @property string|null $label
+ * @property string|null $post_color
+ * @property bool $post_color_enabled
+ */
 #[Fillable(['name', 'label', 'description', 'color', 'post_color_enabled', 'post_color', 'guard_name', 'sort_order'])]
 class Role extends SpatieRole
 {

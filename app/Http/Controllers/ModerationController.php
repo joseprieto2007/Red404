@@ -139,7 +139,7 @@ class ModerationController extends Controller
         foreach ($input['selected'] as $postId) {
             if ($input['action'] === 'delete') {
                 Gate::forUser($request->user())->authorize('administer', User::class);
-                Post::withTrashed()->findOrFail($postId)->forceDelete();
+                Post::withTrashed()->whereKey($postId)->firstOrFail()->forceDelete();
                 $log->record($request->user(), 'post', $postId, 'delete', $input['reason']);
 
                 continue;
