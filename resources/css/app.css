@@ -1258,3 +1258,218 @@ summary { color: var(--link); cursor: pointer; }
     text-align: center;
 }
 .table-empty .ui-icon { width: 1.5rem; height: 1.5rem; color: var(--muted); }
+
+/* Mejoras específicas para teléfono: este bloque solo se aplica en pantallas de máximo 480px. */
+@media (max-width: 30rem) {
+    .shell { padding-inline: .9rem; }
+    .site-main { padding-top: 1.1rem; padding-bottom: 2.5rem; }
+    h1 { font-size: 1.55rem; }
+
+    /* Barra superior */
+    .site-header nav.shell { gap: .35rem .5rem; padding-block: .55rem; }
+    .site-header nav > a:not(.header-profile-trigger) {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.4rem;
+        padding-inline: .35rem;
+    }
+    .header-profile-trigger { width: 2.75rem; height: 2.75rem; }
+    .header-profile-trigger .avatar { width: 2.4rem; height: 2.4rem; }
+    .email-verification-banner .shell { flex-wrap: wrap; row-gap: .25rem; padding-block: .5rem; }
+    .email-verification-banner a { flex: 1 0 100%; margin-inline-start: 0; }
+
+    /* Portada y jerarquía inicial */
+    .home-intro { padding-block: 1.35rem 1.05rem; }
+    .home-intro .logo { width: min(9.5rem, 50vw); }
+    .home-intro h1 { margin-top: .55rem; font-size: 1.7rem; }
+    .home-intro p { font-size: .95rem; }
+    .home-feed { width: 100%; }
+    .home-feed-layout { gap: 1rem; }
+
+    /* Filtros de la portada en carriles deslizables */
+    .home-category-panel { gap: .75rem; min-width: 0; }
+    .home-filter-panel,
+    .home-sort-panel { padding: .72rem; border-radius: 8px; }
+    .home-filter-panel h2,
+    .home-sort-panel h2 { margin-bottom: .55rem; font-size: .98rem; }
+    .home-category-badges,
+    .home-sort-options {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: .45rem;
+        overflow-x: auto;
+        padding-bottom: .25rem;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .home-category-badges::-webkit-scrollbar,
+    .home-sort-options::-webkit-scrollbar { display: none; }
+    .home-category-badges .category-badge {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 10.25rem;
+        scroll-snap-align: start;
+    }
+    .home-type-badges .category-badge { min-width: 8.75rem; }
+    .home-sort-option {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 8.75rem;
+        justify-content: center;
+        scroll-snap-align: start;
+    }
+
+    /* Encabezado del listado */
+    .feed-heading { gap: .5rem .75rem; }
+    .feed-heading h2 { font-size: 1.35rem; }
+    .feed-heading .button { min-height: 2.5rem; padding-inline: .95rem; }
+
+    /* Tarjetas de publicaciones */
+    .post-list { margin-block: .75rem; }
+    .post-list > .post-row,
+    .publication-list > .post-row { padding-block: .8rem; }
+    .post-row h3 { font-size: 1.04rem; }
+    .post-excerpt { font-size: .875rem; }
+    .post-row-meta { gap: .2rem .5rem; font-size: .75rem; }
+
+    /* Pestañas de perfil y navegación de administración */
+    .profile-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: .25rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .profile-tabs::-webkit-scrollbar { display: none; }
+    .profile-tabs a { flex: 0 0 auto; white-space: nowrap; }
+
+    /* Navegación de Mi cuenta en pastillas deslizables */
+    .account-layout { gap: 1rem; }
+    .account-section { margin-top: .85rem; }
+    .account-nav {
+        display: flex;
+        align-items: center;
+        gap: .45rem;
+        overflow-x: auto;
+        margin-bottom: 1rem;
+        padding-bottom: .55rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .account-nav::-webkit-scrollbar { display: none; }
+    .account-nav .sidebar-label { display: none; }
+    .account-nav ul { display: contents; margin: 0; padding: 0; list-style: none; }
+    .account-nav li { flex: 0 0 auto; }
+    .account-nav a {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        min-height: 2.45rem;
+        padding: .42rem .8rem;
+        border: 1px solid var(--divider);
+        border-radius: 999px;
+        background: var(--surface);
+        white-space: nowrap;
+        font-size: .84rem;
+    }
+    .account-nav a[aria-current="page"] {
+        border-color: var(--action);
+        background: var(--action);
+        color: #fff;
+    }
+    .account-nav a[aria-current="page"] .notification-badge { background: #fff; color: var(--action); }
+    .account-nav .notification-badge { min-width: 1.1rem; height: 1.1rem; font-size: .65rem; }
+    .account-nav-danger a { color: var(--danger); }
+
+    /* Perfil */
+    .author-large .avatar { width: 5rem; height: 5rem; font-size: 1.7rem; }
+    .profile-comment-row { padding-inline: .05rem; }
+
+    /* Detalle de publicación */
+    .post-heading h1 { font-size: clamp(1.45rem, 6.4vw, 1.75rem); }
+    .post-kicker { font-size: .78rem; }
+    .post-tags { flex-wrap: wrap; overflow: visible; white-space: normal; }
+    .post-tags li { max-width: 100%; }
+    .post-footer { gap: .7rem; }
+    .post-footer .discussion-actions { width: 100%; margin-inline-start: 0; }
+    .discussion-action { min-height: 2.35rem; padding-block: .3rem; }
+
+    /* Comentarios anidados */
+    .answer-comments,
+    .comment-list .comment-list { margin-inline-start: 0; padding-inline-start: .7rem; }
+
+    /* Editor y formularios */
+    .composer-form { gap: 1.1rem; }
+    .composer-footer { gap: .75rem; }
+    .composer-actions { width: 100%; margin-inline-start: 0; }
+    .composer-actions .button { flex: 1 1 auto; min-height: 2.7rem; }
+    .editor-toolbar { gap: .1rem; }
+    .editor-toolbar button,
+    .editor-tools select { min-height: 2.5rem; }
+    .account-section .form-stack > button[type="submit"] { width: 100%; min-height: 2.65rem; }
+
+    /* Diálogos en el ancho del teléfono */
+    .standard-dialog-actions,
+    .post-pin-actions { flex-direction: column; align-items: stretch; }
+    .standard-dialog-actions .button,
+    .post-pin-actions .button { width: 100%; }
+
+    /* Tablas administrativas y contenido rico */
+    .table-region,
+    .rich-text .tableWrapper { -webkit-overflow-scrolling: touch; }
+    .table-region :is(th, td) { padding: .65rem .7rem; }
+    .rich-text pre { font-size: .78rem; }
+
+    /* Tabla del catálogo de insignias: convertir filas en tarjetas */
+    .rich-text table.badge-catalog-table,
+    .rich-text table.badge-catalog-table tbody { display: block; }
+    .rich-text table.badge-catalog-table tbody { display: grid; gap: .75rem; }
+    .rich-text table.badge-catalog-table tr {
+        display: grid;
+        gap: .35rem;
+        padding: .8rem;
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+        background: var(--surface);
+    }
+    .rich-text table.badge-catalog-table tr:first-child {
+        padding: .55rem .8rem;
+        background: var(--subtle);
+    }
+    .rich-text table.badge-catalog-table tr:nth-child(2) { display: none; }
+    .rich-text table.badge-catalog-table :is(th, td) {
+        display: block;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: .2rem 0;
+        border: 0;
+        text-align: start;
+    }
+    .rich-text table.badge-catalog-table tr:first-child :is(th, td) { text-align: center; }
+    .rich-text table.badge-catalog-table td:first-child { justify-self: center; padding-bottom: .1rem; }
+    .rich-text table.badge-catalog-table td:nth-child(2) { font-size: 1rem; font-weight: 700; }
+    .rich-text table.badge-catalog-table td:nth-child(2)::before,
+    .rich-text table.badge-catalog-table td:nth-child(3)::before,
+    .rich-text table.badge-catalog-table td:nth-child(4)::before {
+        display: block;
+        margin-bottom: .15rem;
+        color: var(--muted);
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+    .rich-text table.badge-catalog-table td:nth-child(2)::before { content: "Nombre oficial"; }
+    .rich-text table.badge-catalog-table td:nth-child(3)::before { content: "Cómo se consigue"; }
+    .rich-text table.badge-catalog-table td:nth-child(4)::before { content: "Requisito"; }
+
+    /* Administración y notificaciones */
+    .admin-user-summary { flex-wrap: wrap; gap: .75rem; }
+    .admin-user-avatar { width: 4.5rem; height: 4.5rem; font-size: 1.5rem; }
+    .notification-item { padding: .75rem .8rem; }
+
+    /* Pie decorativo */
+    .footer-binary-stage { width: 88vw; padding-top: 2.25rem; }
+}
