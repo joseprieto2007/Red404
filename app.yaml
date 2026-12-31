@@ -17,7 +17,13 @@ env:
   LOCAL_STORAGE_ROOT: "/data"
   LOG_CHANNEL: "stderr"
   LOG_LEVEL: "info"
-  MAIL_MAILER: "log"
+  MAIL_MAILER: "smtp"
+  MAIL_SCHEME: "smtps"
+  MAIL_HOST: "smtp.gmail.com"
+  MAIL_PORT: "465"
+  MAIL_USERNAME: "verify.red404@gmail.com"
+  MAIL_FROM_ADDRESS: "verify.red404@gmail.com"
+  MAIL_FROM_NAME: "Red404"
 
 capabilities:
   database:
