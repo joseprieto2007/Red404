@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 580" width="1040" height="580" role="img" aria-label="Formulario para reportar una publicación en Red404 con motivo, detalle opcional, aviso de privacidad y botones Enviar reporte y Cancelar">
+  <defs>
+    <style>
+      .t { font-family: system-ui, 'Segoe UI', Arial, sans-serif; }
+      .title { font-size: 22px; font-weight: 700; fill: #1f2328; }
+      .h { font-size: 15px; font-weight: 600; fill: #1f2328; }
+      .b { font-size: 13px; fill: #1f2328; }
+      .m { font-size: 12px; fill: #59636e; }
+      .s { font-size: 11px; fill: #59636e; }
+      .label { font-size: 12px; font-weight: 600; fill: #1f2328; }
+      .field { fill: #fff; stroke: #d1d9e0; }
+      .btn { fill: #f6f8fa; stroke: #858e98; }
+      .primary { fill: #0757b5; stroke: #0757b5; }
+      .primary-t { font-size: 13px; font-weight: 600; fill: #fff; }
+      .line { stroke: #d1d9e0; stroke-width: 1; }
+    </style>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 5.5a5.3 5.3 0 0 0-7.5 0l-1 1-1-1a5.3 5.3 0 0 0-7.5 7.5L12 21l8.5-8a5.3 5.3 0 0 0 0-7.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-5 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 1 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 7.5V13m0 3.5h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+  </defs>
+
+  <rect width="1040" height="580" fill="#fff"/>
+
+  <text x="40" y="42" class="t title">Reportar una publicación</text>
+  <text x="40" y="64" class="t m">El formulario se despliega dentro del pie de la publicación o del comentario.</text>
+
+  <!-- Acciones de la publicación -->
+  <rect x="40" y="88" width="632" height="58" rx="7" fill="#fff" stroke="#d1d9e0"/>
+  <use href="#i-heart" x="58" y="110" width="15" height="15" color="#0969da"/>
+  <text x="80" y="122" class="t b" font-size="12" fill="#0969da">Me gusta 12</text>
+  <use href="#i-bookmark" x="164" y="110" width="15" height="15" color="#59636e"/>
+  <text x="186" y="122" class="t b" font-size="12" fill="#59636e">Guardar</text>
+  <use href="#i-link" x="254" y="110" width="15" height="15" color="#59636e"/>
+  <text x="276" y="122" class="t b" font-size="12" fill="#59636e">Copiar enlace</text>
+  <use href="#i-flag" x="388" y="110" width="15" height="15" color="#146637"/>
+  <text x="410" y="122" class="t b" font-size="12" font-weight="700" fill="#146637">Reportar</text>
+  <text x="650" y="122" text-anchor="end" class="t s">Activo</text>
+
+  <!-- Formulario desplegado -->
+  <rect x="40" y="160" width="632" height="330" rx="7" fill="#f6f8fa" stroke="#d1d9e0"/>
+
+  <text x="62" y="194" class="t label">Motivo del reporte</text>
+  <rect x="62" y="204" width="588" height="38" rx="6" fill="#fff" stroke="#0969da"/>
+  <text x="76" y="228" class="t b">Contenido inapropiado</text>
+  <path d="m622 220 7 7 7-7" fill="none" stroke="#59636e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="62" y="268" class="t s">Opciones: Spam · Acoso · Contenido inapropiado · Fuera de tema · Duplicado · Contenido peligroso · Otro motivo</text>
+
+  <text x="62" y="300" class="t label">Detalle (opcional)</text>
+  <rect x="62" y="310" width="588" height="76" rx="6" class="field"/>
+  <text x="76" y="334" class="t m">Puedes incluir enlaces o fragmentos que ayuden a entender el problema.</text>
+  <text x="76" y="354" class="t m">Máximo 2 000 caracteres.</text>
+
+  <text x="62" y="410" class="t s">Solo el equipo de moderación verá quién envió el reporte.</text>
+
+  <rect x="62" y="432" width="132" height="36" rx="6" class="primary"/>
+  <text x="128" y="455" text-anchor="middle" class="t primary-t">Enviar reporte</text>
+  <rect x="208" y="432" width="88" height="36" rx="6" class="btn"/>
+  <text x="252" y="455" text-anchor="middle" class="t b" font-size="13" font-weight="600">Cancelar</text>
+
+  <!-- Después de enviar -->
+  <rect x="700" y="160" width="300" height="190" rx="7" fill="#fff" stroke="#d1d9e0"/>
+  <text x="720" y="190" class="t h">Después de enviar</text>
+  <use href="#i-check" x="720" y="210" width="14" height="14" color="#146637"/>
+  <text x="742" y="221" class="t b" font-size="12">El botón cambia a Reportado.</text>
+  <use href="#i-alert" x="720" y="244" width="14" height="14" color="#59636e"/>
+  <text x="742" y="255" class="t b" font-size="12">No puedes reportar tu propia publicación.</text>
+  <use href="#i-flag" x="720" y="278" width="14" height="14" color="#146637"/>
+  <text x="742" y="289" class="t b" font-size="12">También está disponible en cada comentario.</text>
+  <text x="720" y="315" class="t m" font-size="11">El reporte se revisa y puede retirarse</text>
+  <text x="720" y="331" class="t m" font-size="11">el contenido si incumple las normas.</text>
+
+  <rect x="700" y="370" width="300" height="180" rx="7" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="720" y="400" class="t h">Buenas prácticas</text>
+  <text x="720" y="424" class="t m" font-size="12">Elige el motivo más preciso y añade</text>
+  <text x="720" y="442" class="t m" font-size="12">detalle útil. Para dudas de programación,</text>
+  <text x="720" y="460" class="t m" font-size="12">responde o comenta directamente en la</text>
+  <text x="720" y="478" class="t m" font-size="12">publicación; los reportes son para</text>
+  <text x="720" y="496" class="t m" font-size="12">incumplimientos de las normas.</text>
+  <text x="720" y="524" class="t m" font-size="11">Si un comentario se reporta, el aviso</text>
+  <text x="720" y="540" class="t m" font-size="11">queda ligado a ese comentario.</text>
+</svg>
