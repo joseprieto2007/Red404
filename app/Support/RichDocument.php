@@ -183,7 +183,7 @@ class RichDocument
 
     /**
      * @param  array<string, mixed>  $attrs
-     * @param  list<array<string, mixed>>  $content
+     * @param  list<mixed>  $content
      */
     private function validateTable(array $attrs, array $content): void
     {

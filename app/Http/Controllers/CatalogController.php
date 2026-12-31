@@ -66,7 +66,7 @@ class CatalogController extends Controller
         DB::transaction(function () use ($request, $catalog, $input): void {
             $entryModel = $this->model($catalog);
             foreach ($entryModel->newQuery()->whereIn('id', $input['selected'])->lockForUpdate()->get() as $entry) {
-                $assigned = $entry instanceof Category
+                $assigned = $catalog === 'categories'
                     ? Post::withTrashed()->where('category_id', $entry->id)->exists()
                     : DB::table('post_tag')->where('tag_id', $entry->id)->exists();
                 if ($input['action'] === 'remove' && $assigned) {

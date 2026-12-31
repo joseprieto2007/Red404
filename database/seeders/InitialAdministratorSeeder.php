@@ -14,8 +14,8 @@ class InitialAdministratorSeeder extends Seeder
      */
     public function run(): void
     {
-        $email = env('INITIAL_ADMIN_EMAIL');
-        $password = env('INITIAL_ADMIN_PASSWORD');
+        $email = config('app.initial_administrator.email');
+        $password = config('app.initial_administrator.password');
 
         if (! is_string($email) || $email === '' || ! is_string($password) || $password === '') {
             return;
@@ -23,8 +23,8 @@ class InitialAdministratorSeeder extends Seeder
 
         $user = User::query()->firstOrNew(['email' => $email]);
         $user->forceFill([
-            'name' => env('INITIAL_ADMIN_NAME', 'Administrador inicial'),
-            'username' => env('INITIAL_ADMIN_USERNAME', 'admin'),
+            'name' => config('app.initial_administrator.name'),
+            'username' => config('app.initial_administrator.username'),
             'password' => Hash::make($password),
             'email_verified_at' => now(),
             'role' => User::ROLE_ADMINISTRATOR,

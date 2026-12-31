@@ -16,9 +16,12 @@ class AppealController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $input = $request->validate(['reason' => ['required', 'string', 'max:2000']]);
-        $user = User::query()->find($request->session()->get('account_status_user_id'));
+        $userId = $request->session()->get('account_status_user_id');
+        $user = is_int($userId) ? User::query()->whereKey($userId)->first() : null;
 
-        abort_unless($user && ($user->disabled_at !== null || $user->suspended_until?->isFuture()), 403);
+        if (! $user instanceof User || ($user->disabled_at === null && $user->suspended_until?->isFuture() !== true)) {
+            abort(403);
+        }
 
         $existingAppeal = Appeal::query()->where('user_id', $user->id)->latest('id')->first();
         if ($existingAppeal) {
