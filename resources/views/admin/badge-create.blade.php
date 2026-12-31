@@ -21,18 +21,17 @@
                             <option value="{{ $family->rule_type }}"
                                 data-condition-type="{{ $familyCondition['data_type'] }}"
                                 data-condition-description="{{ $familyCondition['description'] }}"
-                                data-condition-variables="{{ implode(',', $familyCondition['variables']) }}"
                                 data-condition-unit="{{ $familyCondition['unit'] ?? '' }}"
                                 selected>{{ $familyCondition['label'] }}</option>
                         </select>
                     @else
                     <label for="badge-rule-type">Regla de asignación</label>
                     <select id="badge-rule-type" name="rule_type" required>
-                        @php($groupLabels = ['manual' => 'Asignación especial', 'roles' => 'Roles', 'posts' => 'Publicaciones', 'comments' => 'Participación', 'answers' => 'Reconocimiento', 'likes' => 'Reconocimiento', 'followers' => 'Reconocimiento', 'bookmarks' => 'Reconocimiento', 'age' => 'Antigüedad'])
+                        @php($groupLabels = ['manual' => 'Asignación especial', 'roles' => 'Roles', 'posts' => 'Publicaciones', 'comments' => 'Participación', 'answers' => 'Reconocimiento', 'likes' => 'Reconocimiento', 'followers' => 'Reconocimiento', 'bookmarks' => 'Reconocimiento', 'age' => 'Antigüedad', 'account' => 'Cuenta'])
                         @foreach($conditions as $group => $entries)
                             <optgroup label="{{ $groupLabels[$group] ?? ucfirst($group) }}">
                                 @foreach($entries as $key => $condition)
-                                    <option value="{{ $key }}" data-condition-type="{{ $condition['data_type'] }}" data-condition-description="{{ $condition['description'] }}" data-condition-variables="{{ implode(',', $condition['variables']) }}" data-condition-unit="{{ $condition['unit'] ?? '' }}" @selected(old('rule_type', 'manual') === $key)>{{ $condition['label'] }}</option>
+                                    <option value="{{ $key }}" data-condition-type="{{ $condition['data_type'] }}" data-condition-description="{{ $condition['description'] }}" data-condition-unit="{{ $condition['unit'] ?? '' }}" @selected(old('rule_type', 'manual') === $key)>{{ $condition['label'] }}</option>
                                 @endforeach
                             </optgroup>
                         @endforeach
@@ -53,10 +52,6 @@
                     <label for="badge-rule-value">Valor requerido</label>
                     <input id="badge-rule-value" name="rule_value" type="number" min="1" value="{{ old('rule_value') }}">
                     <small data-badge-unit></small>
-                    <div class="badge-variable-help">
-                        <strong>Variables disponibles:</strong>
-                        <span data-badge-variable-list></span>
-                    </div>
                 </div>
                 <div data-badge-permanent-field hidden>
                     <label><input type="checkbox" name="is_permanent" value="1" @checked(old('is_permanent'))> Mantener la insignia aunque deje de cumplir la condición</label>

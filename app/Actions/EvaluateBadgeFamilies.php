@@ -6,6 +6,7 @@ use App\Models\Badge;
 use App\Models\BadgeFamily;
 use App\Models\User;
 use App\Support\BadgeConditionCatalog;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -19,16 +20,11 @@ class EvaluateBadgeFamilies
      */
     public function forUser(User $user, array $conditionKeys, array $progressByCondition = []): void
     {
-        $families = BadgeFamily::query()
-            ->with(['badges' => fn ($badges) => $badges->orderBy('rule_value')->orderBy('id')])
-            ->whereIn('rule_type', $conditionKeys)
-            ->get();
-
-        foreach ($families as $family) {
-            $progress = $progressByCondition[$family->rule_type]
-                ?? BadgeConditionCatalog::value($user, $family->rule_type);
-            $this->sync($user, $family, $progress);
+        if ($conditionKeys === []) {
+            return;
         }
+
+        $this->syncForUser($user, $this->familiesFor($conditionKeys), $progressByCondition);
     }
 
     public function forFamily(BadgeFamily $family): void
@@ -37,24 +33,62 @@ class EvaluateBadgeFamilies
             return;
         }
 
+        $families = $this->familiesFor([$family->rule_type]);
         User::query()
             ->select(['id', 'email_verified_at', 'disabled_at', 'suspended_until', 'created_at'])
-            ->chunkById(100, function ($users) use ($family): void {
-                foreach ($users as $user) {
-                    $this->forUser($user, [$family->rule_type]);
-                }
+            ->chunkById(100, function ($users) use ($families): void {
+                $this->syncForUsers($users, $families);
             });
     }
 
     public function all(): void
     {
+        $families = $this->familiesFor(BadgeConditionCatalog::numericKeys());
         User::query()
             ->select(['id', 'email_verified_at', 'disabled_at', 'suspended_until', 'created_at'])
-            ->chunkById(100, function ($users): void {
-                foreach ($users as $user) {
-                    $this->forUser($user, BadgeConditionCatalog::numericKeys());
-                }
+            ->chunkById(100, function ($users) use ($families): void {
+                $this->syncForUsers($users, $families);
             });
+    }
+
+    /**
+     * Reconcile preloaded families for a single user using already-computed metrics.
+     *
+     * @param  Collection<int, BadgeFamily>  $families
+     * @param  array<string, int>  $progressByCondition
+     */
+    public function syncForUser(User $user, Collection $families, array $progressByCondition = []): void
+    {
+        foreach ($families as $family) {
+            $progress = $progressByCondition[$family->rule_type]
+                ?? BadgeConditionCatalog::value($user, $family->rule_type);
+            $this->sync($user, $family, $progress);
+        }
+    }
+
+    /**
+     * @param  list<string>  $conditionKeys
+     * @return Collection<int, BadgeFamily>
+     */
+    private function familiesFor(array $conditionKeys): Collection
+    {
+        return BadgeFamily::query()
+            ->with(['badges' => fn ($badges) => $badges->orderBy('rule_value')->orderBy('id')])
+            ->whereIn('rule_type', array_values(array_intersect($conditionKeys, BadgeConditionCatalog::familyKeys())))
+            ->get();
+    }
+
+    /**
+     * @param  iterable<User>  $users
+     * @param  Collection<int, BadgeFamily>  $families
+     */
+    private function syncForUsers(iterable $users, Collection $families): void
+    {
+        $keys = array_values($families->pluck('rule_type')->unique()
+            ->map(fn (mixed $type): string => (string) $type)->all());
+        foreach ($users as $user) {
+            $this->syncForUser($user, $families, BadgeConditionCatalog::values($user, $keys));
+        }
     }
 
     private function sync(User $user, BadgeFamily $family, int $progress): void
@@ -102,7 +136,7 @@ class EvaluateBadgeFamilies
             }
 
             $notify = $target !== null
-                && ($currentBadgeId === null || (int) $target->rule_value > $this->badgeRequirement((int) $currentBadgeId));
+                && ($currentBadgeId === null || (int) $target->rule_value > $this->badgeRequirement((int) $currentBadgeId, $family));
             $this->replaceAssignment($user, $lockedFamily, $currentBadgeId === null ? null : (int) $currentBadgeId, $target, $notify);
         });
     }
@@ -164,9 +198,13 @@ class EvaluateBadgeFamilies
         }
     }
 
-    private function badgeRequirement(int $badgeId): int
+    private function badgeRequirement(int $badgeId, BadgeFamily $family): int
     {
-        return (int) Badge::query()->whereKey($badgeId)->value('rule_value');
+        $ruleValue = $family->badges->firstWhere('id', $badgeId)?->rule_value;
+
+        return $ruleValue !== null
+            ? (int) $ruleValue
+            : (int) Badge::query()->whereKey($badgeId)->value('rule_value');
     }
 
     private function notifyLevel(User $user, BadgeFamily $family, Badge $badge): void

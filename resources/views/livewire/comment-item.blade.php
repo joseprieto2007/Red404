@@ -26,7 +26,7 @@
             @can('update', [$comment, $post])
                 <a class="discussion-action icon-label" href="{{ route('comments.edit', [$post, $comment]) }}"><x-ui-icon name="edit" /> Editar comentario</a>
                 <button type="button" class="discussion-action danger icon-label" wire:click="deleteComment({{ $comment->id }})"
-                    wire:confirm="¿Retirar este comentario?">
+                    data-confirm="¿Retirar este comentario?" data-confirm-danger="true">
                     <x-ui-icon name="trash" /> Retirar comentario
                 </button>
             @endcan

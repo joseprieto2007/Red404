@@ -146,7 +146,7 @@ class BadgeFamilyController extends Controller
     {
         $input = $request->validate(['badge_id' => ['required', 'integer', 'exists:badges,id']]);
         $badge = Badge::query()->whereKey($input['badge_id'])->firstOrFail();
-        abort_unless(in_array($badge->rule_type, BadgeConditionCatalog::numericKeys(), true), 422, 'Solo se pueden vincular insignias numéricas.');
+        abort_unless(in_array($badge->rule_type, BadgeConditionCatalog::familyKeys(), true), 422, 'Solo se pueden vincular insignias numéricas progresivas.');
         abort_unless($badge->rule_type === $family->rule_type, 422, 'La insignia no usa la condición heredada por la familia.');
         abort_if($badge->family_id !== null, 422, 'La insignia ya pertenece a una familia.');
         abort_if($badge->rule_value === null, 422, 'La insignia necesita una cantidad requerida.');
@@ -193,7 +193,7 @@ class BadgeFamilyController extends Controller
     /** @return array<string, string> */
     private function conditions(): array
     {
-        return collect(BadgeConditionCatalog::numericKeys())
+        return collect(BadgeConditionCatalog::familyKeys())
             ->mapWithKeys(fn (string $key): array => [$key => BadgeConditionCatalog::get($key)['label']])
             ->all();
     }
@@ -204,7 +204,7 @@ class BadgeFamilyController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('badge_families', 'name')->ignore($family)],
             'description' => ['required', 'string', 'max:1000'],
-            'rule_type' => ['required', Rule::in(BadgeConditionCatalog::numericKeys())],
+            'rule_type' => ['required', Rule::in(BadgeConditionCatalog::familyKeys())],
             'is_active' => ['nullable', 'boolean'],
             'is_permanent' => ['nullable', 'boolean'],
             'notifications_enabled' => ['nullable', 'boolean'],

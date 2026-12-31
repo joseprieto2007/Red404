@@ -98,7 +98,7 @@ test('rejects unsupported text alignment in rich content', function () {
     $author = User::factory()->create();
     $category = Category::factory()->create();
     $document = ['type' => 'doc', 'content' => [
-        ['type' => 'paragraph', 'attrs' => ['textAlign' => 'justify'], 'content' => [
+        ['type' => 'paragraph', 'attrs' => ['textAlign' => 'distributed'], 'content' => [
             ['type' => 'text', 'text' => 'Contenido suficientemente extenso para probar la validación de alineación.'],
         ]],
     ]];
@@ -112,6 +112,23 @@ test('rejects unsupported text alignment in rich content', function () {
     ])->assertUnprocessable()->assertJsonValidationErrors('document');
 
     $this->assertDatabaseCount('posts', 0);
+});
+
+test('the editor supports level-one headings and justified text alignment', function () {
+    $author = User::factory()->create();
+    $document = ['type' => 'doc', 'content' => [
+        ['type' => 'heading', 'attrs' => ['level' => 1], 'content' => [['type' => 'text', 'text' => 'Título principal']]],
+        ['type' => 'paragraph', 'attrs' => ['textAlign' => 'justify'], 'content' => [
+            ['type' => 'text', 'text' => 'Este párrafo puede alinearse a ambos márgenes desde el menú contextual.'],
+        ]],
+    ]];
+
+    $response = $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode($document),
+    ])->assertOk();
+
+    expect($response->json('html'))->toContain('<h1>Título principal</h1>')
+        ->toContain('<p style="text-align: justify">Este párrafo puede alinearse a ambos márgenes desde el menú contextual.</p>');
 });
 
 test('an author can add a category and tags while reusing an existing tag', function () {
@@ -277,14 +294,12 @@ test('the editor rejects image layouts outside the supported options', function 
     }
 });
 
-test('images can be layered behind or in front of the text', function () {
+test('side-by-side image layouts and text render safely', function () {
     $author = User::factory()->create();
     $upload = MediaUpload::factory()->create(['user_id' => $author->id]);
     $document = ['type' => 'doc', 'content' => [
-        ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Fondo', 'float' => 'behind', 'scale' => 40]],
-        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'El texto se muestra sobre la imagen colocada detrás del párrafo.']]],
-        ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Frente', 'float' => 'front', 'scale' => 30]],
-        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'La imagen delante se superpone al texto que viene después.']]],
+        ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Imagen lateral', 'float' => 'left', 'scale' => 30]],
+        ['type' => 'paragraph', 'attrs' => ['textAlign' => 'left'], 'content' => [['type' => 'text', 'text' => 'Este texto puede colocarse junto a una imagen sin superponerse.']]],
     ]];
 
     $response = $this->actingAs($author)->postJson(route('editor.preview'), [
@@ -292,8 +307,111 @@ test('images can be layered behind or in front of the text', function () {
     ])->assertOk();
 
     $html = $response->json('html');
-    expect($html)->toContain('class="img-behind" style="width: 40%; max-width: 100%;"')
-        ->toContain('class="img-front" style="width: 30%; max-width: 100%;"');
+    expect($html)->toContain('class="img-left"')
+        ->toContain('<p style="text-align: left">Este texto puede colocarse junto a una imagen sin superponerse.</p>');
+
+    $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode(['type' => 'doc', 'content' => [
+            ['type' => 'image', 'attrs' => ['src' => route('media.show', $upload, false), 'alt' => 'Obsoleto', 'float' => 'behind', 'scale' => 40]],
+        ]]),
+    ])->assertUnprocessable()->assertJsonValidationErrors('document');
+});
+
+test('table content saves and renders with safe cell formatting and escaped text', function () {
+    $author = User::factory()->create();
+    $category = Category::factory()->create();
+    $tag = Tag::factory()->create();
+    $document = ['type' => 'doc', 'content' => [
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'El resumen tiene texto suficiente para publicar esta tabla con seguridad.']]],
+        ['type' => 'table', 'content' => [
+            ['type' => 'tableRow', 'content' => [
+                ['type' => 'tableHeader', 'attrs' => ['colspan' => 1, 'rowspan' => 1, 'colwidth' => null, 'align' => 'center'], 'content' => [
+                    ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Encabezado']]],
+                ]],
+                ['type' => 'tableHeader', 'attrs' => ['colspan' => 1, 'rowspan' => 1, 'colwidth' => null, 'align' => null], 'content' => [
+                    ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Columna']]],
+                ]],
+            ]],
+            ['type' => 'tableRow', 'content' => [
+                ['type' => 'tableCell', 'attrs' => ['colspan' => 1, 'rowspan' => 1, 'colwidth' => null, 'align' => null], 'content' => [
+                    ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => '<script>alert(1)</script>']]],
+                ]],
+                ['type' => 'tableCell', 'attrs' => ['colspan' => 1, 'rowspan' => 1, 'colwidth' => null, 'align' => null], 'content' => [
+                    ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Contenido']]],
+                ]],
+            ]],
+            ['type' => 'tableRow', 'content' => [
+                ['type' => 'tableCell', 'attrs' => ['colspan' => 2, 'rowspan' => 1, 'colwidth' => null, 'align' => 'left'], 'content' => [
+                    ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Fila combinada']]],
+                ]],
+            ]],
+        ]],
+    ]];
+
+    $response = $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode($document),
+    ])->assertOk();
+
+    expect($response->json('html'))->toContain('<div class="tableWrapper"><table><tbody><tr>')
+        ->toContain('<th style="text-align: center"><p>Encabezado</p></th>')
+        ->toContain('<td><p>&lt;script&gt;alert(1)&lt;/script&gt;</p></td>')
+        ->toContain('<td colspan="2" style="text-align: left"><p>Fila combinada</p></td>')
+        ->not->toContain('<script>alert(1)</script>');
+
+    $this->actingAs($author)->post(route('posts.store'), [
+        'title' => 'Una publicación con una tabla válida',
+        'type' => Post::QUESTION,
+        'category_id' => $category->id,
+        'tag_names' => [$tag->name],
+        'document' => json_encode($document),
+    ])->assertRedirectToRoute('posts.show', $post = Post::sole());
+
+    expect($post->document)->toEqual($document);
+    $this->get(route('posts.show', $post))->assertOk()
+        ->assertSeeHtml('<th style="text-align: center"><p>Encabezado</p></th>')
+        ->assertSeeHtml('<td><p>&lt;script&gt;alert(1)&lt;/script&gt;</p></td>')
+        ->assertSeeHtml('<td colspan="2" style="text-align: left"><p>Fila combinada</p></td>');
+});
+
+test('the editor rejects malformed table dimensions and unsupported cell attributes', function () {
+    $author = User::factory()->create();
+    $cell = ['type' => 'tableCell', 'attrs' => ['colspan' => 1, 'rowspan' => 1, 'colwidth' => null, 'align' => null], 'content' => [
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'celda']]],
+    ]];
+    $otherCell = ['type' => 'tableCell', 'content' => [['type' => 'paragraph']]];
+    $table = ['type' => 'table', 'content' => [
+        ['type' => 'tableRow', 'content' => [$cell, $otherCell]],
+        ['type' => 'tableRow', 'content' => [$cell]],
+    ]];
+
+    $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode(['type' => 'doc', 'content' => [$table]]),
+    ])->assertUnprocessable()->assertJsonValidationErrors('document');
+
+    $invalidSpanCell = [...$cell, 'attrs' => ['colspan' => 0, 'rowspan' => 1, 'colwidth' => null, 'align' => 'center']];
+    $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode(['type' => 'doc', 'content' => [[
+            'type' => 'table',
+            'content' => [['type' => 'tableRow', 'content' => [$invalidSpanCell]]],
+        ]]]),
+    ])->assertUnprocessable()->assertJsonValidationErrors('document');
+
+    $mergedCell = [...$cell, 'attrs' => ['colspan' => 2, 'rowspan' => 1, 'colwidth' => null, 'align' => 'center']];
+    $incompleteMergedTable = ['type' => 'table', 'content' => [
+        ['type' => 'tableRow', 'content' => [$mergedCell]],
+        ['type' => 'tableRow', 'content' => [$cell]],
+    ]];
+    $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode(['type' => 'doc', 'content' => [$incompleteMergedTable]]),
+    ])->assertUnprocessable()->assertJsonValidationErrors('document');
+
+    $overflowRowspanCell = [...$cell, 'attrs' => ['colspan' => 1, 'rowspan' => 2, 'colwidth' => null, 'align' => null]];
+    $this->actingAs($author)->postJson(route('editor.preview'), [
+        'document' => json_encode(['type' => 'doc', 'content' => [[
+            'type' => 'table',
+            'content' => [['type' => 'tableRow', 'content' => [$overflowRowspanCell]]],
+        ]]]),
+    ])->assertUnprocessable()->assertJsonValidationErrors('document');
 });
 
 test('images can be scaled gradually and stay sharp when resized', function () {

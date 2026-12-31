@@ -146,6 +146,26 @@ document.addEventListener('click', async (event) => {
     }, 1600);
 });
 
+document.addEventListener('click', (event) => {
+    const button = event.target.closest?.('button[data-confirm]');
+    if (!button || button.dataset.confirmed === 'true' || button.dataset.confirmPending === 'true') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    button.dataset.confirmPending = 'true';
+    openStandardDialog({
+        title: 'Confirmar acción',
+        message: button.dataset.confirm,
+        confirmLabel: 'Confirmar',
+        danger: button.dataset.confirmDanger === 'true',
+    }).then((confirmed) => {
+        delete button.dataset.confirmPending;
+        if (!confirmed || !button.isConnected) return;
+        button.dataset.confirmed = 'true';
+        button.click();
+        delete button.dataset.confirmed;
+    });
+}, true);
+
 document.addEventListener('submit', (event) => {
     const form = event.target.closest?.('form[data-confirm]');
     if (!form || form.dataset.confirmed === 'true') return;

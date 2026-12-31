@@ -71,6 +71,20 @@ test('contributions reject formal answers and closed questions reject comments',
     $this->assertDatabaseCount('comments', 0);
 });
 
+test('contributions cannot mark comments as answers', function () {
+    $contribution = Post::factory()->contribution()->create();
+    $author = $contribution->author;
+    $comment = Comment::factory()->for($contribution)->create();
+
+    $this->actingAs($author);
+
+    Livewire::test(CommentsSection::class, ['postId' => $contribution->id])
+        ->call('toggleAnswer', $comment->id)
+        ->assertForbidden();
+
+    expect($comment->fresh()->is_answer)->toBeFalse();
+});
+
 test('authors can choose closed participation when publishing and reopen their thread', function () {
     $author = User::factory()->create();
     $category = Category::factory()->create();

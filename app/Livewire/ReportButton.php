@@ -79,11 +79,10 @@ class ReportButton extends Component
             && ! $user->hasVerifiedEmail()
             && $user->disabled_at === null
             && ! $user->suspended_until?->isFuture();
-        if ($canReport && $this->kind === 'post') {
-            $canReport = (int) Post::query()->whereKey($this->target)->value('author_id') !== $user->id;
-        }
-        if ($verificationRequired && $this->kind === 'post') {
-            $verificationRequired = (int) Post::query()->whereKey($this->target)->value('author_id') !== $user->id;
+        if ($this->kind === 'post' && ($canReport || $verificationRequired)) {
+            $isOwnPost = (int) Post::query()->whereKey($this->target)->value('author_id') === $user->id;
+            $canReport = $canReport && ! $isOwnPost;
+            $verificationRequired = $verificationRequired && ! $isOwnPost;
         }
 
         return view('livewire.report-button', [

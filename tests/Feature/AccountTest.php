@@ -81,6 +81,26 @@ test('registration rejects a case variant of an existing username in Spanish', f
     $this->assertDatabaseMissing('users', ['email' => 'other@example.com']);
 });
 
+test('public names accept the reference length and reject longer names', function () {
+    $referenceName = 'Dr. Alex Runolfsdottir';
+
+    $this->post(route('register'), [
+        'username' => 'alexanne',
+        'name' => $referenceName,
+        'email' => 'alexanne@example.com',
+        'password' => 'my registration password!',
+        'password_confirmation' => 'my registration password!',
+    ])->assertRedirectToRoute('verification.notice');
+
+    $user = User::where('username', 'alexanne')->firstOrFail();
+
+    $this->actingAs($user)->patch(route('account.profile'), [
+        'name' => $referenceName.'x',
+    ])->assertSessionHasErrors('name');
+
+    expect($user->fresh()->name)->toBe($referenceName);
+});
+
 test('the signed email link activates the matching account', function () {
     $user = User::factory()->unverified()->create();
     $link = URL::temporarySignedRoute('verification.verify', now()->addMinute(), [

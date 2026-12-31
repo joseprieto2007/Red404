@@ -44,20 +44,25 @@ test('an administrator can create a family from a catalog condition', function (
     ]);
 });
 
-test('the founding badge is assigned only to the first twenty-five accounts', function () {
-    User::factory()->count(24)->create();
-    $twentyFifth = User::factory()->create();
-    $twentySixth = User::factory()->create();
-    $badge = Badge::factory()->create(['name' => 'Usuario Precursor', 'is_permanent' => true]);
+test('the founding badge rule assigns only the first twenty accounts', function () {
+    User::factory()->count(19)->create();
+    $twentieth = User::factory()->create();
+    $twentyFirst = User::factory()->create();
+    $badge = Badge::factory()->create([
+        'name' => 'Usuario Precursor',
+        'rule_type' => 'account_number',
+        'rule_value' => 20,
+        'is_permanent' => true,
+    ]);
 
     $award = app(AwardFoundingBadge::class);
-    $award->forUser($twentyFifth);
-    $award->forUser($twentySixth);
+    $award->forUser($twentieth);
+    $award->forUser($twentyFirst);
 
-    $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $twentyFifth->id, 'source' => 'milestone']);
-    $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id, 'user_id' => $twentySixth->id]);
-    expect($twentyFifth->notifications()->where('type', 'badge-level')->whereNull('read_at')->count())->toBe(1)
-        ->and($twentySixth->notifications()->where('type', 'badge-level')->count())->toBe(0);
+    $this->assertDatabaseHas('badge_user', ['badge_id' => $badge->id, 'user_id' => $twentieth->id, 'source' => 'condition']);
+    $this->assertDatabaseMissing('badge_user', ['badge_id' => $badge->id, 'user_id' => $twentyFirst->id]);
+    expect($twentieth->notifications()->where('type', 'badge-level')->whereNull('read_at')->count())->toBe(1)
+        ->and($twentyFirst->notifications()->where('type', 'badge-level')->count())->toBe(0);
 });
 
 test('gaining a role badge queues a profile celebration', function () {
@@ -113,7 +118,7 @@ test('a new family badge inherits the family condition through the existing badg
         ->withSession(['auth.password_confirmed_at' => now()->timestamp])
         ->post(route('admin.badges.store'), [
             'name' => 'Primer publicador',
-            'description' => 'Nivel {nivel} de {familia}.',
+            'description' => 'Nivel de la familia.',
             'color' => '#0757b5',
             'icon_svg' => '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>',
             'rule_type' => 'manual',
@@ -244,11 +249,11 @@ test('duplicate requirements and incompatible family links are rejected', functi
     $this->assertDatabaseHas('badges', ['id' => $incompatible->id, 'family_id' => null]);
 });
 
-test('family legend variables describe the next level and maximum state', function () {
+test('family legends are preserved as plain text', function () {
     $user = User::factory()->create();
     $family = BadgeFamily::factory()->create(['rule_type' => 'posts_count']);
     $badge = familyBadge($family, 'Leyenda I', 10);
-    $badge->update(['description' => '{familia} nivel {nivel} de {total_niveles}; siguiente {siguiente_nivel}: {siguiente_requisito}.']);
+    $badge->update(['description' => 'Progresión de la familia.']);
     familyBadge($family, 'Leyenda II', 25);
     Post::factory()->count(10)->for($user, 'author')->create();
 
@@ -257,7 +262,7 @@ test('family legend variables describe the next level and maximum state', functi
         $user,
     );
 
-    expect($legend)->toContain($family->name, '2', '25');
+    expect($legend)->toBe('Progresión de la familia.');
 });
 
 test('family evaluation calculates a shared metric once for all levels', function () {

@@ -41,7 +41,21 @@
         @case('dark') <path d="M20.8 15.3A9 9 0 0 1 8.7 3.2a9 9 0 1 0 12.1 12.1Z" /> @break
         @case('system') <rect x="3" y="4" width="18" height="13" rx="2" /><path d="M12 17v4m-4 0h8" /> @break
         @case('search') <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /> @break
-        @case('table') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /> @break
+        @case('table') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11M15 9v11M3 15h18" /> @break
+        @case('insertTable') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11M15 9v11M3 15h18M21 2v4m-2-2h4" /> @break
+        @case('addRowBefore') <rect x="3" y="6" width="18" height="14" rx="1" /><path d="M3 13h18M12 2v6m-3-3h6" /> @break
+        @case('addRowAfter') <rect x="3" y="4" width="18" height="14" rx="1" /><path d="M3 11h18M12 16v6m-3-3h6" /> @break
+        @case('deleteRow') <rect x="3" y="6" width="18" height="14" rx="1" /><path d="M3 13h18M9 2l6 6m0-6-6 6" /> @break
+        @case('addColumnBefore') <rect x="6" y="3" width="14" height="18" rx="1" /><path d="M13 3v18M2 12h6m-3-3v6" /> @break
+        @case('addColumnAfter') <rect x="4" y="3" width="14" height="18" rx="1" /><path d="M11 3v18M16 12h6m-3-3v6" /> @break
+        @case('deleteColumn') <rect x="6" y="3" width="14" height="18" rx="1" /><path d="M13 3v18M2 9l6 6m0-6-6 6" /> @break
+        @case('toggleHeaderRow') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M7 7h.01M12 7h.01M17 7h.01" /> @break
+        @case('deleteTable') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11M15 9v11M3 15h18M5 2l14 20" /> @break
+        @case('tableLines') <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11M15 9v11M3 15h18" stroke-dasharray="2 2" /> @break
+        @case('tableSmall') <rect x="6" y="6" width="12" height="12" rx="1" /><path d="M6 10h12M10 10v8M14 10v8" /> @break
+        @case('tableMedium') <rect x="4" y="5" width="16" height="14" rx="1" /><path d="M4 10h16M9 10v9M15 10v9" /> @break
+        @case('tableLarge') <rect x="3" y="4" width="18" height="16" rx="1" /><path d="M3 9h18M9 9v11M15 9v11M3 15h18" /> @break
+        @case('tableFull') <rect x="2" y="5" width="20" height="14" rx="1" /><path d="M2 10h20M8 10v9M16 10v9M2 15h20" /> @break
         @case('database') <ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5m-16 7v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /> @break
         @case('monitor') <rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8m-4-4v4" /> @break
         @case('server') <rect x="4" y="3" width="16" height="7" rx="2" /><rect x="4" y="14" width="16" height="7" rx="2" /><path d="M8 6h.01M8 17h.01M12 6h5M12 17h5" /> @break

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\EvaluateBadgeConditions;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -29,5 +30,6 @@ class InitialAdministratorSeeder extends Seeder
             'role' => User::ROLE_ADMINISTRATOR,
         ])->save();
         $user->syncRoles([User::ROLE_ADMINISTRATOR]);
+        app(EvaluateBadgeConditions::class)->forUser($user->fresh(), ['account_number']);
     }
 }

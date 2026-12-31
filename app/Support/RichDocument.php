@@ -21,13 +21,13 @@ class RichDocument
         'bash' => 'Shell', 'json' => 'JSON', 'yaml' => 'YAML', 'rust' => 'Rust', 'go' => 'Go',
     ];
 
-    private const BLOCKS = ['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'codeBlock', 'horizontalRule', 'image'];
+    private const BLOCKS = ['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'codeBlock', 'horizontalRule', 'image', 'table'];
 
     /** Tamaños admitidos para las imágenes del editor (preajustes heredados). */
     private const IMAGE_SIZES = [null, 'small', 'medium', 'large', 'full'];
 
     /** Ajustes de texto admitidos: al lado, detrás, delante, o en bloque (arriba y abajo). */
-    private const IMAGE_FLOATS = [null, 'left', 'right', 'behind', 'front'];
+    private const IMAGE_FLOATS = [null, 'left', 'right'];
 
     /** Porcentaje mínimo y máximo del ancho disponible para una imagen. */
     private const IMAGE_SCALE_MIN = 1;
@@ -101,14 +101,21 @@ class RichDocument
         }
 
         match ($type) {
-            'paragraph', 'heading', 'blockquote' => $this->attrs($attrs, $type === 'heading' ? ['level', 'textAlign'] : ['textAlign'],
-                ($type !== 'heading' || in_array($attrs['level'] ?? null, [2, 3, 4], true))
-                && in_array($attrs['textAlign'] ?? null, [null, 'left', 'center', 'right'], true)),
+            'paragraph', 'heading', 'blockquote' => $this->attrs(
+                $attrs,
+                $type === 'paragraph' ? ['textAlign'] : ($type === 'heading' ? ['level', 'textAlign'] : ['textAlign']),
+                ($type !== 'heading' || in_array($attrs['level'] ?? null, [1, 2, 3, 4], true))
+                    && in_array($attrs['textAlign'] ?? null, [null, 'left', 'center', 'right', 'justify'], true),
+            ),
             'orderedList' => $this->attrs($attrs, ['start', 'type'], is_int($attrs['start'] ?? 1) && ($attrs['start'] ?? 1) >= 1
                 && ($attrs['start'] ?? 1) <= 1000000 && in_array($attrs['type'] ?? null, [null, 'a', 'A', 'i', 'I', '1'], true)),
             'codeBlock' => $this->attrs($attrs, ['language'], is_string($attrs['language'] ?? 'plaintext')
                 && isset(self::LANGUAGES[$attrs['language'] ?? 'plaintext'])),
             'image' => $this->validateImage($attrs, $media),
+            'table' => $this->validateTable($attrs, $content),
+            'tableRow' => $this->attrs($attrs, [], true),
+            'tableCell', 'tableHeader' => $this->validateTableCell($attrs),
+
             default => $this->attrs($attrs, [], true),
         };
 
@@ -153,11 +160,15 @@ class RichDocument
             'bulletList', 'orderedList' => ['listItem'],
             'paragraph', 'heading' => ['text', 'hardBreak'],
             'codeBlock' => ['text'],
+            'table' => ['tableRow'],
+            'tableRow' => ['tableCell', 'tableHeader'],
+            'tableCell', 'tableHeader' => self::BLOCKS,
+
             default => [],
         };
 
         if (($children === [] && $content !== [])
-            || (in_array($type, ['doc', 'blockquote', 'listItem', 'bulletList', 'orderedList'], true) && $content === [])
+            || (in_array($type, ['doc', 'blockquote', 'listItem', 'bulletList', 'orderedList', 'table', 'tableRow', 'tableCell', 'tableHeader'], true) && $content === [])
             || ($type === 'listItem' && ($content[0]['type'] ?? null) !== 'paragraph')) {
             $this->invalid();
         }
@@ -168,6 +179,112 @@ class RichDocument
         if (! in_array($type, ['text', 'doc'], true)) {
             $parts[] = "\n";
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $attrs
+     * @param  list<array<string, mixed>>  $content
+     */
+    private function validateTable(array $attrs, array $content): void
+    {
+        $this->attrs($attrs, ['variant'], in_array($attrs['variant'] ?? null, [null, 'badge-catalog'], true));
+        $rowCount = count($content);
+        if ($rowCount === 0 || $rowCount > 100) {
+            $this->invalid();
+        }
+
+        /** @var array<int, array<int, true>> $occupied */
+        $occupied = [];
+        foreach ($content as $rowIndex => $row) {
+            if (! is_array($row) || ($row['type'] ?? null) !== 'tableRow') {
+                $this->invalid();
+            }
+
+            $cells = $row['content'] ?? null;
+            if (! is_array($cells) || ! array_is_list($cells) || $cells === [] || count($cells) > 100) {
+                $this->invalid();
+            }
+
+            $column = 0;
+            foreach ($cells as $cell) {
+                if (! is_array($cell) || ! in_array($cell['type'] ?? null, ['tableCell', 'tableHeader'], true)) {
+                    $this->invalid();
+                }
+
+                $cellAttrs = $cell['attrs'] ?? [];
+                if (! is_array($cellAttrs)) {
+                    $this->invalid();
+                }
+
+                $colspan = $cellAttrs['colspan'] ?? 1;
+                $rowspan = $cellAttrs['rowspan'] ?? 1;
+                if (! is_int($colspan) || ! is_int($rowspan) || $colspan < 1 || $rowspan < 1
+                    || $colspan > 100 || $rowspan > 100 || $rowIndex + $rowspan > $rowCount) {
+                    $this->invalid();
+                }
+
+                while (isset($occupied[$rowIndex][$column])) {
+                    $column++;
+                }
+
+                if ($column + $colspan > 100) {
+                    $this->invalid();
+                }
+
+                for ($r = $rowIndex; $r < $rowIndex + $rowspan; $r++) {
+                    for ($c = $column; $c < $column + $colspan; $c++) {
+                        if (isset($occupied[$r][$c])) {
+                            $this->invalid();
+                        }
+                        $occupied[$r][$c] = true;
+                    }
+                }
+
+                $column += $colspan;
+            }
+        }
+
+        $columnCount = count($occupied[0] ?? []);
+        if ($columnCount === 0) {
+            $this->invalid();
+        }
+
+        for ($rowIndex = 0; $rowIndex < $rowCount; $rowIndex++) {
+            $rowColumns = $occupied[$rowIndex] ?? [];
+            ksort($rowColumns);
+            if (count($rowColumns) !== $columnCount || array_keys($rowColumns) !== range(0, $columnCount - 1)) {
+                $this->invalid();
+            }
+        }
+    }
+
+    /** @param array<string, mixed> $attrs */
+    private function validateTableCell(array $attrs): void
+    {
+        $colspan = $attrs['colspan'] ?? 1;
+        $rowspan = $attrs['rowspan'] ?? 1;
+        $this->attrs($attrs, ['colspan', 'rowspan', 'colwidth', 'align'],
+            is_int($colspan) && $colspan >= 1 && $colspan <= 100
+                && is_int($rowspan) && $rowspan >= 1 && $rowspan <= 100
+                && in_array($attrs['colwidth'] ?? null, [null], true)
+                && in_array($attrs['align'] ?? null, [null, 'left', 'center', 'right'], true));
+    }
+
+    /** @param array<string, mixed> $attrs */
+    private function renderTableCell(string $tag, array $attrs, string $inner): string
+    {
+        $attributes = '';
+        if (($attrs['colspan'] ?? 1) > 1) {
+            $attributes .= ' colspan="'.(int) $attrs['colspan'].'"';
+        }
+        if (($attrs['rowspan'] ?? 1) > 1) {
+            $attributes .= ' rowspan="'.(int) $attrs['rowspan'].'"';
+        }
+        if (in_array($attrs['align'] ?? null, ['left', 'center', 'right'], true)) {
+            $attributes .= ' style="text-align: '.$attrs['align'].'"';
+        }
+
+        return '<'.$tag.$attributes.'>'.$inner.'</'.$tag.'>';
     }
 
     /**
@@ -254,15 +371,29 @@ class RichDocument
             'doc' => $inner,
             'text' => $this->renderText($node['text'], $node['marks'] ?? []),
             'heading' => $this->renderBlock("<h{$attrs['level']}", $attrs, $inner, 'h'.$attrs['level']),
-            'paragraph' => $this->renderBlock('<p', $attrs, $inner, 'p'),
+            'paragraph' => $this->renderParagraph($attrs, $inner),
             'blockquote' => $this->renderBlock('<blockquote', $attrs, $inner, 'blockquote'),
             'hardBreak' => '<br>',
             'horizontalRule' => '<hr>',
             'orderedList' => '<ol start="'.(int) ($attrs['start'] ?? 1).'" type="'.e($attrs['type'] ?? '1').'">'.$inner.'</ol>',
+            'table' => '<div class="tableWrapper"><table'.(($attrs['variant'] ?? null) === 'badge-catalog' ? ' class="badge-catalog-table"' : '').'><tbody>'.$inner.'</tbody></table></div>',
+            'tableRow' => '<tr>'.$inner.'</tr>',
+            'tableHeader' => $this->renderTableCell('th', $attrs, $inner),
+            'tableCell' => $this->renderTableCell('td', $attrs, $inner),
+
             'image' => $this->renderImage($attrs, $staff),
             'codeBlock' => $this->renderCode($inner, $attrs['language'] ?? 'plaintext'),
             default => isset(self::TAGS[$type]) ? '<'.self::TAGS[$type].'>'.$inner.'</'.self::TAGS[$type].'>' : '',
         };
+    }
+
+    /** @param array<string, mixed> $attrs */
+    private function renderParagraph(array $attrs, string $inner): string
+    {
+        $classes = '';
+        $style = isset($attrs['textAlign']) ? ' style="text-align: '.$attrs['textAlign'].'"' : '';
+
+        return '<p'.$classes.$style.'>'.$inner.'</p>';
     }
 
     /** @param array<string, mixed> $attrs */

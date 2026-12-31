@@ -61,15 +61,19 @@
                     <h2 id="composer-content">Contenido</h2>
                     <x-editor :document="$post->document ?? null" :post-id="$post->id ?? null" />
                 </section>
-                <aside class="composer-tags" aria-labelledby="composer-tags">
-                    <h2 id="composer-tags">Etiquetas</h2>
-                    <div class="tag-input" data-tag-input data-max="5">
+            </div>
+            <div class="composer-footer">
+                <div class="composer-tags" data-tag-input data-max="5">
+                    <div class="composer-tags-row">
+                        <label for="tag_names">Etiquetas</label>
                         <div class="tag-entry-field">
-                            <label class="sr-only" for="tag_names">Añadir etiqueta</label>
                             <input type="text" id="tag_names" class="tag-entry" data-tag-entry maxlength="80"
                                 placeholder="Escribe una etiqueta y pulsa Enter" autocomplete="off"
                                 aria-describedby="tag-names-help">
                         </div>
+                        <span class="muted tag-names-help" id="tag-names-help"><span data-tag-count>{{ count($initialTags) }}</span>/5</span>
+                    </div>
+                    <div class="composer-tags-chips">
                         <ul class="tag-chips" data-tag-chips aria-label="Etiquetas de la publicación">
                             @foreach($initialTags as $tagName)
                                 <li class="tag-chip" data-tag-chip data-tag-name="{{ $tagName }}">
@@ -82,16 +86,15 @@
                             @endforeach
                         </ul>
                     </div>
-                    <p class="muted" id="tag-names-help"><span data-tag-count>{{ count($initialTags) }}</span>/5</p>
                     <p class="tag-feedback field-error" data-tag-feedback role="status" aria-live="polite"></p>
-                </aside>
-            </div>
-            <div class="composer-actions">
-                <a href="{{ $post->exists && $post->isVisible() ? route('posts.show', $post) : route('users.show', ['user' => auth()->user()->username, 'tab' => 'posts']) }}">Cancelar</a>
-                <button type="submit" name="status" value="draft">Guardar borrador</button>
-                <button class="primary icon-label" type="submit" name="status" value="published">
-                    <x-ui-icon name="send" /> {{ $post->exists ? 'Guardar y publicar' : 'Publicar' }}
-                </button>
+                </div>
+                <div class="composer-actions">
+                    <a href="{{ $post->exists && $post->isVisible() ? route('posts.show', $post) : route('users.show', ['user' => auth()->user()->username, 'tab' => 'posts']) }}">Cancelar</a>
+                    <button type="submit" name="status" value="draft">Guardar borrador</button>
+                    <button class="primary icon-label" type="submit" name="status" value="published">
+                        <x-ui-icon name="send" /> {{ $post->exists ? 'Guardar y publicar' : 'Publicar' }}
+                    </button>
+                </div>
             </div>
         </form>
     </div>

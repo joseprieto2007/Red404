@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 588" width="1040" height="588" role="img" aria-label="Perfil público propio en Red404 con foto, insignia de Usuario Precursor, biografía, enlaces, pestañas de actividad y botones para crear publicación y abrir más opciones del perfil">
+  <defs>
+    <style>
+      .t { font-family: system-ui, 'Segoe UI', Arial, sans-serif; }
+      .h1 { font-size: 27.2px; font-weight: 600; fill: #1f2328; }
+      .h { font-size: 20px; font-weight: 600; fill: #1f2328; }
+      .lb { font-size: 13px; font-weight: 600; fill: #1f2328; }
+      .b { font-size: 14px; fill: #1f2328; }
+      .m { font-size: 14px; fill: #59636e; }
+      .bio { font-size: 14px; fill: #59636e; }
+      .l { font-size: 14px; fill: #075ec2; }
+      .s { font-size: 12px; fill: #59636e; }
+      .note-title { font-size: 13px; font-weight: 600; fill: #1f2328; }
+      .note { font-size: 12px; fill: #59636e; }
+      .tab { font-size: 16px; fill: #1f2328; }
+      .tab-active { font-size: 16px; font-weight: 600; fill: #1f2328; }
+      .tab-count { font-size: 12.8px; fill: #59636e; text-anchor: middle; }
+      .btn { font-size: 14px; font-weight: 600; fill: #fff; }
+      .kicker { font-size: 12.48px; fill: #59636e; }
+      .resolved { font-size: 12.48px; font-weight: 600; fill: #146637; }
+      .post-title { font-size: 17.28px; font-weight: 600; fill: #075ec2; }
+      .excerpt { font-size: 14.4px; fill: #59636e; }
+      .tag { font-size: 12.48px; fill: #59636e; text-anchor: middle; }
+      .meta { font-size: 12.48px; fill: #59636e; }
+      .meta-author { font-size: 12.48px; fill: #59636e; text-decoration: underline; }
+      .stat { font-size: 11.84px; fill: #59636e; text-anchor: middle; }
+      .stat-strong { font-size: 16px; font-weight: 600; fill: #1f2328; text-anchor: middle; }
+      .stat-strong-resolved { font-size: 16px; font-weight: 600; fill: #146637; text-anchor: middle; }
+      .stat-resolved { font-size: 11.84px; fill: #146637; text-anchor: middle; }
+      .line { stroke: #d1d9e0; stroke-width: 1; }
+    </style>
+    <symbol id="logo" viewBox="0 0 17 7" shape-rendering="crispEdges">
+      <path fill="currentColor" fill-rule="evenodd" d="M3 0h1v5h1v1H4v1H3V6H0V3h1V2h1V1h1zM3 2H2v1H1v2h2zM7 0h3v1h1v5h-1v1H7V6H6V1h1zM7 1v3h1V3h1V2h1V1zM10 6V3H9v1H8v1H7v1zM15 0h1v5h1v1h-1v1h-1V6h-3V3h1V2h1V1h1zM15 2h-1v1h-1v2h2z"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-5 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 1 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8 3v4m8-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5m4-14 6 6-6 6m6-6H9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+
+  <rect width="1040" height="588" fill="#fff"/>
+
+  <g transform="translate(0,-52)">
+  <!-- Columna lateral del perfil -->
+  <line x1="292" y1="84" x2="292" y2="622" class="line"/>
+
+  <circle cx="104" cy="130" r="48" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="104" y="141" text-anchor="middle" class="t" font-size="30" fill="#1f2328">AL</text>
+  <circle cx="142" cy="164" r="12.5" fill="#fff" stroke="#d1d9e0"/>
+  <use href="#i-edit" x="135.5" y="157.5" width="13" height="13" color="#1f2328"/>
+
+  <text x="56" y="206" class="t h">Ana López</text>
+  <text x="56" y="230" class="t m">@ana · Usuario · 128 seguidores</text>
+
+  <image x="56.5" y="247.5" width="25" height="25" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated" href="data:image/webp;base64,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"/>
+
+  <text x="56" y="298" class="t bio">Aprendiendo Laravel y</text>
+  <text x="56" y="320" class="t bio">compartiendo apuntes de</text>
+  <text x="56" y="342" class="t bio">bases de datos. Me gusta</text>
+  <text x="56" y="364" class="t bio">explicar con ejemplos cortos</text>
+  <text x="56" y="386" class="t bio">y código claro.</text>
+
+  <use href="#i-github" x="56" y="409" width="14" height="14" color="#1f2328"/>
+  <text x="75" y="421" class="t l">GitHub</text>
+  <use href="#i-link" x="56" y="433" width="14" height="14" color="#1f2328"/>
+  <text x="75" y="445" class="t l">Sitio web</text>
+
+  <use href="#i-calendar" x="56" y="468" width="15" height="15" color="#59636e"/>
+  <text x="78" y="480" class="t m">En Red404 desde 12/03/2024</text>
+
+  <use href="#i-logout" x="56" y="500" width="14" height="14" color="#b4232c"/>
+  <text x="77" y="512" class="t" font-size="12.48" fill="#b4232c">Cerrar sesión</text>
+
+  <text x="56" y="570" class="t" font-size="11" font-weight="600" fill="#59636e">Tu perfil</text>
+  <text x="56" y="590" class="t note">La foto con el icono de lápiz abre</text>
+  <text x="56" y="606" class="t note">Mi cuenta</text>
+  <use href="#i-arrow" x="127" y="595" width="14" height="14" color="#59636e"/>
+  <text x="147" y="606" class="t note">Perfil público.</text>
+
+  <!-- Columna de actividad -->
+  <text x="332" y="103" class="t h1">Actividad</text>
+
+  <rect x="581" y="76" width="166" height="34" rx="6" fill="#0757b5"/>
+  <use href="#i-plus" x="591" y="85" width="16" height="16" color="#fff"/>
+  <text x="614" y="98" class="t btn">Crear publicación</text>
+
+  <rect x="755" y="76" width="205" height="34" rx="6" fill="#0757b5"/>
+  <use href="#i-more" x="765" y="85" width="16" height="16" color="#fff"/>
+  <text x="788" y="98" class="t btn">Más opciones del perfil</text>
+  <circle cx="959" cy="77" r="9" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+  <text x="959" y="80.5" text-anchor="middle" class="t" font-size="9" font-weight="700" fill="#fff">3</text>
+
+  <!-- Pestañas -->
+  <text x="341.6" y="154" class="t tab-active">Publicaciones</text>
+  <rect x="441.6" y="134.4" width="26.8" height="20" rx="10" fill="#f6f8fa"/>
+  <text x="455" y="149" class="t tab-count">12</text>
+  <text x="491.6" y="154" class="t tab">Borradores</text>
+  <rect x="574.4" y="134.4" width="21" height="20" rx="10" fill="#f6f8fa"/>
+  <text x="584.9" y="149" class="t tab-count">2</text>
+  <text x="618.6" y="154" class="t tab">Guardados</text>
+  <rect x="699.7" y="134.4" width="21" height="20" rx="10" fill="#f6f8fa"/>
+  <text x="710.2" y="149" class="t tab-count">4</text>
+  <line x1="332" y1="166" x2="960" y2="166" class="line"/>
+  <line x1="332" y1="166.5" x2="478" y2="166.5" stroke="#0969da" stroke-width="2"/>
+
+  <!-- Publicación 1 -->
+  <line x1="332" y1="182.4" x2="960" y2="182.4" class="line"/>
+  <g transform="translate(432, 198.4)">
+    <text x="0" y="15.5" class="t kicker">Pregunta</text>
+    <text x="63.6" y="15.5" class="t kicker">Desarrollo web</text>
+    <use href="#i-check" x="160.8" y="3.5" width="15" height="15" color="#146637"/>
+    <text x="183" y="15.5" class="t resolved">Resuelta</text>
+    <text x="0" y="40.5" class="t post-title">¿Cómo estructuro mis rutas en Laravel?</text>
+    <text x="0" y="66.5" class="t excerpt">Separa el archivo de rutas por módulos y evita duplicar prefijos.</text>
+    <rect x="0" y="81.8" width="55.2" height="24.5" rx="4" fill="#f6f8fa"/>
+    <text x="27.6" y="97.2" class="t tag">laravel</text>
+    <rect x="60.8" y="81.8" width="46.7" height="24.5" rx="4" fill="#f6f8fa"/>
+    <text x="84.2" y="97.2" class="t tag">rutas</text>
+    <circle cx="359.3" cy="94" r="10.8" fill="#f6f8fa" stroke="#d1d9e0"/>
+    <text x="359.3" y="97.3" text-anchor="middle" class="t" font-size="9.28" fill="#1f2328">AL</text>
+    <text x="374.9" y="99.2" class="t meta-author">Ana López</text>
+    <text x="516" y="99.2" text-anchor="end" class="t meta">12/03/2024</text>
+  </g>
+  <g transform="translate(344, 198.4)">
+    <rect x="6.5" y="5.8" width="60" height="44.2" rx="5" fill="#e3f5e8" stroke="#146637"/>
+    <text x="36.5" y="26.3" class="t stat-strong-resolved">3</text>
+    <text x="36.5" y="41.3" class="t stat-resolved">soluciones</text>
+    <text x="36.5" y="76.3" class="t stat-strong">12</text>
+    <text x="36.5" y="91.3" class="t stat">Me gusta</text>
+  </g>
+  <line x1="332" y1="321.9" x2="960" y2="321.9" class="line"/>
+
+  <!-- Publicación 2 -->
+  <g transform="translate(432, 337.9)">
+    <text x="0" y="15.5" class="t kicker">Aporte</text>
+    <text x="51.1" y="15.5" class="t kicker">Bases de datos</text>
+    <text x="0" y="40.5" class="t post-title">Índice compuesto o índice simple en MySQL</text>
+    <text x="0" y="66.5" class="t excerpt">Depende de las consultas que hagas con más frecuencia.</text>
+    <rect x="0" y="81.8" width="52" height="24.5" rx="4" fill="#f6f8fa"/>
+    <text x="26" y="97.2" class="t tag">mysql</text>
+    <rect x="57.6" y="81.8" width="57.7" height="24.5" rx="4" fill="#f6f8fa"/>
+    <text x="86.5" y="97.2" class="t tag">índices</text>
+    <circle cx="359.3" cy="94" r="10.8" fill="#f6f8fa" stroke="#d1d9e0"/>
+    <text x="359.3" y="97.3" text-anchor="middle" class="t" font-size="9.28" fill="#1f2328">AL</text>
+    <text x="374.9" y="99.2" class="t meta-author">Ana López</text>
+    <text x="516" y="99.2" text-anchor="end" class="t meta">08/03/2024</text>
+  </g>
+  <g transform="translate(344, 337.9)">
+    <rect x="6.5" y="5.8" width="60" height="44.2" rx="5" fill="none" stroke="none"/>
+    <text x="36.5" y="26.3" class="t stat-strong">0</text>
+    <text x="36.5" y="41.3" class="t stat">soluciones</text>
+    <text x="36.5" y="76.3" class="t stat-strong">8</text>
+    <text x="36.5" y="91.3" class="t stat">Me gusta</text>
+  </g>
+  <line x1="332" y1="461.4" x2="960" y2="461.4" class="line"/>
+
+  <!-- Nota sobre el perfil ajeno -->
+  <rect x="332" y="482" width="628" height="120" rx="7" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="350" y="508" class="t note-title">Cuando visitas el perfil de otra persona</text>
+  <text x="350" y="529" class="t note">Verás Seguir perfil (o Dejar de seguir) y la campana de avisos en lugar de Crear publicación y Más opciones.</text>
+  <text x="350" y="548" class="t note">Sus pestañas son solo Publicaciones; Borradores y Guardados aparecen únicamente en tu propio perfil.</text>
+  <text x="350" y="567" class="t note">Las insignias muestran información al pulsarlas y los enlaces GitHub y Sitio web abren en otra pestaña.</text>
+  </g>
+</svg>

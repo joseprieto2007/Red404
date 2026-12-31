@@ -1,0 +1,54 @@
+kind: wasmer.io/App.v0
+name: red404
+description: Foro de programación en español Red404
+package: .
+
+env:
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  APP_URL: "https://red404.wasmer.app"
+  APP_LOCALE: "es"
+  APP_FALLBACK_LOCALE: "es"
+  DB_CONNECTION: "mysql"
+  SESSION_DRIVER: "database"
+  CACHE_STORE: "database"
+  QUEUE_CONNECTION: "database"
+  FILESYSTEM_DISK: "local"
+  LOCAL_STORAGE_ROOT: "/data"
+  LOG_CHANNEL: "stderr"
+  LOG_LEVEL: "info"
+  MAIL_MAILER: "log"
+
+capabilities:
+  database:
+    engine: mysql
+
+locality:
+  regions:
+    - fr-roub1
+
+volumes:
+  - name: uploads
+    mount: /data
+
+scaling:
+  mode: single_concurrency
+
+jobs:
+  - name: migrate
+    trigger: pre-deployment
+    action:
+      execute:
+        command: migrate
+
+  - name: seed
+    trigger: post-deployment
+    action:
+      execute:
+        command: seed
+
+  - name: scheduler
+    trigger: "*/15 * * * *"
+    action:
+      execute:
+        command: schedule
