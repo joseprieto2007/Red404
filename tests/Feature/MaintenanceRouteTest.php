@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\Mail;
+
 test('the maintenance endpoint hides tasks outside the allow list', function () {
     config(['services.cron.secret' => 'cron-secret-value']);
 
@@ -37,4 +39,13 @@ test('the maintenance endpoint seeds the database with the shared secret', funct
     config(['services.cron.secret' => 'cron-secret-value']);
 
     $this->get('/_cron/seed', ['X-Cron-Secret' => 'cron-secret-value'])->assertOk();
+});
+
+test('the maintenance endpoint sends a test email with the shared secret', function () {
+    Mail::fake();
+    config(['services.cron.secret' => 'cron-secret-value']);
+
+    $this->get('/_cron/mail-test', ['X-Cron-Secret' => 'cron-secret-value'])
+        ->assertOk()
+        ->assertSee('MAIL_OK');
 });

@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         then: function (): void {
             Route::get('/_cron/{task}', MaintenanceController::class)
-                ->whereIn('task', ['schedule', 'migrate', 'seed'])
+                ->whereIn('task', ['schedule', 'migrate', 'seed', 'mail-test'])
                 ->name('maintenance.run');
         },
     )

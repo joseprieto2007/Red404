@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 class MaintenanceController extends Controller
@@ -18,6 +20,10 @@ class MaintenanceController extends Controller
         $provided = (string) $request->header('X-Cron-Secret');
 
         abort_if($secret === '' || ! hash_equals($secret, $provided), 404);
+
+        if ($task === 'mail-test') {
+            return $this->sendTestMail();
+        }
 
         try {
             Artisan::call(
@@ -36,6 +42,23 @@ class MaintenanceController extends Controller
             $details = Artisan::output().PHP_EOL.PHP_EOL.$this->describeException($exception);
 
             return response($details, 500)
+                ->header('Content-Type', 'text/plain; charset=UTF-8');
+        }
+    }
+
+    private function sendTestMail(): Response
+    {
+        try {
+            $recipient = (string) config('mail.from.address');
+
+            Mail::raw('Prueba de correo de Red404 desde Wasmer.', function (Message $message) use ($recipient): void {
+                $message->to($recipient)->subject('Prueba SMTP Red404 (Wasmer)');
+            });
+
+            return response('MAIL_OK', 200)
+                ->header('Content-Type', 'text/plain; charset=UTF-8');
+        } catch (Throwable $exception) {
+            return response($this->describeException($exception), 500)
                 ->header('Content-Type', 'text/plain; charset=UTF-8');
         }
     }
