@@ -2,7 +2,8 @@ import './rich-text.js';
 
 let editorLoading = null;
 const loadEditor = () => {
-    if (editorLoading || !document.querySelector('[data-editor]')) return;
+    if (!document.querySelector('[data-editor]') || document.querySelector('[data-editor][data-editor-loading]')) return;
+    document.querySelectorAll('[data-editor]:not([data-editor-ready])').forEach((editor) => editor.setAttribute('data-editor-loading', 'true'));
     editorLoading = import('./editor.js');
 };
 
@@ -968,16 +969,7 @@ const initBadgeConditionForm = () => {
     };
     const updateLegendPreview = () => {
         if (!preview || !description) return;
-        const selected = select.options[select.selectedIndex];
-        const required = value?.value || '0';
-        const definition = selected?.dataset || {};
-        preview.textContent = description.value
-            .replaceAll('{cantidad}', required)
-            .replaceAll('{progreso}', '0')
-            .replaceAll('{faltantes}', required)
-            .replaceAll('{usuario}', 'Nombre del usuario')
-            .replaceAll('{otorgadas}', '0')
-            .replaceAll('{unidad}', definition.conditionUnit || '');
+        preview.textContent = description.value;
     };
     const update = () => {
         const option = select.options[select.selectedIndex];
@@ -992,13 +984,6 @@ const initBadgeConditionForm = () => {
             help.hidden = helpText === '';
         }
         if (unit) unit.textContent = option?.dataset.conditionUnit ? `Unidad: ${option.dataset.conditionUnit}` : '';
-        if (variables) {
-            variables.replaceChildren(...(option?.dataset.conditionVariables || '').split(',').filter(Boolean).map((name) => {
-                const tag = document.createElement('code');
-                tag.textContent = `{${name}}`;
-                return tag;
-            }));
-        }
         updateLegendPreview();
     };
     select.addEventListener('change', update);

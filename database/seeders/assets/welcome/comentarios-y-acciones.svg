@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 778" width="1040" height="778" role="img" aria-label="Publicación de Red404 con migas de pan, cabecera, etiquetas, acciones de publicación y sección de comentarios con respuestas anidadas">
+  <defs>
+    <style>
+      .t { font-family: system-ui, 'Segoe UI', Arial, sans-serif; }
+      .h1 { font-size: 27px; font-weight: 600; fill: #1f2328; }
+      .h { font-size: 19px; font-weight: 600; fill: #1f2328; }
+      .b { font-size: 13px; fill: #1f2328; }
+      .lb { font-size: 13px; font-weight: 600; fill: #1f2328; }
+      .l { font-size: 14px; fill: #075ec2; }
+      .m { font-size: 12px; fill: #59636e; }
+      .s { font-size: 11px; fill: #59636e; }
+      .xs { font-size: 10px; fill: #59636e; }
+      .code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; fill: #1f2328; }
+      .line { stroke: #d1d9e0; stroke-width: 1; }
+    </style>
+    <symbol id="logo" viewBox="0 0 17 7" shape-rendering="crispEdges">
+      <path fill="currentColor" fill-rule="evenodd" d="M3 0h1v5h1v1H4v1H3V6H0V3h1V2h1V1h1zM3 2H2v1H1v2h2zM7 0h3v1h1v5h-1v1H7V6H6V1h1zM7 1v3h1V3h1V2h1V1zM10 6V3H9v1H8v1H7v1zM15 0h1v5h1v1h-1v1h-1V6h-3V3h1V2h1V1h1zM15 2h-1v1h-1v2h2z"/>
+    </symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 20 11.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 5.5a5.3 5.3 0 0 0-7.5 0l-1 1-1-1a5.3 5.3 0 0 0-7.5 7.5L12 21l8.5-8a5.3 5.3 0 0 0 0-7.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-5 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 1 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m-5-5h10a6 6 0 0 1 6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+
+  <rect width="1040" height="778" fill="#fff"/>
+
+  <g transform="translate(0,-52)">
+  <!-- Publicación -->
+  <text x="80" y="86" class="t m">Foro / Desarrollo web</text>
+
+  <rect x="80" y="100" width="92" height="27" rx="6" fill="#fff" stroke="#d9cfe8"/>
+  <path d="M81 102h3v23h-3z" fill="#7c40d6"/>
+  <rect x="84" y="101" width="26" height="25" fill="#f0e8fb"/>
+  <use href="#i-comment" x="91" y="108" width="12" height="12" color="#5c2c9f"/>
+  <text x="118" y="118" class="t" font-size="12" fill="#1f2328">Pregunta</text>
+
+  <rect x="180" y="100" width="154" height="27" rx="6" fill="#fff" stroke="#c7d6e6"/>
+  <path d="M181 102h3v23h-3z" fill="#408ad4"/>
+  <rect x="184" y="101" width="26" height="25" fill="#e8f1fb"/>
+  <use href="#i-code" x="191" y="108" width="12" height="12" color="#245f9f"/>
+  <text x="218" y="118" class="t" font-size="12" fill="#1f2328">Desarrollo web</text>
+
+  <rect x="342" y="100" width="86" height="27" rx="6" fill="#e3f5e8" stroke="#b7e2c4"/>
+  <use href="#i-check" x="351" y="109" width="11" height="11" color="#146637"/>
+  <text x="368" y="118" class="t" font-size="12" font-weight="600" fill="#146637">Resuelta</text>
+
+  <text x="80" y="164" class="t h1">¿Cómo estructuro mis rutas en Laravel?</text>
+
+  <circle cx="92" cy="190" r="13" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="92" y="194" text-anchor="middle" class="t" font-size="8" fill="#1f2328">AL</text>
+  <text x="112" y="194" class="t lb" font-size="13">Ana López</text>
+  <text x="196" y="194" class="t m">12/03/2024 10:24 UTC</text>
+  <use href="#i-lock" x="816" y="184" width="12" height="12" color="#59636e"/>
+  <text x="832" y="194" class="t m" font-size="11">Cerrar participación</text>
+
+  <text x="80" y="228" class="t b" font-size="14">Cuando el proyecto empieza a crecer, conviene separar las rutas por módulos y mantener un prefijo común.</text>
+  <text x="80" y="250" class="t b" font-size="14">Así cada grupo de endpoints se lee sin recorrer un archivo enorme.</text>
+
+  <rect x="80" y="268" width="600" height="76" rx="6" fill="#fbfcfd" stroke="#d1d9e0"/>
+  <rect x="81" y="269" width="598" height="24" rx="5" fill="#f6f8fa"/>
+  <text x="92" y="285" class="t xs" font-weight="600" fill="#59636e">PHP</text>
+  <text x="94" y="312" class="t code">Route::middleware('auth')-&gt;group(function () {</text>
+  <text x="94" y="330" class="t code">    Route::resource('posts', PostController::class);</text>
+
+  <!-- Pie de publicación -->
+  <line x1="80" y1="366" x2="960" y2="366" class="line"/>
+  <rect x="80" y="382" width="52" height="22" rx="4" fill="#f6f8fa"/>
+  <text x="106" y="397" text-anchor="middle" class="t s">laravel</text>
+  <rect x="138" y="382" width="44" height="22" rx="4" fill="#f6f8fa"/>
+  <text x="160" y="397" text-anchor="middle" class="t s">rutas</text>
+
+  <use href="#i-heart" x="350" y="387" width="14" height="14" color="#59636e"/>
+  <text x="370" y="399" class="t b" font-size="12" fill="#59636e">12 Me gusta</text>
+  <use href="#i-bookmark" x="460" y="387" width="14" height="14" color="#59636e"/>
+  <text x="480" y="399" class="t b" font-size="12" fill="#59636e">Guardar</text>
+  <use href="#i-trash" x="546" y="387" width="14" height="14" color="#b4232c"/>
+  <text x="566" y="399" class="t b" font-size="12" fill="#b4232c">Eliminar definitivamente</text>
+  <use href="#i-edit" x="720" y="387" width="14" height="14" color="#59636e"/>
+  <text x="740" y="399" class="t b" font-size="12" fill="#59636e">Editar publicación</text>
+  <use href="#i-link" x="859" y="387" width="14" height="14" color="#59636e"/>
+  <text x="879" y="399" class="t b" font-size="12" fill="#59636e">Copiar enlace</text>
+
+  <!-- Comentarios -->
+  <line x1="80" y1="426" x2="960" y2="426" class="line"/>
+  <text x="80" y="460" class="t h">Comentarios <tspan font-size="14" font-weight="400" fill="#59636e">(2)</tspan></text>
+  <use href="#i-comment" x="80" y="476" width="14" height="14" color="#59636e"/>
+  <text x="100" y="488" class="t b" font-size="13" fill="#59636e">Comentar</text>
+
+  <!-- Comentario 1 -->
+  <line x1="80" y1="510" x2="960" y2="510" class="line"/>
+  <rect x="80" y="524" width="84" height="23" rx="11" fill="#e3f5e8" stroke="#b7e2c4"/>
+  <use href="#i-check" x="90" y="530" width="11" height="11" color="#146637"/>
+  <text x="106" y="540" class="t s" font-weight="700" fill="#146637">Solución</text>
+  <circle cx="190" cy="536" r="12" fill="#0757b5"/>
+  <text x="190" y="540" text-anchor="middle" class="t" font-size="8" font-weight="700" fill="#fff">MT</text>
+  <text x="208" y="540" class="t lb">Mateo Torres</text>
+  <text x="310" y="540" class="t m">12/03/2024 11:02 UTC</text>
+  <text x="80" y="568" class="t b" font-size="14">Carga las relaciones antes de paginar: así se ejecutan dos consultas en lugar de una por fila.</text>
+
+  <g>
+    <use href="#i-reply" x="80" y="586" width="13" height="13" color="#59636e"/>
+    <text x="98" y="597" class="t s">Responder</text>
+    <use href="#i-check" x="166" y="586" width="13" height="13" color="#146637"/>
+    <text x="184" y="597" class="t s" fill="#146637">Quitar solución</text>
+    <use href="#i-flag" x="314" y="586" width="13" height="13" color="#146637"/>
+    <text x="332" y="597" class="t s" fill="#146637">Reportar</text>
+  </g>
+
+  <!-- Respuesta anidada -->
+  <rect x="104" y="616" width="856" height="74" rx="6" fill="#f6f8fa"/>
+  <line x1="104" y1="622" x2="104" y2="686" stroke="#d1d9e0" stroke-width="2"/>
+  <text x="120" y="636" class="t s" font-weight="600" fill="#59636e">1 respuesta</text>
+  <circle cx="134" cy="660" r="11" fill="#748eb2"/>
+  <text x="134" y="664" text-anchor="middle" class="t" font-size="8" font-weight="700" fill="#fff">LC</text>
+  <text x="152" y="664" class="t lb" font-size="12">Lucía Castaño</text>
+  <text x="250" y="664" class="t xs">12/03/2024 11:20 UTC</text>
+  <text x="120" y="682" class="t b" font-size="12">Si solo necesitas saber si hay Me gusta, también sirve <tspan class="code" font-size="11">withExists('likes')</tspan>.</text>
+  <text x="864" y="682" class="t s" fill="#59636e">Responder</text>
+
+  <!-- Comentario 2 -->
+  <line x1="80" y1="706" x2="960" y2="706" class="line"/>
+  <circle cx="92" cy="730" r="12" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="92" y="734" text-anchor="middle" class="t" font-size="8" fill="#1f2328">LP</text>
+  <text x="110" y="734" class="t lb">Luis Pérez</text>
+  <text x="196" y="734" class="t m">12/03/2024 12:05 UTC</text>
+  <text x="80" y="762" class="t b" font-size="14">Gracias, separar las rutas por módulos me ayudó a encontrar el problema.</text>
+  <use href="#i-reply" x="80" y="780" width="13" height="13" color="#59636e"/>
+  <text x="98" y="791" class="t s">Responder</text>
+  <use href="#i-flag" x="166" y="780" width="13" height="13" color="#146637"/>
+  <text x="184" y="791" class="t s" fill="#146637">Reportar</text>
+
+  <!-- Nota de composición -->
+  <text x="80" y="818" class="t xs">Hasta 1 000 caracteres por comentario; admite enlaces y `código`. Marcan soluciones quien publicó la pregunta o un administrador.</text>
+  </g>
+</svg>

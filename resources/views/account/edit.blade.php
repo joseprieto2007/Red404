@@ -88,7 +88,7 @@
                 </form>
                 <form action="{{ route('account.profile') }}" method="post" class="form-stack">
                     @csrf @method('PATCH')
-                    <div><label for="name">Nombre visible</label><input id="name" name="name" maxlength="80" value="{{ old('name', $user->name) }}" required></div>
+                    <div><label for="name">Nombre visible</label><input id="name" name="name" maxlength="22" value="{{ old('name', $user->name) }}" required></div>
                     <div class="form-wide"><label for="bio">Biografía</label><textarea id="bio" name="bio" maxlength="1000" rows="3" data-autosize>{{ old('bio', $user->bio) }}</textarea></div>
                     <div><label for="github_url">Perfil de GitHub</label><input id="github_url" name="github_url" type="url" value="{{ old('github_url', $user->github_url) }}"></div>
                     <div><label for="website_url">Sitio web</label><input id="website_url" name="website_url" type="url" value="{{ old('website_url', $user->website_url) }}"></div>

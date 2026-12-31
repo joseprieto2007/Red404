@@ -104,9 +104,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return 'es';
     }
 
+    public function isEnabled(): bool
+    {
+        return $this->disabled_at === null && ! $this->suspended_until?->isFuture();
+    }
+
     public function isActive(): bool
     {
-        return $this->hasVerifiedEmail() && $this->disabled_at === null && ! $this->suspended_until?->isFuture();
+        return $this->hasVerifiedEmail() && $this->isEnabled();
     }
 
     public function isAdministrator(): bool

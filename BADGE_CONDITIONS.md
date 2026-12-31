@@ -22,25 +22,20 @@ Esta fase añade condiciones automáticas a insignias independientes. No incluye
 | `account_age_days` | Antigüedad de la cuenta | Entero >= 1 | Días |
 | `account_age_months` | Antigüedad de la cuenta | Entero >= 1 | Meses |
 | `account_age_years` | Antigüedad de la cuenta | Entero >= 1 | Años |
+| `account_number` | Primeras cuentas | Número máximo de cuenta | Cuentas |
 
 Las publicaciones, comentarios, respuestas, likes y guardados solo cuentan si sus registros son visibles y no están eliminados. Los borradores no cuentan. `solutions_count` usa comentarios visibles marcados como `is_answer`; `resolved_posts_count` cuenta preguntas propias que tienen uno de esos comentarios.
 
-## Variables de leyenda
+`account_number` se otorga a las cuentas cuyo número de registro sea menor o igual al valor configurado (por ejemplo, 20 para las primeras 20 cuentas, sin contar la cuenta del sistema). No requiere verificar el correo antes de asignarse.
 
-Las condiciones numéricas permiten:
+## Leyendas
 
-- `{cantidad}`: requisito configurado.
-- `{progreso}`: valor actual del usuario.
-- `{faltantes}`: diferencia restante, nunca negativa.
-- `{usuario}`: nombre del usuario.
-- `{otorgadas}`: poseedores actuales de la insignia.
-- `{unidad}`: unidad declarada por la condición.
-
-Las condiciones manuales y por rol solo permiten `{usuario}` y `{otorgadas}`. Las variables desconocidas se rechazan; no se interpretan expresiones ni código.
+Las leyendas se almacenan y muestran como texto plano. No se interpretan variables,
+expresiones ni código.
 
 ## Arquitectura
 
-- `BadgeConditionCatalog` es el catálogo centralizado. Contiene identificador, etiqueta, descripción, tipo, unidad, variables y eventos afectados.
+- `BadgeConditionCatalog` es el catálogo centralizado. Contiene identificador, etiqueta, descripción, tipo, unidad y eventos afectados.
 - `EvaluateBadgeConditions` obtiene la métrica una vez por condición durante cada evaluación, determina elegibilidad y registra la asignación con `source=condition`.
 - Las asignaciones manuales y por rol conservan sus fuentes (`manual` y `role`) y sus mecanismos actuales.
 - `is_permanent` permite conservar una insignia automática aunque el progreso vuelva a estar por debajo del requisito. Por defecto es falso.
@@ -51,7 +46,7 @@ Las condiciones manuales y por rol solo permiten `{usuario}` y `{otorgadas}`. La
 
 1. Agregar la definición al método `BadgeConditionCatalog::all()`.
 2. Añadir su resolución en `BadgeConditionCatalog::value()`.
-3. Declarar sus variables, unidad y eventos.
+3. Declarar su unidad y eventos.
 4. Conectar el evento relevante con `EvaluateBadgeConditions::forUser()`.
 5. Añadir pruebas para el umbral, valores inferiores/superiores, pérdida de progreso y asignaciones repetidas.
 
@@ -59,7 +54,7 @@ El campo existente `rule_type` almacena los identificadores estables y `rule_val
 
 ## Familias y progresión
 
-Una familia (`badge_families`) referencia una condición numérica del catálogo. Cada insignia conserva su propio `rule_value`, pero `family_id` hace que el motor elija automáticamente el nivel activo con el requisito más alto que el usuario cumple. La restricción única `badge_user(family_id, user_id)` y la transacción con bloqueo de la familia impiden dos niveles activos de la misma familia.
+Una familia (`badge_families`) referencia una condición numérica progresiva (`>=`) del catálogo; `account_number` no está disponible para familias. Cada insignia conserva su propio `rule_value`, pero `family_id` hace que el motor elija automáticamente el nivel activo con el requisito más alto que el usuario cumple. La restricción única `badge_user(family_id, user_id)` y la transacción con bloqueo de la familia impiden dos niveles activos de la misma familia.
 
 Las insignias sin `family_id` siguen el flujo independiente. Las insignias familiares usan `source=family`; sus asignaciones antiguas se registran en `badge_award_histories` con acciones `awarded`, `demoted` o `revoked`. Las revocaciones administrativas se distinguen usando `source=admin` y acción `revoked` cuando se retiren desde una herramienta administrativa.
 
@@ -67,4 +62,3 @@ Una familia permanente conserva el nivel máximo efectivamente alcanzado cuando 
 
 Desde **Administración > Insignias > Familias** se pueden crear y editar familias, agregar niveles creando una insignia con la condición heredada, vincular una insignia numérica existente compatible y desvincularla sin eliminarla. Eliminar una familia requiere confirmación explícita: sus insignias quedan independientes, las asignaciones automáticas se retiran y el historial no se elimina.
 
-Las leyendas numéricas también aceptan `{familia}`, `{nivel}`, `{total_niveles}`, `{siguiente_nivel}`, `{siguiente_insignia}`, `{siguiente_requisito}` y `{faltantes_siguiente}`. Cuando no existe siguiente nivel, las variables correspondientes quedan vacías y `{faltantes_siguiente}` vale `0`.

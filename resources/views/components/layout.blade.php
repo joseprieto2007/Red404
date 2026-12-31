@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · Red404</title>
     <link rel="icon" href="{{ asset('red404-favicon.ico') }}" sizes="any">
-    @php($roleColors = \App\Models\Role::query()->pluck('color', 'name')->all())
+    @php($roleColors = \App\Models\Role::query()->whereIn('name', ['user', 'moderator', 'administrator'])->pluck('color', 'name')->all())
     <style>
         :root {
             --role-user-color: {{ $roleColors['user'] ?? '#59636e' }};

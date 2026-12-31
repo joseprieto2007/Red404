@@ -27,8 +27,8 @@
                     <input type="hidden" name="token" value="{{ request()->route('token') }}">
                 @endif
                 @if($mode === 'register')
-                    <div class="auth-field"><label for="username">Nombre de usuario</label><input id="username" name="username" value="{{ old('username') }}" autocomplete="username" minlength="3" maxlength="40" required></div>
-                    <div class="auth-field"><label for="name">Nombre visible</label><input id="name" name="name" value="{{ old('name') }}" autocomplete="nickname" maxlength="80" required></div>
+                    <div class="auth-field"><label for="username">Nombre de usuario</label><input id="username" name="username" value="{{ old('username') }}" autocomplete="username" minlength="3" maxlength="12" required></div>
+                    <div class="auth-field"><label for="name">Nombre visible</label><input id="name" name="name" value="{{ old('name') }}" autocomplete="nickname" maxlength="22" required></div>
                 @endif
                 @if($mode !== 'confirm')
                     <div @class(['auth-field', 'auth-field-wide' => $mode === 'register'])><label for="email">Correo electrónico</label><input type="email" id="email" name="email" value="{{ old('email', $mode === 'reset' ? request()->string('email') : '') }}" autocomplete="{{ $mode === 'login' ? 'username' : 'email' }}" maxlength="255" required></div>

@@ -1,8 +1,10 @@
 import { Editor, Extension } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
+import CodeBlock from '@tiptap/extension-code-block';
 import Highlight from '@tiptap/extension-highlight';
-import { NodeSelection, Plugin, PluginKey } from '@tiptap/pm/state';
+import { NodeSelection, Plugin, PluginKey, Selection } from '@tiptap/pm/state';
+import { TableKit } from '@tiptap/extension-table';
 import { highlightCode, openPrompt } from './rich-text.js';
 
 const uploadKey = new PluginKey('red404-upload');
@@ -29,7 +31,7 @@ const imageSizes = [
     ['large', 'Grande'],
     ['full', 'Completa'],
 ];
-const floatValues = ['left', 'right', 'behind', 'front'];
+const floatValues = ['left', 'right'];
 
 const sizeClasses = imageSizes.map(([value]) => `img-${value}`);
 const floatClasses = floatValues.map((value) => `img-${value}`);
@@ -55,18 +57,6 @@ const imageLayouts = [
         label: 'Al lado, texto a la izquierda',
         hint: 'La imagen queda a la derecha y el texto la rodea.',
         icon: '<rect x="13" y="6" width="8" height="12" rx="1"/><path d="M3 7h7M3 11h7M3 15h7M5 19h6"/>',
-    },
-    {
-        value: 'behind',
-        label: 'Detrás del texto',
-        hint: 'El texto se muestra sobre la imagen.',
-        icon: '<rect x="6" y="5" width="12" height="14" rx="1" stroke-dasharray="2 2"/><path d="M3 9h18M3 13h18M3 17h12"/>',
-    },
-    {
-        value: 'front',
-        label: 'Delante del texto',
-        hint: 'La imagen se muestra sobre el texto.',
-        icon: '<rect x="6" y="5" width="12" height="14" rx="1"/><path d="M3 9h3M18 9h3M3 13h3M18 13h3M3 17h3M18 17h3"/>',
     },
 ];
 
@@ -447,7 +437,7 @@ const textAlign = Extension.create({
     addCommands() {
         return {
             setTextAlign: (alignment) => ({ commands }) => {
-                if (!['left', 'center', 'right'].includes(alignment)) return false;
+                if (!['left', 'center', 'right', 'justify'].includes(alignment)) return false;
                 return commands.updateAttributes('paragraph', { textAlign: alignment })
                     || commands.updateAttributes('heading', { textAlign: alignment })
                     || commands.updateAttributes('blockquote', { textAlign: alignment });
@@ -483,6 +473,7 @@ function uploadImage(url, file, onProgress) {
 function activateEditor(root) {
     if (root.dataset.editorReady === 'true') return;
     root.dataset.editorReady = 'true';
+    root.removeAttribute('data-editor-loading');
 
     const form = root.closest('form');
     const source = root.querySelector('[data-editor-value]');
@@ -490,27 +481,82 @@ function activateEditor(root) {
     const preview = root.querySelector('[data-editor-preview]');
     const feedback = root.querySelector('[data-editor-feedback]');
     const picker = root.querySelector('[data-image-input]');
-    const language = root.querySelector('[data-language]');
+    const languageOptionsTemplate = root.querySelector('[data-code-language-options]');
     const buttons = [...root.querySelectorAll('[data-command]')];
     let pending = false;
     let drawingPreview = false;
-    let document;
+    let initialContent;
 
     try {
-        document = source.value ? JSON.parse(source.value) : undefined;
+        initialContent = source.value ? JSON.parse(source.value) : undefined;
     } catch {
         feedback.textContent = 'El contenido anterior no se pudo abrir.';
     }
 
+    const availableLanguages = new Set([...languageOptionsTemplate.content.querySelectorAll('option')].map((option) => option.value));
+    const codeBlockWithLanguage = CodeBlock.extend({
+        addNodeView() {
+            return ({ node, getPos, editor: instance }) => {
+                const ownerDocument = root.ownerDocument;
+                const wrapper = ownerDocument.createElement('div');
+                wrapper.className = 'editor-code-block';
+                const pre = ownerDocument.createElement('pre');
+                pre.className = 'editor-code-block-content';
+                const code = ownerDocument.createElement('code');
+                pre.append(code);
+                const languageSelect = ownerDocument.createElement('select');
+                languageSelect.className = 'editor-code-language';
+                languageSelect.setAttribute('aria-label', 'Lenguaje del bloque de código');
+                languageSelect.contentEditable = 'false';
+                languageSelect.append(languageOptionsTemplate.content.cloneNode(true));
+                wrapper.append(pre, languageSelect);
+
+                const renderLanguage = () => {
+                    const language = availableLanguages.has(node.attrs.language) ? node.attrs.language : 'plaintext';
+                    languageSelect.value = language;
+                    code.className = `language-${language}`;
+                };
+                const updateLanguage = () => {
+                    const position = getPos();
+                    if (typeof position !== 'number') return;
+                    const currentNode = instance.state.doc.nodeAt(position);
+                    if (!currentNode || currentNode.type.name !== 'codeBlock') return;
+                    instance.view.dispatch(instance.state.tr.setNodeMarkup(position, undefined, {
+                        ...currentNode.attrs,
+                        language: languageSelect.value,
+                    }));
+                };
+                languageSelect.addEventListener('change', updateLanguage);
+                renderLanguage();
+
+                return {
+                    dom: wrapper,
+                    contentDOM: code,
+                    update: (updatedNode) => {
+                        if (updatedNode.type !== node.type) return false;
+                        node = updatedNode;
+                        renderLanguage();
+                        return true;
+                    },
+                    stopEvent: (event) => languageSelect.contains(event.target),
+                    ignoreMutation: (mutation) => languageSelect.contains(mutation.target),
+                    destroy: () => languageSelect.removeEventListener('change', updateLanguage),
+                };
+            };
+        },
+    });
+
     const editor = new Editor({
         element: surface,
-        content: document,
+        content: initialContent,
         extensions: [
             StarterKit.configure({
-                heading: { levels: [2, 3, 4] },
+                heading: { levels: [1, 2, 3, 4] },
                 link: { openOnClick: false, autolink: false, linkOnPaste: false },
+                codeBlock: false,
             }),
-            localImages, Highlight, uploadPosition, textAlign,
+            codeBlockWithLanguage, localImages, Highlight, uploadPosition, textAlign,
+            TableKit.configure({ table: { resizable: false, renderWrapper: true } }),
         ],
         editorProps: {
             attributes: { role: 'textbox', 'aria-label': 'Contenido de la publicación', 'aria-multiline': 'true' },
@@ -550,18 +596,31 @@ function activateEditor(root) {
             const { command } = button.dataset;
             if (['undo', 'redo'].includes(command)) {
                 button.disabled = !preview.hidden || !instance.can()[command]();
-            } else if (['paragraph', 'heading', 'bold', 'italic', 'bulletList', 'orderedList', 'link', 'blockquote', 'code', 'codeBlock', 'highlight'].includes(command)) {
+            } else if (['paragraph', 'heading', 'bold', 'italic', 'underline', 'strike', 'bulletList', 'orderedList', 'link', 'blockquote', 'code', 'codeBlock', 'highlight'].includes(command)) {
                 button.setAttribute('aria-pressed', String(instance.isActive(command)));
+            } else if (/^heading-[1-4]$/.test(command)) {
+                button.setAttribute('aria-pressed', String(instance.isActive('heading', { level: Number(command.slice(8)) })));
             } else if (command.startsWith('align-')) {
                 button.setAttribute('aria-pressed', String(instance.getAttributes('paragraph').textAlign === command.slice(6)
                     || instance.getAttributes('heading').textAlign === command.slice(6)
                     || instance.getAttributes('blockquote').textAlign === command.slice(6)));
             }
-            if (command !== 'preview') button.disabled ||= !preview.hidden;
+            if (!['preview', 'undo', 'redo'].includes(command)) button.disabled = !preview.hidden;
         }
-        language.disabled = !preview.hidden;
-        const currentLanguage = instance.getAttributes('codeBlock').language;
-        if (currentLanguage) language.value = currentLanguage;
+        for (const button of root.querySelectorAll('[data-context-action]')) {
+            const { contextAction: command } = button.dataset;
+            if (['undo', 'redo'].includes(command)) {
+                button.disabled = !instance.can()[command]();
+            } else if (['paragraph', 'heading', 'bold', 'italic', 'underline', 'strike', 'bulletList', 'orderedList', 'link', 'blockquote', 'code', 'codeBlock', 'highlight'].includes(command)) {
+                button.setAttribute('aria-pressed', String(instance.isActive(command)));
+            } else if (/^heading-[1-4]$/.test(command)) {
+                button.setAttribute('aria-pressed', String(instance.isActive('heading', { level: Number(command.slice(8)) })));
+            } else if (command.startsWith('align-')) {
+                button.setAttribute('aria-pressed', String(instance.getAttributes('paragraph').textAlign === command.slice(6)
+                    || instance.getAttributes('heading').textAlign === command.slice(6)
+                    || instance.getAttributes('blockquote').textAlign === command.slice(6)));
+            }
+        }
     }
 
     async function insertImages(files, position) {
@@ -615,6 +674,9 @@ function activateEditor(root) {
     }
 
     async function togglePreview(button) {
+        closeContextMenu();
+        closeTablePicker();
+        hideInlineTableControls();
         const label = button.querySelector('[data-preview-label]');
         if (!preview.hidden) {
             preview.hidden = true;
@@ -657,48 +719,758 @@ function activateEditor(root) {
     const commands = {
         paragraph: (chain) => chain.setParagraph(),
         heading: (chain) => chain.toggleHeading({ level: 2 }),
+        'heading-1': (chain) => chain.setHeading({ level: 1 }),
+        'heading-2': (chain) => chain.setHeading({ level: 2 }),
+        'heading-3': (chain) => chain.setHeading({ level: 3 }),
+        'heading-4': (chain) => chain.setHeading({ level: 4 }),
         bold: (chain) => chain.toggleBold(),
         italic: (chain) => chain.toggleItalic(),
+        underline: (chain) => chain.toggleUnderline(),
+        strike: (chain) => chain.toggleStrike(),
         bulletList: (chain) => chain.toggleBulletList(),
         orderedList: (chain) => chain.toggleOrderedList(),
         blockquote: (chain) => chain.toggleBlockquote(),
         code: (chain) => chain.toggleCode(),
-        codeBlock: (chain) => chain.toggleCodeBlock({ language: language.value }),
+        codeBlock: (chain) => chain.toggleCodeBlock({ language: 'plaintext' }),
         highlight: (chain) => chain.toggleHighlight(),
         'align-left': (chain) => chain.setTextAlign('left'),
         'align-center': (chain) => chain.setTextAlign('center'),
         'align-right': (chain) => chain.setTextAlign('right'),
+        'align-justify': (chain) => chain.setTextAlign('justify'),
         undo: (chain) => chain.undo(),
         redo: (chain) => chain.redo(),
     };
+
+    const ownerDocument = root.ownerDocument;
+    const tablePicker = root.querySelector('[data-table-picker]');
+    const tablePickerButton = tablePicker.querySelector('[data-command="insertTable"]');
+    const tablePickerPanel = tablePicker.querySelector('[data-table-picker-panel]');
+    const tablePickerGrid = tablePicker.querySelector('[data-table-picker-grid]');
+    const tablePickerSize = tablePicker.querySelector('[data-table-picker-size]');
+    const contextMenu = ownerDocument.createElement('div');
+    contextMenu.className = 'editor-context-menu';
+    contextMenu.hidden = true;
+    contextMenu.setAttribute('role', 'menu');
+    contextMenu.setAttribute('aria-label', 'Formato y opciones de tabla');
+    contextMenu.tabIndex = -1;
+    root.append(contextMenu);
+
+    let tablePickerTarget = null;
+    let contextTarget = null;
+    let contextAnchor = null;
+    let hoverTarget = null;
+    let inlineHideTimeout = null;
+    let inlineFadeTimeout = null;
+
+    function selectPosition(position) {
+        if (!Number.isInteger(position)) return false;
+        const safePosition = Math.max(0, Math.min(position, editor.state.doc.content.size));
+        const selection = Selection.near(editor.state.doc.resolve(safePosition), 1);
+        editor.view.dispatch(editor.state.tr.setSelection(selection));
+        editor.view.focus();
+        return true;
+    }
+
+    function tableAt(position) {
+        if (!Number.isInteger(position)) return null;
+        const resolved = editor.state.doc.resolve(Math.max(0, Math.min(position, editor.state.doc.content.size)));
+        for (let depth = resolved.depth; depth > 0; depth--) {
+            const node = resolved.node(depth);
+            if (node.type.name === 'table') {
+                return { node, position: resolved.before(depth) };
+            }
+        }
+        return null;
+    }
+
+    function insertTable(rows, cols, position = null) {
+        const existingTable = tableAt(position);
+        if (existingTable) {
+            const content = Array.from({ length: rows }, (_, row) => ({
+                type: 'tableRow',
+                content: Array.from({ length: cols }, () => ({
+                    type: row === 0 ? 'tableHeader' : 'tableCell',
+                    content: [{ type: 'paragraph' }],
+                })),
+            }));
+            editor.chain().focus().insertContentAt(existingTable.position + existingTable.node.nodeSize, {
+                type: 'table',
+                content,
+            }).run();
+            return;
+        }
+        if (Number.isInteger(position)) selectPosition(position);
+        editor.chain().focus().insertTable({ rows, cols, withHeaderRow: true }).run();
+    }
+
+    function updateTablePicker(rows, cols) {
+        tablePickerSize.textContent = `${rows} × ${cols}`;
+        for (const cell of tablePickerGrid.querySelectorAll('[data-grid-row]')) {
+            const selected = Number(cell.dataset.gridRow) <= rows && Number(cell.dataset.gridColumn) <= cols;
+            cell.classList.toggle('is-selected', selected);
+            cell.setAttribute('aria-selected', String(selected));
+        }
+    }
+
+    function closeTablePicker() {
+        tablePickerPanel.hidden = true;
+        root.classList.remove('is-table-picker-open');
+        tablePickerButton.setAttribute('aria-expanded', 'false');
+        tablePickerPanel.classList.remove('is-contextual');
+        tablePickerPanel.style.removeProperty('left');
+        tablePickerPanel.style.removeProperty('top');
+        tablePickerTarget = null;
+    }
+
+    function openTablePicker(position = null, anchor = null) {
+        closeContextMenu();
+        tablePickerTarget = Number.isInteger(position) ? position : null;
+        tablePickerPanel.hidden = false;
+        root.classList.add('is-table-picker-open');
+        tablePickerButton.setAttribute('aria-expanded', 'true');
+        updateTablePicker(3, 3);
+        if (anchor) {
+            tablePickerPanel.classList.add('is-contextual');
+            tablePickerPanel.style.left = `${anchor.left}px`;
+            tablePickerPanel.style.top = `${anchor.top}px`;
+            const bounds = tablePickerPanel.getBoundingClientRect();
+            tablePickerPanel.style.left = `${Math.max(8, Math.min(anchor.left, ownerDocument.defaultView.innerWidth - bounds.width - 8))}px`;
+            tablePickerPanel.style.top = `${Math.max(8, Math.min(anchor.top, ownerDocument.defaultView.innerHeight - bounds.height - 8))}px`;
+        }
+        const initialCell = tablePickerGrid.querySelector('[data-grid-row="3"][data-grid-column="3"]');
+        tablePickerGrid.querySelectorAll('[data-grid-row]').forEach((cell) => { cell.tabIndex = cell === initialCell ? 0 : -1; });
+        initialCell?.focus();
+    }
+
+    for (let row = 1; row <= 8; row++) {
+        const rowElement = ownerDocument.createElement('div');
+        rowElement.className = 'editor-table-picker-grid-row';
+        rowElement.setAttribute('role', 'row');
+        tablePickerGrid.append(rowElement);
+        for (let col = 1; col <= 10; col++) {
+            const cell = ownerDocument.createElement('button');
+            cell.type = 'button';
+            cell.className = 'editor-table-picker-cell';
+            cell.dataset.gridRow = String(row);
+            cell.dataset.gridColumn = String(col);
+            cell.setAttribute('role', 'gridcell');
+            cell.setAttribute('aria-label', `Insertar tabla de ${row} filas por ${col} columnas`);
+            cell.setAttribute('aria-selected', 'false');
+            cell.tabIndex = row === 1 && col === 1 ? 0 : -1;
+            rowElement.append(cell);
+        }
+    }
+    updateTablePicker(3, 3);
+    tablePickerGrid.addEventListener('pointermove', (event) => {
+        const cell = event.target.closest('[data-grid-row]');
+        if (cell) updateTablePicker(Number(cell.dataset.gridRow), Number(cell.dataset.gridColumn));
+    });
+    tablePickerGrid.addEventListener('focusin', (event) => {
+        const cell = event.target.closest('[data-grid-row]');
+        if (cell) updateTablePicker(Number(cell.dataset.gridRow), Number(cell.dataset.gridColumn));
+    });
+    tablePickerGrid.addEventListener('click', (event) => {
+        const cell = event.target.closest('[data-grid-row]');
+        if (!cell) return;
+        const { rows, cols } = { rows: Number(cell.dataset.gridRow), cols: Number(cell.dataset.gridColumn) };
+        const target = tablePickerTarget;
+        closeTablePicker();
+        insertTable(rows, cols, target);
+    });
+    tablePickerGrid.addEventListener('keydown', (event) => {
+        if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        const cell = event.target.closest('[data-grid-row]');
+        if (!cell) return;
+        event.preventDefault();
+        const row = Math.max(1, Math.min(8, Number(cell.dataset.gridRow) + (event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0)));
+        const col = Math.max(1, Math.min(10, Number(cell.dataset.gridColumn) + (event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0)));
+        const next = tablePickerGrid.querySelector(`[data-grid-row="${row}"][data-grid-column="${col}"]`);
+        tablePickerGrid.querySelectorAll('[data-grid-row]').forEach((item) => { item.tabIndex = item === next ? 0 : -1; });
+        next?.focus();
+    });
+
+    const contextIconPaths = {
+        table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 15h18"/>',
+        insertTable: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 15h18M21 2v4m-2-2h4"/>',
+        addRowBefore: '<path d="M3 8h18M3 14h18M12 2v4m-3-1h6"/>',
+        addRowAfter: '<path d="M3 6h18M3 12h18M12 16v6m-3-3h6"/>',
+        deleteRow: '<path d="M3 7h18M3 14h18M8 3l8 8m0-8-8 8"/>',
+        addColumnBefore: '<path d="M8 3v18M14 3v18M2 12h4m-2-3v6"/>',
+        addColumnAfter: '<path d="M6 3v18M12 3v18M16 12h6m-3-3v6"/>',
+        deleteColumn: '<path d="M7 3v18M14 3v18M3 8l8 8m0-8-8 8"/>',
+        deleteTable: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M5 2l14 20"/>',
+        mergeCells: '<rect x="3" y="5" width="8" height="14" rx="1"/><rect x="13" y="5" width="8" height="14" rx="1"/><path d="M8 12h8m-8 0 2-2m-2 2 2 2m6-2-2-2m2 2-2 2"/>',
+        splitCell: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M8 12h8m-8 0 2-2m-2 2 2 2m6-2-2-2m2 2-2 2"/>',
+        paragraph: '<path d="M12 20V4H9a4 4 0 0 0 0 8h3m5 8V4H9"/>',
+        heading: '<path d="M5 5v14m14-14v14M5 12h14"/>',
+        bold: '<path d="M7 12h7a4 4 0 0 1 0 8H7V4h6a4 4 0 0 1 0 8"/>',
+        italic: '<path d="M10 4h8M6 20h8m2-16L8 20"/>',
+        underline: '<path d="M6 4v7a6 6 0 0 0 12 0V4M4 20h16"/>',
+        strike: '<path d="M4 12h16M7 7a5 5 0 0 1 8-2m2 12a5 5 0 0 1-8 2"/>',
+        highlight: '<path d="m15 4 5 5-8 8H7v-5Zm-8 8 5 5M4 20h16"/>',
+        code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/>',
+        link: '<path d="m10 13 4-4m-5 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 1 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0"/>',
+        'align-left': '<path d="M4 6h16M4 10h11M4 14h16M4 18h11"/>',
+        'align-center': '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
+        'align-right': '<path d="M4 6h16M9 10h11M4 14h16M9 18h11"/>',
+        'align-justify': '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
+        bulletList: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+        orderedList: '<path d="M10 6h10m-10 6h10m-10 6h10M4 4h1v5M4 9h2m-2 6a1.5 1.5 0 0 1 2 1.5L4 19h3"/>',
+        blockquote: '<path d="M10 11H5V7h5v6a4 4 0 0 1-4 4m13-6h-5V7h5v6a4 4 0 0 1-4 4"/>',
+        codeBlock: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 9-3 3 3 3m6-6 3 3-3 3"/>',
+        image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 4-5 5 5"/>',
+        undo: '<path d="m9 6-5 5 5 5m-5-5h10a5 5 0 0 1 5 5v2"/>',
+        redo: '<path d="m15 6 5 5-5 5m5-5H10a5 5 0 0 0-5 5v2"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    };
+    const tableActions = new Set(['addRowBefore', 'addRowAfter', 'addColumnBefore', 'addColumnAfter', 'deleteRow', 'deleteColumn', 'deleteTable', 'mergeCells', 'splitCell']);
+    const contextCategories = [
+        { key: 'table', label: 'Tabla', icon: 'table', items: [
+            ['insertTable', 'Insertar tabla'], ['addRowBefore', 'Insertar fila encima'], ['addRowAfter', 'Insertar fila debajo'],
+            ['addColumnBefore', 'Insertar columna a la izquierda'], ['addColumnAfter', 'Insertar columna a la derecha'],
+            ['mergeCells', 'Combinar celdas'], ['splitCell', 'Dividir celda'],
+            ['deleteRow', 'Eliminar fila'], ['deleteColumn', 'Eliminar columna'], ['deleteTable', 'Eliminar tabla'],
+        ] },
+        { key: 'format', label: 'Formato / Texto', icon: 'bold', items: [
+            ['bold', 'Negrita'], ['italic', 'Cursiva'], ['underline', 'Subrayado'], ['strike', 'Tachado'],
+            ['highlight', 'Resaltar'], ['code', 'Código en línea'], ['link', 'Enlace'],
+        ] },
+        { key: 'headings', label: 'Encabezados', icon: 'heading', items: [
+            ['paragraph', 'Párrafo normal'], ['heading-1', 'Encabezado 1 (H1)'], ['heading-2', 'Encabezado 2 (H2)'],
+            ['heading-3', 'Encabezado 3 (H3)'], ['heading-4', 'Encabezado 4 (H4)'],
+        ] },
+        { key: 'alignment', label: 'Alineación', icon: 'align-left', items: [
+            ['align-left', 'Izquierda'], ['align-center', 'Centrar'], ['align-right', 'Derecha'], ['align-justify', 'Justificar'],
+        ] },
+        { key: 'structure', label: 'Estructura y código', icon: 'bulletList', items: [
+            ['bulletList', 'Viñetas'], ['orderedList', 'Numeración'], ['blockquote', 'Cita'], ['codeBlock', 'Bloque de código'],
+        ] },
+        { key: 'insert', label: 'Insertar', icon: 'image', items: [['image', 'Insertar imagen']] },
+        { key: 'editing', label: 'Edición', icon: 'undo', items: [['undo', 'Deshacer'], ['redo', 'Rehacer']] },
+    ];
+    const tableContextButtons = [];
+    const categoryMenus = new Map();
+
+    function appendContextIcon(parent, action) {
+        const wrapper = ownerDocument.createElement('span');
+        wrapper.className = 'editor-context-icon';
+        const iconName = action.startsWith('heading-') ? 'heading' : action;
+        wrapper.innerHTML = icon(contextIconPaths[iconName] || contextIconPaths.more);
+        parent.append(wrapper);
+    }
+
+    for (const category of contextCategories) {
+        const wrapper = ownerDocument.createElement('div');
+        wrapper.className = 'editor-context-category';
+        wrapper.dataset.category = category.key;
+        const trigger = ownerDocument.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'editor-context-category-trigger';
+        trigger.setAttribute('role', 'menuitem');
+        trigger.setAttribute('aria-haspopup', 'menu');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.dataset.contextCategory = category.key;
+        appendContextIcon(trigger, category.icon);
+        const triggerLabel = ownerDocument.createElement('span');
+        triggerLabel.textContent = category.label;
+        trigger.append(triggerLabel);
+        const chevron = ownerDocument.createElement('span');
+        chevron.className = 'editor-context-chevron';
+        chevron.setAttribute('aria-hidden', 'true');
+        chevron.textContent = '›';
+        trigger.append(chevron);
+
+        const submenu = ownerDocument.createElement('div');
+        submenu.className = 'editor-context-submenu';
+        submenu.setAttribute('role', 'menu');
+        submenu.setAttribute('aria-label', category.label);
+        submenu.hidden = true;
+        for (const [action, label] of category.items) {
+            const item = ownerDocument.createElement('button');
+            item.type = 'button';
+            item.setAttribute('role', 'menuitem');
+            item.dataset.contextAction = action;
+            appendContextIcon(item, action);
+            const itemLabel = ownerDocument.createElement('span');
+            itemLabel.textContent = label;
+            item.append(itemLabel);
+            if (category.key === 'table' && tableActions.has(action)) tableContextButtons.push(item);
+            submenu.append(item);
+        }
+        wrapper.append(trigger, submenu);
+        contextMenu.append(wrapper);
+        categoryMenus.set(category.key, { wrapper, trigger, submenu });
+    }
+
+    function closeSubmenus(except = null) {
+        for (const menu of categoryMenus.values()) {
+            if (menu.wrapper === except) continue;
+            menu.wrapper.classList.remove('is-open', 'is-flipped');
+            menu.trigger.setAttribute('aria-expanded', 'false');
+            menu.submenu.hidden = true;
+        }
+    }
+
+    function openSubmenu(wrapper) {
+        const menu = [...categoryMenus.values()].find((item) => item.wrapper === wrapper);
+        if (!menu) return;
+        closeSubmenus(wrapper);
+        wrapper.classList.add('is-open');
+        menu.trigger.setAttribute('aria-expanded', 'true');
+        menu.submenu.hidden = false;
+        menu.submenu.style.left = '-10000px';
+        const triggerBounds = menu.trigger.getBoundingClientRect();
+        const submenuBounds = menu.submenu.getBoundingClientRect();
+        const view = ownerDocument.defaultView;
+        const right = triggerBounds.right;
+        const left = triggerBounds.left - submenuBounds.width;
+        const flipLeft = right + submenuBounds.width > view.innerWidth - 8 && left >= 8;
+        const submenuLeft = flipLeft ? left : Math.min(right, view.innerWidth - submenuBounds.width - 8);
+        const submenuTop = Math.max(8, Math.min(triggerBounds.top, view.innerHeight - submenuBounds.height - 8));
+        wrapper.classList.toggle('is-flipped', flipLeft);
+        menu.submenu.style.left = `${Math.max(8, submenuLeft)}px`;
+        menu.submenu.style.top = `${submenuTop}px`;
+    }
+
+    function closeContextMenu() {
+        closeSubmenus();
+        contextMenu.hidden = true;
+        contextTarget = null;
+        contextAnchor = null;
+    }
+
+    function positionContextMenu(left, top) {
+        contextMenu.style.left = `${left}px`;
+        contextMenu.style.top = `${top}px`;
+        const bounds = contextMenu.getBoundingClientRect();
+        contextMenu.style.left = `${Math.max(8, Math.min(left, ownerDocument.defaultView.innerWidth - bounds.width - 8))}px`;
+        contextMenu.style.top = `${Math.max(8, Math.min(top, ownerDocument.defaultView.innerHeight - bounds.height - 8))}px`;
+    }
+
+    function keepContextMenuAnchored() {
+        if (contextMenu.hidden) return;
+        if (!contextAnchor?.element?.isConnected) {
+            closeContextMenu();
+            return;
+        }
+        const bounds = contextAnchor.element.getBoundingClientRect();
+        const left = bounds.left + contextAnchor.offsetX;
+        const top = bounds.top + contextAnchor.offsetY;
+        const view = ownerDocument.defaultView;
+        if (left < 0 || top < 0 || left > view.innerWidth || top > view.innerHeight) {
+            closeContextMenu();
+            return;
+        }
+        positionContextMenu(left, top);
+        const openMenu = [...categoryMenus.values()].find((menu) => menu.wrapper.classList.contains('is-open'));
+        if (openMenu) openSubmenu(openMenu.wrapper);
+    }
+
+    function openContextMenu(event) {
+        if (!preview.hidden) return;
+        hideInlineTableControls();
+        closeTablePicker();
+        closeSubmenus();
+        event.preventDefault();
+        const position = editor.view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? editor.state.selection.from;
+        const target = event.target instanceof Element ? event.target : null;
+        const inTable = Boolean(target?.closest('table'));
+        const anchor = target && surface.contains(target) ? target : surface;
+        const anchorBounds = anchor.getBoundingClientRect();
+        contextTarget = { position, table: inTable };
+        contextAnchor = {
+            element: anchor,
+            offsetX: event.clientX - anchorBounds.left,
+            offsetY: event.clientY - anchorBounds.top,
+        };
+        tableContextButtons.forEach((button) => {
+            const { contextAction } = button.dataset;
+            const enabled = inTable && (contextAction === 'mergeCells'
+                ? editor.can().mergeCells()
+                : contextAction === 'splitCell' ? editor.can().splitCell() : true);
+            button.disabled = !enabled;
+            button.setAttribute('aria-disabled', String(!enabled));
+        });
+        contextMenu.hidden = false;
+        positionContextMenu(event.clientX, event.clientY);
+        contextMenu.querySelector('[data-context-category]')?.focus();
+    }
+
+    surface.addEventListener('contextmenu', openContextMenu);
+    contextMenu.addEventListener('pointerdown', (event) => event.preventDefault());
+    contextMenu.addEventListener('pointerover', (event) => {
+        const category = event.target.closest('.editor-context-category');
+        if (category && !category.classList.contains('is-open')) openSubmenu(category);
+    });
+    contextMenu.addEventListener('pointerout', (event) => {
+        const category = event.target.closest('.editor-context-category');
+        if (!category || (event.relatedTarget instanceof Node && category.contains(event.relatedTarget))) return;
+        closeSubmenus();
+    });
+    contextMenu.addEventListener('click', async (event) => {
+        const categoryTrigger = event.target.closest('[data-context-category]');
+        if (categoryTrigger) {
+            const category = categoryTrigger.closest('.editor-context-category');
+            openSubmenu(category);
+            category?.querySelector('.editor-context-submenu [role="menuitem"]:not(:disabled)')?.focus();
+            return;
+        }
+        const item = event.target.closest('[data-context-action]');
+        if (!item || item.disabled) return;
+        const action = item.dataset.contextAction;
+        const target = contextTarget;
+        if (action === 'insertTable') {
+            const bounds = item.getBoundingClientRect();
+            openTablePicker(target?.position ?? null, { left: bounds.right + 6, top: bounds.top });
+            return;
+        }
+        closeContextMenu();
+        if (tableActions.has(action)) {
+            if (target?.table) {
+                if (action !== 'mergeCells') selectPosition(target.position);
+                editor.chain().focus()[action]().run();
+            }
+            return;
+        }
+        await executeCommand(action);
+    });
+    contextMenu.addEventListener('keydown', (event) => {
+        const submenu = event.target.closest('.editor-context-submenu');
+        const currentMenu = submenu || contextMenu;
+        const items = [...currentMenu.querySelectorAll('[role="menuitem"]')]
+            .filter((item) => item.closest('[role="menu"]') === currentMenu && !item.closest('[hidden]') && !item.disabled);
+        const index = items.indexOf(event.target);
+        if (event.key === 'Escape') {
+            if (submenu) {
+                const category = submenu.closest('.editor-context-category');
+                closeSubmenus();
+                category?.querySelector('[data-context-category]')?.focus();
+            } else {
+                closeContextMenu();
+                editor.commands.focus();
+            }
+        } else if (event.key === 'ArrowRight' && event.target.matches('[data-context-category]')) {
+            event.preventDefault();
+            const category = event.target.closest('.editor-context-category');
+            openSubmenu(category);
+            category?.querySelector('.editor-context-submenu [role="menuitem"]:not(:disabled)')?.focus();
+        } else if (event.key === 'ArrowLeft' && submenu) {
+            event.preventDefault();
+            const category = submenu.closest('.editor-context-category');
+            closeSubmenus();
+            category?.querySelector('[data-context-category]')?.focus();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            items[(index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+        } else if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            items[event.key === 'Home' ? 0 : items.length - 1]?.focus();
+        }
+    });
+
+    function cancelInlineTableControlsHide() {
+        if (inlineHideTimeout !== null) ownerDocument.defaultView.clearTimeout(inlineHideTimeout);
+        inlineHideTimeout = null;
+    }
+
+    function setInlineTableControlsVisible(rowVisible, columnVisible) {
+        if (inlineFadeTimeout !== null) ownerDocument.defaultView.clearTimeout(inlineFadeTimeout);
+        inlineFadeTimeout = null;
+        const elements = [
+            [rowInsertButton, rowVisible], [rowInsertGuide, rowVisible],
+            [columnInsertButton, columnVisible], [columnInsertGuide, columnVisible],
+        ];
+        for (const [element, visible] of elements) {
+            if (visible) {
+                if (element.hidden) {
+                    element.hidden = false;
+                    element.getBoundingClientRect();
+                }
+                element.classList.add('is-visible');
+            } else {
+                element.classList.remove('is-visible');
+            }
+        }
+        if (elements.some(([element, visible]) => !visible && !element.hidden)) {
+            inlineFadeTimeout = ownerDocument.defaultView.setTimeout(() => {
+                for (const [element] of elements) {
+                    if (!element.classList.contains('is-visible')) element.hidden = true;
+                }
+                inlineFadeTimeout = null;
+            }, 120);
+        }
+    }
+
+    function hideInlineTableControls() {
+        cancelInlineTableControlsHide();
+        hoverTarget = null;
+        setInlineTableControlsVisible(false, false);
+    }
+
+    function scheduleInlineTableControlsHide() {
+        cancelInlineTableControlsHide();
+        inlineHideTimeout = ownerDocument.defaultView.setTimeout(() => {
+            inlineHideTimeout = null;
+            hideInlineTableControls();
+        }, 100);
+    }
+
+    const rowInsertGuide = ownerDocument.createElement('span');
+    rowInsertGuide.className = 'editor-table-inline-guide editor-table-inline-guide-row';
+    rowInsertGuide.setAttribute('aria-hidden', 'true');
+    rowInsertGuide.hidden = true;
+    const columnInsertGuide = ownerDocument.createElement('span');
+    columnInsertGuide.className = 'editor-table-inline-guide editor-table-inline-guide-column';
+    columnInsertGuide.setAttribute('aria-hidden', 'true');
+    columnInsertGuide.hidden = true;
+    const plusIcon = icon(contextIconPaths.plus).replace('stroke-width="1.6"', 'stroke-width="1.5"');
+    const rowInsertButton = ownerDocument.createElement('button');
+    rowInsertButton.type = 'button';
+    rowInsertButton.className = 'editor-table-inline-button editor-table-inline-row';
+    rowInsertButton.innerHTML = plusIcon;
+    rowInsertButton.setAttribute('aria-label', 'Insertar fila debajo');
+    rowInsertButton.title = 'Insertar fila debajo';
+    rowInsertButton.hidden = true;
+    const columnInsertButton = ownerDocument.createElement('button');
+    columnInsertButton.type = 'button';
+    columnInsertButton.className = 'editor-table-inline-button editor-table-inline-column';
+    columnInsertButton.innerHTML = plusIcon;
+    columnInsertButton.setAttribute('aria-label', 'Insertar columna a la derecha');
+    columnInsertButton.title = 'Insertar columna a la derecha';
+    columnInsertButton.hidden = true;
+    surface.append(rowInsertGuide, columnInsertGuide, rowInsertButton, columnInsertButton);
+
+    function insertAdjacentToHover(axis) {
+        const target = hoverTarget?.[axis];
+        if (!target) return;
+        hideInlineTableControls();
+        selectPosition(target.position);
+        editor.chain().focus()[target.command]().run();
+    }
+    [rowInsertButton, columnInsertButton].forEach((button) => {
+        button.addEventListener('pointerdown', (event) => event.preventDefault());
+        button.addEventListener('pointerenter', cancelInlineTableControlsHide);
+        button.addEventListener('pointermove', cancelInlineTableControlsHide);
+    });
+    rowInsertButton.addEventListener('click', () => insertAdjacentToHover('row'));
+    columnInsertButton.addEventListener('click', () => insertAdjacentToHover('column'));
+
+    const dividerHitTolerance = 8;
+    const tableActionLabels = {
+        addRowBefore: 'Insertar fila encima',
+        addRowAfter: 'Insertar fila debajo',
+        addColumnBefore: 'Insertar columna a la izquierda',
+        addColumnAfter: 'Insertar columna a la derecha',
+    };
+
+    function positionInCell(cell) {
+        const bounds = cell.getBoundingClientRect();
+        const point = editor.view.posAtCoords({ left: bounds.left + bounds.width / 2, top: bounds.top + bounds.height / 2 });
+        return point?.pos ?? editor.view.posAtDOM(cell, 0);
+    }
+
+    function handleTableMouseMove(event) {
+        if (event.target instanceof Node && (rowInsertButton.contains(event.target) || columnInsertButton.contains(event.target))) {
+            cancelInlineTableControlsHide();
+            return;
+        }
+
+        const surfaceBounds = surface.getBoundingClientRect();
+        let horizontalCandidate = null;
+        let verticalCandidate = null;
+        const preferCandidate = (current, candidate) => current === null || candidate.distance < current.distance ? candidate : current;
+
+        for (const table of editor.view.dom.querySelectorAll('table')) {
+            const wrapper = table.closest('.tableWrapper') ?? table;
+            const wrapperBounds = wrapper.getBoundingClientRect();
+            if (event.clientX < wrapperBounds.left - dividerHitTolerance || event.clientX > wrapperBounds.right + dividerHitTolerance
+                || event.clientY < wrapperBounds.top - dividerHitTolerance || event.clientY > wrapperBounds.bottom + dividerHitTolerance) {
+                continue;
+            }
+
+            const tableBounds = table.getBoundingClientRect();
+            const rows = [...table.rows];
+            if (!rows.length) continue;
+
+            const firstCell = rows[0].cells[0];
+            const lastCell = rows[0].cells[rows[0].cells.length - 1];
+            if (!firstCell || !lastCell) continue;
+
+            if (event.clientX >= tableBounds.left - dividerHitTolerance && event.clientX <= tableBounds.right + dividerHitTolerance) {
+                const horizontalLines = [{
+                    line: tableBounds.top,
+                    cell: firstCell,
+                    command: 'addRowBefore',
+                }];
+                for (let index = 1; index < rows.length; index++) {
+                    const previousBounds = rows[index - 1].getBoundingClientRect();
+                    const currentBounds = rows[index].getBoundingClientRect();
+                    horizontalLines.push({
+                        line: (previousBounds.bottom + currentBounds.top) / 2,
+                        cell: rows[index].cells[0],
+                        command: 'addRowBefore',
+                    });
+                }
+                horizontalLines.push({
+                    line: tableBounds.bottom,
+                    cell: rows[rows.length - 1].cells[0],
+                    command: 'addRowAfter',
+                });
+                for (const divider of horizontalLines) {
+                    const distance = Math.abs(event.clientY - divider.line);
+                    if (distance <= dividerHitTolerance) {
+                        horizontalCandidate = preferCandidate(horizontalCandidate, {
+                            distance,
+                            line: divider.line,
+                            tableBounds,
+                            cell: divider.cell,
+                            command: divider.command,
+                        });
+                    }
+                }
+            }
+
+            if (event.clientY >= tableBounds.top - dividerHitTolerance && event.clientY <= tableBounds.bottom + dividerHitTolerance) {
+                const cells = [...rows[0].cells];
+                const verticalLines = [{
+                    line: tableBounds.left,
+                    cell: firstCell,
+                    command: 'addColumnBefore',
+                }];
+                for (let index = 1; index < cells.length; index++) {
+                    const previousBounds = cells[index - 1].getBoundingClientRect();
+                    const currentBounds = cells[index].getBoundingClientRect();
+                    verticalLines.push({
+                        line: (previousBounds.right + currentBounds.left) / 2,
+                        cell: cells[index],
+                        command: 'addColumnBefore',
+                    });
+                }
+                verticalLines.push({
+                    line: tableBounds.right,
+                    cell: lastCell,
+                    command: 'addColumnAfter',
+                });
+                for (const divider of verticalLines) {
+                    const distance = Math.abs(event.clientX - divider.line);
+                    if (distance <= dividerHitTolerance) {
+                        verticalCandidate = preferCandidate(verticalCandidate, {
+                            distance,
+                            line: divider.line,
+                            tableBounds,
+                            cell: divider.cell,
+                            command: divider.command,
+                        });
+                    }
+                }
+            }
+        }
+
+        if (!horizontalCandidate && !verticalCandidate) {
+            scheduleInlineTableControlsHide();
+            return;
+        }
+        cancelInlineTableControlsHide();
+        hoverTarget = {
+            row: horizontalCandidate ? {
+                position: positionInCell(horizontalCandidate.cell),
+                command: horizontalCandidate.command,
+            } : null,
+            column: verticalCandidate ? {
+                position: positionInCell(verticalCandidate.cell),
+                command: verticalCandidate.command,
+            } : null,
+        };
+        const rowActionLabel = horizontalCandidate ? tableActionLabels[horizontalCandidate.command] : '';
+        const columnActionLabel = verticalCandidate ? tableActionLabels[verticalCandidate.command] : '';
+
+        if (horizontalCandidate) {
+            const bounds = horizontalCandidate.tableBounds;
+            rowInsertGuide.style.left = `${bounds.left - surfaceBounds.left}px`;
+            rowInsertGuide.style.top = `${horizontalCandidate.line - surfaceBounds.top}px`;
+            rowInsertGuide.style.width = `${bounds.width}px`;
+            rowInsertButton.style.left = `${bounds.left - surfaceBounds.left}px`;
+            rowInsertButton.style.top = `${horizontalCandidate.line - surfaceBounds.top}px`;
+            rowInsertButton.setAttribute('aria-label', rowActionLabel);
+            rowInsertButton.title = rowActionLabel;
+        }
+        if (verticalCandidate) {
+            const bounds = verticalCandidate.tableBounds;
+            columnInsertGuide.style.left = `${verticalCandidate.line - surfaceBounds.left}px`;
+            columnInsertGuide.style.top = `${bounds.top - surfaceBounds.top}px`;
+            columnInsertGuide.style.height = `${bounds.height}px`;
+            columnInsertButton.style.left = `${verticalCandidate.line - surfaceBounds.left}px`;
+            columnInsertButton.style.top = `${bounds.top - surfaceBounds.top}px`;
+            columnInsertButton.setAttribute('aria-label', columnActionLabel);
+            columnInsertButton.title = columnActionLabel;
+        }
+        setInlineTableControlsVisible(Boolean(horizontalCandidate), Boolean(verticalCandidate));
+    }
+
+    surface.addEventListener('mousemove', handleTableMouseMove);
+    surface.addEventListener('pointerleave', (event) => {
+        if (event.relatedTarget instanceof Node && (rowInsertButton.contains(event.relatedTarget) || columnInsertButton.contains(event.relatedTarget))) {
+            cancelInlineTableControlsHide();
+            return;
+        }
+        scheduleInlineTableControlsHide();
+    });
+    surface.addEventListener('keydown', (event) => {
+        if (editor.view.dom.contains(event.target)) hideInlineTableControls();
+    });
+    surface.addEventListener('input', (event) => {
+        if (editor.view.dom.contains(event.target)) hideInlineTableControls();
+    });
+
+    ownerDocument.defaultView.addEventListener('scroll', keepContextMenuAnchored, { capture: true, passive: true });
+    ownerDocument.defaultView.addEventListener('resize', keepContextMenuAnchored);
+    ownerDocument.addEventListener('pointerdown', (event) => {
+        if (!contextMenu.contains(event.target) && !tablePicker.contains(event.target)) closeContextMenu();
+        if (!tablePicker.contains(event.target) && !contextMenu.contains(event.target)) closeTablePicker();
+    });
+    ownerDocument.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeContextMenu();
+            closeTablePicker();
+            hideInlineTableControls();
+        }
+    });
+    tablePickerButton.addEventListener('pointerdown', (event) => event.preventDefault());
+    tablePickerButton.addEventListener('click', () => {
+        if (tablePickerPanel.hidden) openTablePicker();
+        else closeTablePicker();
+    });
+
+    async function executeCommand(command) {
+        if (command === 'image') return picker.click();
+        const chain = editor.chain().focus();
+        if (command === 'link') {
+            const href = await openPrompt('Enlace (https:// o http://); deja vacío para quitarlo:', editor.getAttributes('link').href || '');
+            if (href === null) return;
+            if (!href) return chain.extendMarkRange('link').unsetLink().run();
+            if (!/^https?:\/\//i.test(href)) {
+                feedback.textContent = 'El enlace debe empezar por https:// o http://.';
+                return;
+            }
+            chain.extendMarkRange('link').setLink({ href }).run();
+            return;
+        }
+        commands[command]?.(chain).run();
+    }
 
     buttons.forEach((button) => {
         button.addEventListener('click', async () => {
             const { command } = button.dataset;
             if (command === 'preview') return togglePreview(button);
-            if (command === 'image') return picker.click();
-            const chain = editor.chain().focus();
-            if (command === 'link') {
-                const href = await openPrompt('Enlace (https:// o http://); deja vacío para quitarlo:', editor.getAttributes('link').href || '');
-                if (href === null) return;
-                if (!href) return chain.extendMarkRange('link').unsetLink().run();
-                if (!/^https?:\/\//i.test(href)) {
-                    feedback.textContent = 'El enlace debe empezar por https:// o http://.';
-                    return;
-                }
-                chain.extendMarkRange('link').setLink({ href }).run();
-                return;
-            }
-            commands[command](chain).run();
+            if (command === 'insertTable') return;
+            await executeCommand(command);
         });
     });
 
     picker.addEventListener('change', () => {
         insertImages([...picker.files], editor.state.selection.from);
         picker.value = '';
-    });
-    language.addEventListener('change', () => {
-        if (editor.isActive('codeBlock')) editor.chain().focus().updateAttributes('codeBlock', { language: language.value }).run();
     });
     form.addEventListener('submit', (event) => {
         if (pending) event.preventDefault();
@@ -707,7 +1479,7 @@ function activateEditor(root) {
     synchronise(editor);
 }
 
-document.querySelectorAll('[data-editor]').forEach(activateEditor);
+document.querySelectorAll('[data-editor]:not([data-editor-ready])').forEach(activateEditor);
 
 new MutationObserver((mutations) => {
     for (const mutation of mutations) {

@@ -63,7 +63,6 @@ class BadgeController extends Controller
             }
             abort_if($family->badges()->where('rule_value', $input['rule_value'])->exists(), 422, 'Ya existe un nivel con esa cantidad en la familia.');
         }
-        BadgeConditionCatalog::validateLegend($input['description'], $input['rule_type']);
         $iconFile = $request->file('icon_file');
         $iconPath = null;
         $svg = '';
@@ -152,7 +151,6 @@ class BadgeController extends Controller
             }
             abort_if($family->badges()->where('rule_value', $input['rule_value'])->whereKeyNot($badge->id)->exists(), 422, 'Ya existe un nivel con esa cantidad en la familia.');
         }
-        BadgeConditionCatalog::validateLegend($input['description'], $input['rule_type']);
         $iconFile = $request->file('icon_file');
         $previousIconPath = $badge->icon_path;
         $newIconPath = null;

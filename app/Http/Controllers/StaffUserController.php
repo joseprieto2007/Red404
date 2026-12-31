@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ChangeAccountStatus;
+use App\Actions\EvaluateBadgeConditions;
 use App\Actions\NotifyBadgeAward;
 use App\Actions\SyncRoleBadges;
 use App\Models\Badge;
@@ -27,10 +28,11 @@ class StaffUserController extends Controller
     public function index(Request $request): View
     {
         $admin = $request->user()->isAdministrator();
+        $roles = Role::labels();
         $input = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
             'state' => ['nullable', Rule::in(array_keys(self::STATES))],
-            'role' => ['nullable', Rule::in(array_keys(Role::labels()))],
+            'role' => ['nullable', Rule::in(array_keys($roles))],
         ]);
         $users = User::query();
         if (! $admin) {
@@ -60,7 +62,7 @@ class StaffUserController extends Controller
         return view('admin.users', [
             'users' => $users->with('roles')->orderBy('username')->paginate(20)->withQueryString(),
             'admin' => $admin,
-            'roles' => Role::query()->orderBy('label')->pluck('label', 'name')->all(),
+            'roles' => $roles,
             'states' => self::STATES,
         ]);
     }
@@ -141,7 +143,7 @@ class StaffUserController extends Controller
         return back()->with('status', 'La insignia fue retirada de la cuenta.');
     }
 
-    public function store(Request $request, SyncRoleBadges $syncRoleBadges): RedirectResponse
+    public function store(Request $request, SyncRoleBadges $syncRoleBadges, EvaluateBadgeConditions $badgeConditions): RedirectResponse
     {
         $input = $request->validate([
             'name' => ['required', 'string', 'max:22'],
@@ -165,6 +167,7 @@ class StaffUserController extends Controller
         ])->save();
         $user->syncRoles([$input['role']]);
         $syncRoleBadges->forUser($user->fresh());
+        $badgeConditions->forUser($user->fresh(), ['account_number']);
 
         return redirect()->route('admin.users.edit', $user)->with('status', 'La cuenta fue creada correctamente.');
     }

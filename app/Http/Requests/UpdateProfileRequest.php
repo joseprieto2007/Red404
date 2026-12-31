@@ -10,7 +10,7 @@ class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:80'],
+            'name' => ['required', 'string', 'max:22'],
             'bio' => ['nullable', 'string', 'max:1000'],
             'github_url' => ['nullable', 'url:https', 'max:255', 'regex:~\Ahttps://github\.com/[a-z0-9-]+/?\z~i'],
             'website_url' => ['nullable', 'url:http,https', 'max:255'],

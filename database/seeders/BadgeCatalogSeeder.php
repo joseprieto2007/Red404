@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Actions\EvaluateBadgeConditions;
 use App\Models\Badge;
 use App\Models\BadgeFamily;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -27,12 +29,24 @@ class BadgeCatalogSeeder extends Seeder
             ],
         );
 
-        $this->upsertBadge('Usuario Precursor', [
-            'description' => 'Toda comunidad comienza con una voz. Se otorga al publicar 3 posts y dar el primer paso para abrir la conversación en Red404.',
+        $solutionsFamily = BadgeFamily::query()->updateOrCreate(
+            ['slug' => 'soluciones'],
+            [
+                'name' => 'Soluciones',
+                'description' => 'Reconocimientos por marcar respuestas útiles y aportar soluciones a la comunidad.',
+                'rule_type' => 'solutions_count',
+                'is_active' => true,
+                'is_permanent' => false,
+                'notifications_enabled' => true,
+            ],
+        );
+
+        $precursor = $this->upsertBadge('Usuario Precursor', [
+            'description' => 'Toda comunidad comienza con una voz. Se otorga a quienes formaron parte de los primeros pasos de Red404 y contribuyeron a dar vida a este proyecto.',
             'color' => '#ce9638',
             'is_permanent' => true,
-            'rule_type' => 'manual',
-            'rule_value' => null,
+            'rule_type' => 'account_number',
+            'rule_value' => 20,
             'rule_values' => null,
             'family_id' => null,
             'sort_order' => 1,
@@ -54,31 +68,66 @@ class BadgeCatalogSeeder extends Seeder
         ]);
 
         $levels = [
-            ['name' => 'La chispa inicial', 'description' => 'Toda comunidad comienza con una voz. Se otorga al publicar 3 posts y dar el primer paso para abrir la conversación en Red404.', 'color' => '#C67842', 'rule_value' => 3, 'sort_order' => 2, 'icon' => 'spark', 'image' => 'nivel-chispa.webp'],
-            ['name' => 'Tejedor de ideas', 'description' => 'Tus palabras ya conectan preguntas, experiencias y respuestas. Se otorga al publicar 10 posts que aporten valor a la conversación.', 'color' => '#748EB2', 'rule_value' => 10, 'sort_order' => 3, 'icon' => 'nodes', 'image' => 'nivel-tejedor.webp'],
-            ['name' => 'Faro de la comunidad', 'description' => 'Tu constancia orienta a quienes llegan después. Se otorga al publicar 25 posts y convertir tu experiencia en conocimiento compartido.', 'color' => '#E5A322', 'rule_value' => 25, 'sort_order' => 4, 'icon' => 'beacon', 'image' => 'nivel-faro.webp'],
+            ['name' => 'La chispa inicial', 'description' => 'Toda comunidad comienza con una voz. Se otorga al publicar 10 posts y dar el primer paso para abrir la conversación en Red404.', 'color' => '#C67842', 'rule_value' => 10, 'sort_order' => 2, 'icon' => 'spark', 'image' => 'nivel-chispa.webp'],
+            ['name' => 'Tejedor de ideas', 'description' => 'Tus palabras ya conectan preguntas, experiencias y respuestas. Se otorga al publicar 50 posts que aporten valor a la conversación.', 'color' => '#748EB2', 'rule_value' => 50, 'sort_order' => 3, 'icon' => 'nodes', 'image' => 'nivel-tejedor.webp'],
+            ['name' => 'Faro de la comunidad', 'description' => 'Tu constancia orienta a quienes llegan después. Se otorga al publicar 100 posts y convertir tu experiencia en conocimiento compartido.', 'color' => '#E5A322', 'rule_value' => 100, 'sort_order' => 4, 'icon' => 'beacon', 'image' => 'nivel-faro.webp'],
         ];
 
-        foreach ($levels as $level) {
-            $this->upsertBadge($level['name'], [
-                'description' => $level['description'],
-                'color' => $level['color'],
-                'is_permanent' => false,
-                'rule_type' => 'posts_count',
-                'rule_value' => $level['rule_value'],
-                'rule_values' => null,
-                'family_id' => $family->id,
-                'sort_order' => $level['sort_order'],
-                'icon_svg' => $this->icon($level['icon']),
-                'icon_path' => $this->seedImage($level['image']),
-            ]);
-        }
+        DB::transaction(function () use ($family, $levels): void {
+            /**
+             * El índice único (family_id, rule_value) se valida fila por fila, por lo que
+             * hay que liberar los umbrales previos antes de reasignarlos.
+             */
+            DB::table('badges')->where('family_id', $family->id)->update(['rule_value' => null]);
+
+            foreach ($levels as $level) {
+                $this->upsertBadge($level['name'], [
+                    'description' => $level['description'],
+                    'color' => $level['color'],
+                    'is_permanent' => false,
+                    'rule_type' => 'posts_count',
+                    'rule_value' => $level['rule_value'],
+                    'rule_values' => null,
+                    'family_id' => $family->id,
+                    'sort_order' => $level['sort_order'],
+                    'icon_svg' => $this->icon($level['icon']),
+                    'icon_path' => $this->seedImage($level['image']),
+                ]);
+            }
+        });
+
+        $solutionLevels = [
+            ['name' => 'Primeras soluciones', 'description' => 'Reconoce tus primeros comentarios marcados como solución y la ayuda que has ofrecido a la comunidad.', 'color' => '#748EB2', 'rule_value' => 5, 'sort_order' => 5, 'icon' => 'answer', 'image' => 'soluciones-5.webp'],
+            ['name' => 'Soluciones útiles', 'description' => 'Reconoce una participación constante que convierte respuestas claras en soluciones visibles para Red404.', 'color' => '#7DA2C4', 'rule_value' => 15, 'sort_order' => 6, 'icon' => 'answer', 'image' => 'soluciones-15.webp'],
+            ['name' => 'Referente por soluciones', 'description' => 'Reconoce a quienes ayudan con frecuencia y ya acumulan treinta comentarios marcados como solución.', 'color' => '#2DAA88', 'rule_value' => 30, 'sort_order' => 7, 'icon' => 'answer', 'image' => 'soluciones-30.webp'],
+        ];
+
+        DB::transaction(function () use ($solutionsFamily, $solutionLevels): void {
+            DB::table('badges')->where('family_id', $solutionsFamily->id)->update(['rule_value' => null]);
+
+            foreach ($solutionLevels as $level) {
+                $this->upsertBadge($level['name'], [
+                    'description' => $level['description'],
+                    'color' => $level['color'],
+                    'is_permanent' => false,
+                    'rule_type' => 'solutions_count',
+                    'rule_value' => $level['rule_value'],
+                    'rule_values' => null,
+                    'family_id' => $solutionsFamily->id,
+                    'sort_order' => $level['sort_order'],
+                    'icon_svg' => $this->icon($level['icon']),
+                    'icon_path' => $this->seedImage($level['image']),
+                ]);
+            }
+        });
+
+        app(EvaluateBadgeConditions::class)->forBadge($precursor->fresh());
     }
 
     /** @param array<string, mixed> $attributes */
-    private function upsertBadge(string $name, array $attributes): void
+    private function upsertBadge(string $name, array $attributes): Badge
     {
-        Badge::query()->updateOrCreate(
+        return Badge::query()->updateOrCreate(
             ['name' => $name],
             ['slug' => Str::slug($name), 'is_active' => true, 'icon_path' => null, ...$attributes],
         );

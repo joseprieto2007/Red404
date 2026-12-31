@@ -15,8 +15,13 @@ class CommentPolicy
             return Response::denyAsNotFound();
         }
 
-        $owner = $post->author_id === $user->id && $post->isOpen() && $user->mayParticipate('solution');
-        $admin = $user->isActive() && $user->isAdministrator();
+        $owner = $post->type === Post::QUESTION
+            && $post->author_id === $user->id
+            && $post->isOpen()
+            && $user->mayParticipate('solution');
+        $admin = $post->type === Post::QUESTION
+            && $user->isActive()
+            && $user->isAdministrator();
 
         return $owner || $admin
             ? Response::allow()

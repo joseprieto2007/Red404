@@ -36,6 +36,7 @@ class BadgeConditionCatalog
             'account_age_days' => self::definition('Antigüedad en días', 'Días completos desde el registro de la cuenta.', 'integer', 'días', 'age', []),
             'account_age_months' => self::definition('Antigüedad en meses', 'Meses completos desde el registro de la cuenta.', 'integer', 'meses', 'age', []),
             'account_age_years' => self::definition('Antigüedad en años', 'Años completos desde el registro de la cuenta.', 'integer', 'años', 'age', []),
+            'account_number' => self::definition('Primeras cuentas', 'Se otorga a las cuentas más antiguas. Indica el número máximo de cuenta; por ejemplo, 20 otorga la insignia a las primeras 20 cuentas registradas, sin contar la cuenta del sistema.', 'integer', 'cuentas', 'account', ['user-registered'], 'lte', false),
         ];
     }
 
@@ -67,47 +68,96 @@ class BadgeConditionCatalog
         return $keys;
     }
 
+    /** @return list<string> */
+    public static function familyKeys(): array
+    {
+        $keys = collect(self::all())
+            ->filter(fn (array $definition): bool => $definition['data_type'] === 'integer' && $definition['comparison'] === 'gte')
+            ->keys()->values()->all();
+
+        /** @var list<string> $keys */
+        return $keys;
+    }
+
+    public static function meetsRequirement(string $ruleType, int $progress, ?int $requirement): bool
+    {
+        if ($requirement === null) {
+            return false;
+        }
+
+        return self::get($ruleType)['comparison'] === 'lte'
+            ? $progress <= $requirement
+            : $progress >= $requirement;
+    }
+
     /** @return array<string, mixed> */
     public static function get(string $key): array
     {
         return self::all()[$key] ?? throw ValidationException::withMessages(['rule_type' => 'La condición seleccionada no existe.']);
     }
 
-    /** @return list<string> */
-    public static function variablesFor(string $key): array
-    {
-        return self::get($key)['variables'];
-    }
-
     public static function value(User $user, string $key): int
     {
-        return match ($key) {
-            'posts_count' => Post::visible()->where('author_id', $user->id)->count(),
-            'questions_count' => Post::visible()->where('author_id', $user->id)->where('type', Post::QUESTION)->count(),
-            'contributions_count' => Post::visible()->where('author_id', $user->id)->where('type', Post::CONTRIBUTION)->count(),
-            'comments_count' => Comment::visible()->where('author_id', $user->id)->count(),
-            'replies_count' => Comment::visible()->where('author_id', $user->id)->whereNotNull('parent_id')->count(),
-            'answers_count' => Answer::visible()->where('author_id', $user->id)->count(),
-            'solutions_count' => Comment::visible()->where('author_id', $user->id)->where('is_answer', true)->count(),
-            'resolved_posts_count' => Post::visible()->where('author_id', $user->id)->whereHas('markedComments')->count(),
-            'likes_received_count' => self::receivedLikes($user),
-            'followers_count' => $user->followers()->count(),
-            'bookmarks_received_count' => self::receivedBookmarks($user),
-            'account_age_days' => self::accountAge($user, 'days'),
-            'account_age_months' => self::accountAge($user, 'months'),
-            'account_age_years' => self::accountAge($user, 'years'),
-            default => 0,
-        };
+        return self::values($user, [$key])[$key] ?? 0;
     }
 
-    public static function validateLegend(string $legend, string $key): void
+    /**
+     * Resolve several metrics at once, grouping related counters into shared aggregates.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, int>
+     */
+    public static function values(User $user, array $keys): array
     {
-        preg_match_all('/\{([a-z_]+)\}/', $legend, $matches);
-        foreach (array_unique($matches[1]) as $variable) {
-            if (! in_array($variable, self::variablesFor($key), true)) {
-                throw ValidationException::withMessages(['description' => "La variable {{$variable}} no está disponible para esta condición."]);
-            }
+        $requested = array_fill_keys($keys, 0);
+        $values = [];
+
+        if (array_intersect(['posts_count', 'questions_count', 'contributions_count'], $keys) !== []) {
+            $byType = Post::visible()->where('author_id', $user->id)
+                ->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
+            $values['posts_count'] = (int) $byType->sum();
+            $values['questions_count'] = (int) ($byType[Post::QUESTION] ?? 0);
+            $values['contributions_count'] = (int) ($byType[Post::CONTRIBUTION] ?? 0);
         }
+
+        if (array_intersect(['comments_count', 'replies_count', 'solutions_count'], $keys) !== []) {
+            $totals = Comment::visible()->where('author_id', $user->id)
+                ->selectRaw('count(*) as total, sum(case when parent_id is not null then 1 else 0 end) as replies, sum(case when is_answer = 1 then 1 else 0 end) as solutions')
+                ->toBase()
+                ->first();
+            $values['comments_count'] = (int) ($totals->total ?? 0);
+            $values['replies_count'] = (int) ($totals->replies ?? 0);
+            $values['solutions_count'] = (int) ($totals->solutions ?? 0);
+        }
+
+        if (isset($requested['resolved_posts_count'])) {
+            $values['resolved_posts_count'] = (int) Post::visible()->where('author_id', $user->id)->whereHas('markedComments')->count();
+        }
+        if (isset($requested['likes_received_count'])) {
+            $values['likes_received_count'] = self::receivedLikes($user);
+        }
+        if (isset($requested['answers_count'])) {
+            $values['answers_count'] = (int) Answer::visible()->where('author_id', $user->id)->count();
+        }
+        if (isset($requested['followers_count'])) {
+            $values['followers_count'] = $user->followers()->count();
+        }
+        if (isset($requested['bookmarks_received_count'])) {
+            $values['bookmarks_received_count'] = self::receivedBookmarks($user);
+        }
+
+        if (isset($requested['account_number'])) {
+            $values['account_number'] = User::query()
+                ->where('id', '<=', $user->id)
+                ->where('username', '!=', User::SYSTEM_USERNAME)
+                ->count();
+        }
+
+        $values['account_age_days'] = self::accountAge($user, 'days');
+        $values['account_age_months'] = self::accountAge($user, 'months');
+        $values['account_age_years'] = self::accountAge($user, 'years');
+
+        return array_intersect_key($values, $requested) + $requested;
     }
 
     /** @return array<string, mixed> */
@@ -120,11 +170,20 @@ class BadgeConditionCatalog
      *     unit: string|null,
      *     group: string,
      *     events: list<string>,
-     *     variables: list<string>
+     *     comparison: string,
+     *     requires_verified_email: bool
      * }
      */
-    private static function definition(string $label, string $description, string $dataType, ?string $unit, string $group, array $events): array
-    {
+    private static function definition(
+        string $label,
+        string $description,
+        string $dataType,
+        ?string $unit,
+        string $group,
+        array $events,
+        string $comparison = 'gte',
+        bool $requiresVerifiedEmail = true,
+    ): array {
         return [
             'label' => $label,
             'description' => $description,
@@ -132,30 +191,24 @@ class BadgeConditionCatalog
             'unit' => $unit,
             'group' => $group,
             'events' => $events,
-            'variables' => $dataType === 'integer'
-                ? [
-                    'cantidad', 'progreso', 'faltantes', 'usuario', 'otorgadas', 'unidad',
-                    'familia', 'nivel', 'total_niveles', 'siguiente_nivel', 'siguiente_insignia',
-                    'siguiente_requisito', 'faltantes_siguiente',
-                ]
-                : ['usuario', 'otorgadas'],
+            'comparison' => $comparison,
+            'requires_verified_email' => $requiresVerifiedEmail,
         ];
     }
 
     private static function receivedLikes(User $user): int
     {
-        return DB::table('post_likes')
-            ->join('posts', 'posts.id', '=', 'post_likes.post_id')
-            ->where('posts.author_id', $user->id)
-            ->whereNotNull('posts.published_at')->whereNull('posts.hidden_at')->whereNull('posts.deleted_at')
-            ->count()
-            + DB::table('answer_likes')
-                ->join('answers', 'answers.id', '=', 'answer_likes.answer_id')
-                ->join('posts', 'posts.id', '=', 'answers.post_id')
-                ->where('answers.author_id', $user->id)
-                ->whereNull('answers.hidden_at')->whereNull('answers.deleted_at')
-                ->whereNotNull('posts.published_at')->whereNull('posts.hidden_at')->whereNull('posts.deleted_at')
-                ->count();
+        return (int) DB::query()
+            ->selectRaw(
+                '(select count(*) from post_likes inner join posts on posts.id = post_likes.post_id'
+                .' where posts.author_id = ? and posts.published_at is not null and posts.hidden_at is null and posts.deleted_at is null)'
+                .' + (select count(*) from answer_likes inner join answers on answers.id = answer_likes.answer_id'
+                .' inner join posts on posts.id = answers.post_id'
+                .' where answers.author_id = ? and answers.hidden_at is null and answers.deleted_at is null'
+                .' and posts.published_at is not null and posts.hidden_at is null and posts.deleted_at is null) as total',
+                [$user->id, $user->id],
+            )
+            ->value('total');
     }
 
     private static function receivedBookmarks(User $user): int

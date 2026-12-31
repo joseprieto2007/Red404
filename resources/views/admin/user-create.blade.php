@@ -6,11 +6,11 @@
                 @csrf
                 <div>
                     <label for="account-name">Nombre</label>
-                    <input id="account-name" name="name" value="{{ old('name') }}" maxlength="80" required autofocus>
+                    <input id="account-name" name="name" value="{{ old('name') }}" maxlength="22" required autofocus>
                 </div>
                 <div>
                     <label for="account-username">Nombre de usuario</label>
-                    <input id="account-username" name="username" value="{{ old('username') }}" minlength="3" maxlength="40"
+                    <input id="account-username" name="username" value="{{ old('username') }}" minlength="3" maxlength="12"
                         pattern="[a-z0-9][a-z0-9_-]*" autocomplete="username" required>
                     <p class="muted">Usa minúsculas, números, guiones o guiones bajos.</p>
                 </div>

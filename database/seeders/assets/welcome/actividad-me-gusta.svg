@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 548" width="1040" height="548" role="img" aria-label="Sección Mi cuenta, actividad Me gusta, con el menú lateral y la lista de publicaciones que te gustan">
+  <defs>
+    <style>
+      .t { font-family: system-ui, 'Segoe UI', Arial, sans-serif; }
+      .h1 { font-size: 26px; font-weight: 600; fill: #1f2328; }
+      .h { font-size: 19px; font-weight: 600; fill: #1f2328; }
+      .b { font-size: 13px; fill: #1f2328; }
+      .l { font-size: 14px; font-weight: 600; fill: #075ec2; }
+      .m { font-size: 12px; fill: #59636e; }
+      .s { font-size: 11px; fill: #59636e; }
+      .label { font-size: 12px; font-weight: 600; fill: #59636e; }
+      .line { stroke: #d1d9e0; stroke-width: 1; }
+    </style>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M5 20v-2a7 7 0 0 1 14 0v2" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="14" y="9" width="8" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M9 15v4m-4 0h7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 5.5a5.3 5.3 0 0 0-7.5 0l-1 1-1-1a5.3 5.3 0 0 0-7.5 7.5L12 21l8.5-8a5.3 5.3 0 0 0 0-7.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 20 11.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-2 7h16c0-1-2-2-2-7m-8 10a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+
+  <rect width="1040" height="548" fill="#fff"/>
+
+  <g transform="translate(0,-52)">
+    <text x="40" y="98" class="t h1">Mi cuenta</text>
+
+    <!-- Menú lateral con Me gusta activo -->
+    <line x1="258" y1="118" x2="258" y2="584" class="line"/>
+
+    <text x="48" y="132" class="t label">Configuración</text>
+    <use href="#i-user" x="48" y="146" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="157" class="t b">Perfil público</text>
+    <use href="#i-light" x="48" y="174" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="185" class="t b">Apariencia</text>
+    <use href="#i-mail" x="48" y="202" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="213" class="t b">Correo electrónico</text>
+    <use href="#i-lock" x="48" y="230" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="241" class="t b">Contraseña</text>
+    <use href="#i-devices" x="48" y="258" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="269" class="t b">Sesiones</text>
+
+    <line x1="40" y1="288" x2="246" y2="288" class="line"/>
+    <text x="48" y="310" class="t label">Actividad</text>
+
+    <rect x="40" y="318" width="206" height="28" rx="4" fill="#f6f8fa"/>
+    <g color="#075ec2">
+      <use href="#i-heart" x="48" y="325" width="14" height="14"/>
+    </g>
+    <text x="70" y="336" class="t l" font-weight="600">Me gusta</text>
+
+    <use href="#i-comment" x="48" y="354" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="365" class="t b">Comentarios</text>
+    <use href="#i-user" x="48" y="382" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="393" class="t b">Siguiendo</text>
+    <use href="#i-user" x="48" y="410" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="421" class="t b">Seguidores</text>
+
+    <line x1="40" y1="464" x2="246" y2="464" class="line"/>
+    <text x="48" y="486" class="t label">Accesos</text>
+    <use href="#i-bell" x="48" y="500" width="14" height="14" color="#1f2328"/>
+    <text x="70" y="511" class="t b">Notificaciones</text>
+    <circle cx="228" cy="506" r="9" fill="#dc2626"/>
+    <text x="228" y="509.5" text-anchor="middle" class="t" font-size="9" font-weight="700" fill="#fff">3</text>
+
+    <line x1="40" y1="538" x2="246" y2="538" class="line"/>
+    <use href="#i-trash" x="48" y="552" width="14" height="14" color="#b4232c"/>
+    <text x="70" y="563" class="t" font-size="13" fill="#b4232c">Eliminar mi cuenta</text>
+
+    <!-- Contenido: publicaciones que te gustan -->
+    <text x="300" y="140" class="t h">Publicaciones que te gustan</text>
+    <text x="300" y="162" class="t m">Aquí aparecen las publicaciones a las que diste Me gusta.</text>
+
+    <!-- Fila 1 -->
+    <rect x="312" y="184" width="62" height="44" rx="5" fill="#e3f5e8" stroke="#146637"/>
+    <text x="343" y="202" text-anchor="middle" class="t" font-size="14" font-weight="700" fill="#146637">3</text>
+    <text x="343" y="216" text-anchor="middle" class="t" font-size="9" fill="#146637">soluciones</text>
+    <g color="#0969da">
+      <use href="#i-heart" x="336" y="238" width="14" height="14"/>
+    </g>
+    <text x="343" y="264" text-anchor="middle" class="t" font-size="11" font-weight="600" fill="#0969da">12 Me gusta</text>
+
+    <text x="396" y="196" class="t s">Pregunta · Desarrollo web</text>
+    <use href="#i-check" x="542" y="187" width="11" height="11" color="#146637"/>
+    <text x="558" y="196" class="t s" fill="#146637">Resuelta</text>
+    <text x="396" y="220" class="t l">¿Cómo estructuro mis rutas en Laravel?</text>
+    <text x="396" y="241" class="t m">Separa el archivo de rutas por módulos y evita duplicar prefijos.</text>
+    <rect x="396" y="254" width="48" height="18" rx="3" fill="#f6f8fa"/>
+    <text x="420" y="267" text-anchor="middle" class="t s">laravel</text>
+    <rect x="450" y="254" width="38" height="18" rx="3" fill="#f6f8fa"/>
+    <text x="469" y="267" text-anchor="middle" class="t s">rutas</text>
+    <text x="958" y="267" text-anchor="end" class="t s">Ana López · 12/03/2024</text>
+    <line x1="300" y1="288" x2="960" y2="288" class="line"/>
+
+    <!-- Fila 2 -->
+    <rect x="312" y="302" width="62" height="38" rx="5" fill="#f6f8fa"/>
+    <text x="343" y="318" text-anchor="middle" class="t" font-size="14" font-weight="600" fill="#1f2328">1</text>
+    <text x="343" y="331" text-anchor="middle" class="t" font-size="9" fill="#59636e">solución</text>
+    <g color="#0969da">
+      <use href="#i-heart" x="336" y="346" width="14" height="14"/>
+    </g>
+    <text x="343" y="372" text-anchor="middle" class="t" font-size="11" font-weight="600" fill="#0969da">8 Me gusta</text>
+
+    <text x="396" y="312" class="t s">Aporte · Bases de datos</text>
+    <text x="396" y="336" class="t l">Índice compuesto o índice simple en MySQL</text>
+    <text x="396" y="357" class="t m">Depende de las consultas que hagas con más frecuencia.</text>
+    <rect x="396" y="370" width="52" height="18" rx="3" fill="#f6f8fa"/>
+    <text x="422" y="383" text-anchor="middle" class="t s">mysql</text>
+    <rect x="456" y="370" width="50" height="18" rx="3" fill="#f6f8fa"/>
+    <text x="481" y="383" text-anchor="middle" class="t s">índices</text>
+    <text x="958" y="383" text-anchor="end" class="t s">Luis Pérez · 08/03/2024</text>
+    <line x1="300" y1="404" x2="960" y2="404" class="line"/>
+
+    <!-- Fila 3 -->
+    <rect x="312" y="418" width="62" height="38" rx="5" fill="#f6f8fa"/>
+    <text x="343" y="434" text-anchor="middle" class="t" font-size="14" font-weight="600" fill="#1f2328">0</text>
+    <text x="343" y="447" text-anchor="middle" class="t" font-size="9" fill="#59636e">soluciones</text>
+    <g color="#0969da">
+      <use href="#i-heart" x="336" y="462" width="14" height="14"/>
+    </g>
+    <text x="343" y="488" text-anchor="middle" class="t" font-size="11" font-weight="600" fill="#0969da">5 Me gusta</text>
+
+    <text x="396" y="428" class="t s">Pregunta · Programación general</text>
+    <text x="396" y="452" class="t l">¿Cuándo conviene usar un patrón repositorio?</text>
+    <text x="396" y="473" class="t m">Ventajas y cuándo añade complejidad innecesaria.</text>
+    <rect x="396" y="486" width="56" height="18" rx="3" fill="#f6f8fa"/>
+    <text x="424" y="499" text-anchor="middle" class="t s">patrones</text>
+    <text x="958" y="499" text-anchor="end" class="t s">Mateo Torres · 04/03/2024</text>
+
+    <!-- Nota -->
+    <rect x="300" y="530" width="660" height="44" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/>
+    <text x="316" y="556" class="t m" font-size="12">Lo que guardas con Guardar en una publicación aparece en la pestaña Guardados de tu perfil.</text>
+  </g>
+</svg>

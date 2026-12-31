@@ -10,6 +10,7 @@ use App\Http\Controllers\BadgeFamilyController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\InteractionController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\NotificationController;
@@ -166,5 +167,10 @@ Route::prefix('admin')->name('admin.')->middleware([
         });
     });
 });
+
+Route::get('/_cron/{task}', MaintenanceController::class)
+    ->whereIn('task', ['schedule', 'migrate', 'seed'])
+    ->middleware('throttle:10,1')
+    ->name('maintenance.run');
 
 Route::fallback(fn () => abort(404));

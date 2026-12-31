@@ -1,0 +1,286 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 840" width="1280" height="840" role="img" aria-label="Inicio real de Red404 con la bienvenida, filtros de tipo y categorías a la izquierda, buscador y publicaciones en el centro, y explorar publicaciones a la derecha">
+  <defs>
+    <style>
+      .t { font-family: system-ui, 'Segoe UI', Arial, sans-serif; }
+      .h1 { font-size: 27.2px; font-weight: 600; fill: #1f2328; }
+      .sub { font-size: 14px; fill: #59636e; }
+      .panel-h { font-size: 16px; font-weight: 600; fill: #1f2328; }
+      .feed-h { font-size: 20px; font-weight: 600; fill: #1f2328; }
+      .cat { font-size: 12px; fill: #1f2328; }
+      .cat-count { font-size: 11.2px; fill: #59636e; text-anchor: end; }
+      .sort { font-size: 12.8px; fill: #59636e; }
+      .sort-active { font-size: 12.8px; font-weight: 600; fill: #075ec2; }
+      .search { font-size: 14px; fill: #59636e; }
+      .primary-t { font-size: 14px; font-weight: 600; fill: #fff; text-anchor: middle; }
+      .kicker { font-size: 12.48px; fill: #59636e; }
+      .resolved { font-size: 12.48px; font-weight: 600; fill: #146637; }
+      .post-title { font-size: 17.28px; font-weight: 600; fill: #075ec2; }
+      .excerpt { font-size: 14.4px; fill: #59636e; }
+      .tag { font-size: 12.48px; fill: #59636e; text-anchor: middle; }
+      .meta { font-size: 12.48px; fill: #59636e; }
+      .meta-author { font-size: 12.48px; fill: #59636e; text-decoration: underline; }
+      .stat { font-size: 11.84px; fill: #59636e; text-anchor: middle; }
+      .stat-strong { font-size: 16px; font-weight: 600; fill: #1f2328; text-anchor: middle; }
+      .stat-strong-resolved { font-size: 16px; font-weight: 600; fill: #146637; text-anchor: middle; }
+      .stat-resolved { font-size: 11.84px; fill: #146637; text-anchor: middle; }
+      .line { stroke: #d1d9e0; stroke-width: 1; }
+    </style>
+    <symbol id="logo" viewBox="0 0 17 7" shape-rendering="crispEdges">
+      <path fill="currentColor" fill-rule="evenodd" d="M3 0h1v5h1v1H4v1H3V6H0V3h1V2h1V1h1zM3 2H2v1H1v2h2zM7 0h3v1h1v5h-1v1H7V6H6V1h1zM7 1v3h1V3h1V2h1V1zM10 6V3H9v1H8v1H7v1zM15 0h1v5h1v1h-1v1h-1V6h-3V3h1V2h1V1h1zM15 2h-1v1h-1v2h2z"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l1.5-3A8 8 0 1 1 20 11.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M9 10h6m-6 3h4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="14" y="9" width="8" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M9 15v4m-4 0h7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5m-16 7v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24"><path d="M9 4H7a2 2 0 0 0-2 2v3a3 3 0 0 1-3 3 3 3 0 0 1 3 3v3a2 2 0 0 0 2 2h2m6-16h2a2 2 0 0 1 2 2v3a3 3 0 0 0 3 3 3 3 0 0 0-3 3v3a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 7 3v5c0 5-4 8-7 10-3-2-7-5-7-10V6l7-3Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 13 13 20a2 2 0 0 1-3 0l-6-6V4h10l6 6a2 2 0 0 1 0 3Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="8" cy="8" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="m14 6 4-4 4 4-4 4m-4-4L9 11m-1 1-5 5a2.8 2.8 0 1 0 4 4l5-5m-4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M3 9h18M9 9v11M15 9v11M3 15h18" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8 3v4m8-4v4M3 10h18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 5.5a5.3 5.3 0 0 0-7.5 0l-1 1-1-1a5.3 5.3 0 0 0-7.5 7.5L12 21l8.5-8a5.3 5.3 0 0 0 0-7.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 7.5V13m0 3.5h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <clipPath id="badge-clip"><rect x="0" y="0" width="210.8" height="32" rx="6"/></clipPath>
+  </defs>
+
+  <rect width="1280" height="840" fill="#fff"/>
+
+  <!-- Bienvenida del inicio -->
+  <use href="#logo" x="536" y="72" width="208" height="85.65" color="#1f2328"/>
+  <text x="640" y="199" text-anchor="middle" class="t h1">¡Bienvenido de regreso, Ana!</text>
+  <text x="640" y="233" text-anchor="middle" class="t sub">Nos alegra verte de nuevo. ¿Qué vas a aprender o compartir hoy?</text>
+
+  <!-- Columna izquierda: Tipo de publicación -->
+  <rect x="87" y="278" width="240" height="132.4" rx="7" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="101.6" y="309" class="t panel-h">Tipo de publicación</text>
+
+  <g transform="translate(101.6, 324.6)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#cfc0e3"/>
+    <rect x="1" y="1" width="28" height="30" fill="#eee3fd"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#cebce6"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#7a35d4"/></g>
+    <use href="#i-comment" x="8.2" y="9.2" width="13.6" height="13.6" color="#5922a0"/>
+    <text x="35.4" y="20" class="t cat">Preguntas</text>
+    <text x="202.6" y="20" class="t cat-count">12</text>
+  </g>
+  <g transform="translate(101.6, 363.8)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#e3cfc0"/>
+    <rect x="1" y="1" width="28" height="30" fill="#fdeee3"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#e6cfbc"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#d47d35"/></g>
+    <use href="#i-light" x="8.2" y="9.2" width="13.6" height="13.6" color="#a05b22"/>
+    <text x="35.4" y="20" class="t cat">Aportes</text>
+    <text x="202.6" y="20" class="t cat-count">8</text>
+  </g>
+
+  <!-- Columna izquierda: Categorías (orden alfabético y tonos reales) -->
+  <rect x="87" y="430.4" width="240" height="367.6" rx="7" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="101.6" y="461.5" class="t panel-h">Categorías</text>
+
+  <g transform="translate(101.6, 477)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#e3c0c0"/>
+    <rect x="1" y="1" width="28" height="30" fill="#fde3e3"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#e6bcbc"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#d43535"/></g>
+    <use href="#i-braces" x="8.2" y="9.2" width="13.6" height="13.6" color="#a02222"/>
+    <text x="35.4" y="20" class="t cat">Algoritmos</text>
+    <text x="202.6" y="20" class="t cat-count">4</text>
+  </g>
+  <g transform="translate(101.6, 516.2)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#e3d5c0"/>
+    <rect x="1" y="1" width="28" height="30" fill="#fdf3e3"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#e6d6bc"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#d49735"/></g>
+    <use href="#i-database" x="8.2" y="9.2" width="13.6" height="13.6" color="#a07022"/>
+    <text x="35.4" y="20" class="t cat">Bases de datos</text>
+    <text x="202.6" y="20" class="t cat-count">6</text>
+  </g>
+  <g transform="translate(101.6, 555.4)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#dae3c0"/>
+    <rect x="1" y="1" width="28" height="30" fill="#f7fde3"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#dce6bc"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#afd435"/></g>
+    <use href="#i-devices" x="8.2" y="9.2" width="13.6" height="13.6" color="#82a022"/>
+    <text x="35.4" y="20" class="t cat">Desarrollo móvil</text>
+    <text x="202.6" y="20" class="t cat-count">9</text>
+  </g>
+  <g transform="translate(101.6, 594.6)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#c5e3c0"/>
+    <rect x="1" y="1" width="28" height="30" fill="#e7fde3"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#c3e6bc"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#4dd435"/></g>
+    <use href="#i-code" x="8.2" y="9.2" width="13.6" height="13.6" color="#35a022"/>
+    <text x="35.4" y="20" class="t cat">Desarrollo web</text>
+    <text x="202.6" y="20" class="t cat-count">14</text>
+  </g>
+  <g transform="translate(101.6, 633.8)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#c0e3d0"/>
+    <rect x="1" y="1" width="28" height="30" fill="#e3fdef"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#bce6d0"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#35d47f"/></g>
+    <use href="#i-wrench" x="8.2" y="9.2" width="13.6" height="13.6" color="#22a05d"/>
+    <text x="35.4" y="20" class="t cat">Herramientas de desarrollo</text>
+    <text x="202.6" y="20" class="t cat-count">8</text>
+  </g>
+  <g transform="translate(101.6, 673)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#c0e0e3"/>
+    <rect x="1" y="1" width="28" height="30" fill="#e3fbfd"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#bce2e6"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#35c7d4"/></g>
+    <use href="#i-tag" x="8.2" y="9.2" width="13.6" height="13.6" color="#2295a0"/>
+    <text x="35.4" y="20" class="t cat">Otra</text>
+    <text x="202.6" y="20" class="t cat-count">2</text>
+  </g>
+  <g transform="translate(101.6, 712.2)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#c0cee3"/>
+    <rect x="1" y="1" width="28" height="30" fill="#e3eefd"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#bccee6"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#3577d4"/></g>
+    <use href="#i-code" x="8.2" y="9.2" width="13.6" height="13.6" color="#2256a0"/>
+    <text x="35.4" y="20" class="t cat">Programación general</text>
+    <text x="202.6" y="20" class="t cat-count">7</text>
+  </g>
+  <g transform="translate(101.6, 751.4)">
+    <rect x="0" y="0" width="210.8" height="32" rx="6" fill="#fff" stroke="#cbc0e3"/>
+    <rect x="1" y="1" width="28" height="30" fill="#ebe3fd"/>
+    <line x1="29" y1="1" x2="29" y2="31" stroke="#cabce6"/>
+    <g clip-path="url(#badge-clip)"><rect x="1" y="1" width="3" height="30" fill="#6735d4"/></g>
+    <use href="#i-shield" x="8.2" y="9.2" width="13.6" height="13.6" color="#4a22a0"/>
+    <text x="35.4" y="20" class="t cat">Seguridad</text>
+    <text x="202.6" y="20" class="t cat-count">3</text>
+  </g>
+
+  <!-- Columna central: cabecera, buscador y publicaciones -->
+  <text x="359" y="299" class="t feed-h">Publicaciones</text>
+  <rect x="845" y="278" width="76" height="32" rx="6" fill="#0757b5" stroke="#0757b5"/>
+  <text x="883" y="299" class="t primary-t">Publicar</text>
+
+  <rect x="359" y="326" width="562" height="40" rx="6" fill="#fff" stroke="#d1d9e0"/>
+  <use href="#i-search" x="370.2" y="338" width="16" height="16" color="#59636e"/>
+  <text x="393.4" y="351.5" class="t search">Buscar en el foro</text>
+
+  <!-- Lista de publicaciones -->
+  <line x1="359" y1="382" x2="921" y2="382" class="line"/>
+
+  <!-- Publicación 1 -->
+  <g transform="translate(0, 382)">
+    <g transform="translate(459, 16)">
+      <text x="0" y="15.5" class="t kicker">Pregunta</text>
+      <text x="63.6" y="15.5" class="t kicker">Desarrollo web</text>
+      <use href="#i-check" x="160.8" y="6.5" width="15" height="15" color="#146637"/>
+      <text x="183" y="15.5" class="t resolved">Resuelta</text>
+      <text x="0" y="40.5" class="t post-title">¿Cómo estructuro mis rutas en Laravel?</text>
+      <text x="0" y="66.5" class="t excerpt">Separa las rutas por módulos y evita prefijos duplicados.</text>
+      <rect x="0" y="81.8" width="55.2" height="24.5" rx="4" fill="#f6f8fa"/>
+      <text x="27.6" y="97.2" class="t tag">laravel</text>
+      <rect x="60.8" y="81.8" width="46.7" height="24.5" rx="4" fill="#f6f8fa"/>
+      <text x="84.2" y="97.2" class="t tag">rutas</text>
+      <circle cx="293.3" cy="94" r="10.8" fill="#f6f8fa" stroke="#d1d9e0"/>
+      <text x="293.3" y="97.3" text-anchor="middle" class="t" font-size="9.28" fill="#1f2328">AL</text>
+      <text x="308.9" y="99.2" class="t meta-author">Ana López</text>
+      <text x="450" y="99.2" text-anchor="end" class="t meta">12/03/2024</text>
+    </g>
+    <g transform="translate(371, 16)">
+      <rect x="6.5" y="5.8" width="60" height="44.2" rx="5" fill="#e3f5e8" stroke="#146637"/>
+      <text x="36.5" y="26.3" class="t stat-strong-resolved">3</text>
+      <text x="36.5" y="41.3" class="t stat-resolved">soluciones</text>
+      <text x="36.5" y="76.3" class="t stat-strong">12</text>
+      <text x="36.5" y="91.3" class="t stat">Me gusta</text>
+    </g>
+  </g>
+  <line x1="359" y1="521.5" x2="921" y2="521.5" class="line"/>
+
+  <!-- Publicación 2 -->
+  <g transform="translate(0, 521.5)">
+    <g transform="translate(459, 16)">
+      <text x="0" y="15.5" class="t kicker">Aporte</text>
+      <text x="51.1" y="15.5" class="t kicker">Bases de datos</text>
+      <text x="0" y="40.5" class="t post-title">Índice compuesto o índice simple en MySQL</text>
+      <text x="0" y="66.5" class="t excerpt">Depende de las consultas que hagas con más frecuencia.</text>
+      <rect x="0" y="81.8" width="52" height="24.5" rx="4" fill="#f6f8fa"/>
+      <text x="26" y="97.2" class="t tag">mysql</text>
+      <rect x="57.6" y="81.8" width="57.7" height="24.5" rx="4" fill="#f6f8fa"/>
+      <text x="86.5" y="97.2" class="t tag">índices</text>
+      <circle cx="290.3" cy="94" r="10.8" fill="#f6f8fa" stroke="#d1d9e0"/>
+      <text x="290.3" y="97.3" text-anchor="middle" class="t" font-size="9.28" fill="#1f2328">LP</text>
+      <text x="305.9" y="99.2" class="t meta-author">Luis Pérez</text>
+      <text x="450" y="99.2" text-anchor="end" class="t meta">08/03/2024</text>
+    </g>
+    <g transform="translate(371, 16)">
+      <text x="36.5" y="26.3" class="t stat-strong">0</text>
+      <text x="36.5" y="41.3" class="t stat">soluciones</text>
+      <text x="36.5" y="76.3" class="t stat-strong">5</text>
+      <text x="36.5" y="91.3" class="t stat">Me gusta</text>
+    </g>
+  </g>
+  <line x1="359" y1="661" x2="921" y2="661" class="line"/>
+
+  <!-- Publicación 3 -->
+  <g transform="translate(0, 661)">
+    <g transform="translate(459, 16)">
+      <text x="0" y="15.5" class="t kicker">Pregunta</text>
+      <text x="63.6" y="15.5" class="t kicker">Programación general</text>
+      <text x="0" y="40.5" class="t post-title">¿Cuándo conviene usar un patrón repositorio?</text>
+      <text x="0" y="66.5" class="t excerpt">Ventajas y cuándo añade complejidad innecesaria.</text>
+      <rect x="0" y="81.8" width="68.5" height="24.5" rx="4" fill="#f6f8fa"/>
+      <text x="34.3" y="97.2" class="t tag">patrones</text>
+      <rect x="74.1" y="81.8" width="40.9" height="24.5" rx="4" fill="#f6f8fa"/>
+      <text x="94.6" y="97.2" class="t tag">php</text>
+      <circle cx="271.1" cy="94" r="10.8" fill="#f6f8fa" stroke="#d1d9e0"/>
+      <text x="271.1" y="97.3" text-anchor="middle" class="t" font-size="9.28" fill="#1f2328">MT</text>
+      <text x="286.7" y="99.2" class="t meta-author">Mateo Torres</text>
+      <text x="450" y="99.2" text-anchor="end" class="t meta">04/03/2024</text>
+    </g>
+    <g transform="translate(371, 16)">
+      <text x="36.5" y="26.3" class="t stat-strong">0</text>
+      <text x="36.5" y="41.3" class="t stat">soluciones</text>
+      <text x="36.5" y="76.3" class="t stat-strong">2</text>
+      <text x="36.5" y="91.3" class="t stat">Me gusta</text>
+    </g>
+  </g>
+  <line x1="359" y1="800.5" x2="921" y2="800.5" class="line"/>
+
+  <!-- Columna derecha: Explorar publicaciones -->
+  <rect x="953" y="278" width="240" height="356.4" rx="7" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="967.6" y="309" class="t panel-h">Explorar publicaciones</text>
+
+  <g transform="translate(967.6, 324.6)">
+    <rect x="0" y="0" width="210.8" height="36" rx="4" fill="#fff" stroke="#0969da"/>
+    <line x1="1.5" y1="1" x2="1.5" y2="35" stroke="#0969da" stroke-width="1"/>
+    <use href="#i-table" x="10.3" y="10.8" width="14.4" height="14.4" color="#075ec2"/>
+    <text x="32.2" y="22.5" class="t sort-active">Todos</text>
+  </g>
+  <g transform="translate(967.6, 367.8)">
+    <rect x="0" y="0" width="210.8" height="36" rx="4" fill="#fff" stroke="#d1d9e0"/>
+    <use href="#i-calendar" x="10.3" y="10.8" width="14.4" height="14.4" color="#59636e"/>
+    <text x="32.2" y="22.5" class="t sort">Recientes</text>
+  </g>
+  <g transform="translate(967.6, 411)">
+    <rect x="0" y="0" width="210.8" height="36" rx="4" fill="#fff" stroke="#d1d9e0"/>
+    <use href="#i-heart" x="10.3" y="10.8" width="14.4" height="14.4" color="#59636e"/>
+    <text x="32.2" y="22.5" class="t sort">Más valoradas</text>
+  </g>
+  <g transform="translate(967.6, 454.2)">
+    <rect x="0" y="0" width="210.8" height="36" rx="4" fill="#fff" stroke="#d1d9e0"/>
+    <use href="#i-alert" x="10.3" y="10.8" width="14.4" height="14.4" color="#59636e"/>
+    <text x="32.2" y="22.5" class="t sort">Sin resolver</text>
+  </g>
+  <g transform="translate(967.6, 497.4)">
+    <rect x="0" y="0" width="210.8" height="36" rx="4" fill="#fff" stroke="#d1d9e0"/>
+    <use href="#i-comment" x="10.3" y="10.8" width="14.4" height="14.4" color="#59636e"/>
+    <text x="32.2" y="22.5" class="t sort">Sin respuestas</text>
+  </g>
+  <g transform="translate(967.6, 540.6)">
+    <rect x="0" y="0" width="210.8" height="36" rx="4" fill="#fff" stroke="#d1d9e0"/>
+    <use href="#i-check" x="10.3" y="10.8" width="14.4" height="14.4" color="#59636e"/>
+    <text x="32.2" y="22.5" class="t sort">Resueltas</text>
+  </g>
+  <g transform="translate(967.6, 583.8)">
+    <rect x="0" y="0" width="210.8" height="36" rx="4" fill="#fff" stroke="#d1d9e0"/>
+    <use href="#i-light" x="10.3" y="10.8" width="14.4" height="14.4" color="#59636e"/>
+    <text x="32.2" y="22.5" class="t sort">Aportes</text>
+  </g>
+</svg>
