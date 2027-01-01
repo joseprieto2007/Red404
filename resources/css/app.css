@@ -1473,3 +1473,62 @@ summary { color: var(--link); cursor: pointer; }
     /* Pie decorativo */
     .footer-binary-stage { width: 88vw; padding-top: 2.25rem; }
 }
+
+/* Refuerzos para teléfonos grandes y tabletas estrechas: no afectan al escritorio. */
+@media (max-width: 47.99rem) {
+    /* Los selects con opciones largas no deben desbordar el formulario */
+    .form-stack { grid-template-columns: minmax(0, 1fr); }
+    .form-stack > * { min-width: 0; }
+    select { max-width: 100%; }
+    .form-stack select,
+    .form-inline select,
+    .form-inline input { width: 100%; max-width: 100%; min-width: 0; }
+    .form-inline { display: grid; gap: .6rem; }
+    .admin-target-actions .form-stack select { min-width: 0; }
+
+    /* Evita el zoom automático de iOS al enfocar controles */
+    input,
+    textarea,
+    select { font-size: 16px; }
+
+    /* El banner de verificación no debe cubrir el logo del home */
+    .has-email-verification-banner .site-header-home {
+        position: static;
+        background: var(--subtle);
+    }
+
+    /* El logo fijo de las pantallas de autenticación pasa al flujo normal */
+    .auth-brand {
+        position: static;
+        inset: auto;
+        display: flex;
+        justify-content: center;
+        width: auto;
+        margin: 1.1rem auto 0;
+    }
+    .auth-brand .logo { width: 5rem; }
+    .auth-shell { margin-top: 1.1rem; }
+    .has-email-verification-banner .auth-brand { inset-block-start: auto; }
+
+    /* Las acciones que pueden tener varios botones se adaptan en anchos intermedios */
+    .post-tags { flex-wrap: wrap; overflow: visible; white-space: normal; }
+    .post-footer .discussion-actions { width: 100%; margin-inline-start: 0; }
+    .standard-dialog-actions,
+    .post-pin-actions { flex-direction: column; align-items: stretch; }
+    .standard-dialog-actions .button,
+    .post-pin-actions .button { width: 100%; }
+}
+
+/* Orden de filtros y objetivos táctiles mínimos en teléfono */
+@media (max-width: 30rem) {
+    .home-category-panel { order: 1; }
+    .home-sort-panel { order: 2; }
+    .home-feed-content { order: 3; }
+
+    .pagination-link { min-width: 2.5rem; min-height: 2.5rem; }
+    .profile-tabs a { display: inline-flex; align-items: center; min-height: 2.4rem; }
+    .tag-chip button { width: 1.75rem; height: 1.75rem; }
+    .post-pin-button { width: 2.25rem; height: 2.25rem; }
+    .table-region input[type="checkbox"],
+    .bulk-action-bar input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
+}
