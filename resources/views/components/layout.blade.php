@@ -1,4 +1,8 @@
-@props(['title' => 'Foro de programación', 'header' => true])
+@props([
+    'title' => 'Foro de programación',
+    'description' => 'Red404 es un foro en español para hacer preguntas, compartir aportes y aprender sobre programación junto a la comunidad.',
+    'header' => true,
+])
 <!doctype html>
 <html lang="es">
 <head>
@@ -6,6 +10,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · Red404</title>
+    <meta name="description" content="{{ $description }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Red404">
+    <meta property="og:title" content="{{ $title }} · Red404">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('red404-social.png') }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Red404: aprende, comparte y resuelve preguntas de programación">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title }} · Red404">
+    <meta name="twitter:description" content="{{ $description }}">
+    <meta name="twitter:image" content="{{ asset('red404-social.png') }}">
     <link rel="icon" href="{{ asset('red404-favicon.ico') }}" sizes="any">
     @php($roleColors = \App\Models\Role::query()->whereIn('name', ['user', 'moderator', 'administrator'])->pluck('color', 'name')->all())
     <style>
