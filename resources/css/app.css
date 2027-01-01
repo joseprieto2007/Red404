@@ -1286,40 +1286,41 @@ summary { color: var(--link); cursor: pointer; }
     .home-feed { width: 100%; }
     .home-feed-layout { gap: 1rem; }
 
-    /* Filtros de la portada en carriles deslizables */
+    /* Filtros de la portada agrupados en un menú desplegable */
+    .home-filters-drawer { min-width: 0; }
+    .home-filters-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        min-height: 3.05rem;
+        padding: .72rem .9rem;
+        border: 1px solid var(--control-border);
+        border-radius: 8px;
+        background: var(--subtle);
+        font-weight: 700;
+        cursor: pointer;
+        list-style: none;
+    }
+    .home-filters-summary::-webkit-details-marker { display: none; }
+    .home-filters-chevron {
+        position: relative;
+        flex: 0 0 auto;
+        width: .62rem;
+        height: .62rem;
+        margin-inline-end: .2rem;
+        border-inline-end: 2px solid currentColor;
+        border-block-end: 2px solid currentColor;
+        transform: rotate(45deg) translateY(-2px);
+        transition: transform .18s ease;
+    }
+    .home-filters-details[open] .home-filters-chevron { transform: rotate(225deg) translateY(-2px); }
+    .home-filters-body { display: grid; gap: .85rem; margin-top: .7rem; }
     .home-category-panel { gap: .75rem; min-width: 0; }
     .home-filter-panel,
     .home-sort-panel { padding: .72rem; border-radius: 8px; }
     .home-filter-panel h2,
     .home-sort-panel h2 { margin-bottom: .55rem; font-size: .98rem; }
-    .home-category-badges,
-    .home-sort-options {
-        display: flex;
-        flex-wrap: nowrap;
-        align-items: stretch;
-        gap: .45rem;
-        overflow-x: auto;
-        padding-bottom: .25rem;
-        scroll-snap-type: x proximity;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-    .home-category-badges::-webkit-scrollbar,
-    .home-sort-options::-webkit-scrollbar { display: none; }
-    .home-category-badges .category-badge {
-        flex: 0 0 auto;
-        width: auto;
-        min-width: 10.25rem;
-        scroll-snap-align: start;
-    }
-    .home-type-badges .category-badge { min-width: 8.75rem; }
-    .home-sort-option {
-        flex: 0 0 auto;
-        width: auto;
-        min-width: 8.75rem;
-        justify-content: center;
-        scroll-snap-align: start;
-    }
 
     /* Encabezado del listado */
     .feed-heading { gap: .5rem .75rem; }
@@ -1334,54 +1335,13 @@ summary { color: var(--link); cursor: pointer; }
     .post-excerpt { font-size: .875rem; }
     .post-row-meta { gap: .2rem .5rem; font-size: .75rem; }
 
-    /* Pestañas de perfil y navegación de administración */
-    .profile-tabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: .25rem;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-    .profile-tabs::-webkit-scrollbar { display: none; }
-    .profile-tabs a { flex: 0 0 auto; white-space: nowrap; }
+    /* Las pestañas de perfil y administración se ajustan en varias filas */
+    .profile-tabs { gap: .35rem; }
 
     /* Navegación de Mi cuenta en pastillas deslizables */
     .account-layout { gap: 1rem; }
     .account-section { margin-top: .85rem; }
-    .account-nav {
-        display: flex;
-        align-items: center;
-        gap: .45rem;
-        overflow-x: auto;
-        margin-bottom: 1rem;
-        padding-bottom: .55rem;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-    .account-nav::-webkit-scrollbar { display: none; }
-    .account-nav .sidebar-label { display: none; }
-    .account-nav ul { display: contents; margin: 0; padding: 0; list-style: none; }
-    .account-nav li { flex: 0 0 auto; }
-    .account-nav a {
-        display: inline-flex;
-        align-items: center;
-        gap: .4rem;
-        min-height: 2.45rem;
-        padding: .42rem .8rem;
-        border: 1px solid var(--divider);
-        border-radius: 999px;
-        background: var(--surface);
-        white-space: nowrap;
-        font-size: .84rem;
-    }
-    .account-nav a[aria-current="page"] {
-        border-color: var(--action);
-        background: var(--action);
-        color: #fff;
-    }
-    .account-nav a[aria-current="page"] .notification-badge { background: #fff; color: var(--action); }
-    .account-nav .notification-badge { min-width: 1.1rem; height: 1.1rem; font-size: .65rem; }
-    .account-nav-danger a { color: var(--danger); }
+    .account-nav a { min-height: 2.35rem; display: inline-flex; align-items: center; }
 
     /* Perfil */
     .author-large .avatar { width: 5rem; height: 5rem; font-size: 1.7rem; }
@@ -1519,16 +1479,23 @@ summary { color: var(--link); cursor: pointer; }
     .post-pin-actions .button { width: 100%; }
 }
 
-/* Orden de filtros y objetivos táctiles mínimos en teléfono */
+/* Objetivos táctiles mínimos en teléfono */
 @media (max-width: 30rem) {
-    .home-category-panel { order: 1; }
-    .home-sort-panel { order: 2; }
-    .home-feed-content { order: 3; }
-
     .pagination-link { min-width: 2.5rem; min-height: 2.5rem; }
     .profile-tabs a { display: inline-flex; align-items: center; min-height: 2.4rem; }
     .tag-chip button { width: 1.75rem; height: 1.75rem; }
     .post-pin-button { width: 2.25rem; height: 2.25rem; }
     .table-region input[type="checkbox"],
     .bulk-action-bar input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
+}
+
+/* En escritorio el agrupador móvil no genera ninguna caja: se conservan las tres columnas originales. */
+@media (min-width: 64rem) {
+    .home-filters-drawer,
+    .home-filters-details,
+    .home-filters-body { display: contents; }
+    .home-filters-summary { display: none; }
+    .home-category-panel { grid-column: 1; grid-row: 1; }
+    .home-feed-content { grid-column: 2; grid-row: 1; min-width: 0; }
+    .home-sort-panel { grid-column: 3; grid-row: 1; }
 }
