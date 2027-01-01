@@ -37,8 +37,8 @@ class ProductionAccountCleanupSeeder extends Seeder
             throw new RuntimeException('No se encontraron las dos cuentas que deben conservarse.');
         }
 
-        if (! in_array($administrator->username, ['admin', self::ADMIN_USERNAME], true)) {
-            throw new RuntimeException('El nombre de usuario actual de la cuenta administradora no es el esperado.');
+        if ($administrator->username !== 'admin') {
+            throw new RuntimeException('La limpieza ya fue ejecutada o el nombre inicial de la cuenta no coincide.');
         }
 
         $deletedCount = DB::transaction(function (): int {
