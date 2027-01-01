@@ -26,12 +26,12 @@
 <div>
     <div class="home-feed-layout">
         <div class="home-filters-drawer">
-            <details class="home-filters-details">
-                <summary class="home-filters-summary">
-                    <span>Categorías y filtros</span>
-                    <span class="home-filters-chevron" aria-hidden="true"></span>
-                </summary>
-                <div class="home-filters-body">
+            <input class="home-filters-toggle" type="checkbox" id="home-filters-toggle" aria-label="Mostrar u ocultar categorías y filtros">
+            <label class="home-filters-summary" for="home-filters-toggle">
+                <span>Categorías y filtros</span>
+                <span class="home-filters-chevron" aria-hidden="true"></span>
+            </label>
+            <div class="home-filters-body">
                     <aside class="home-category-panel">
                         <section class="home-filter-panel" aria-labelledby="post-types-heading">
                             <h2 id="post-types-heading">Tipo de publicación</h2>
@@ -77,8 +77,7 @@
                             @endforeach
                         </nav>
                     </aside>
-                </div>
-            </details>
+            </div>
         </div>
         <section class="home-feed-content" aria-label="Publicaciones del foro">
             <div class="feed-heading">
