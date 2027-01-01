@@ -1261,7 +1261,7 @@ summary { color: var(--link); cursor: pointer; }
 
 /* Mejoras específicas para teléfono: este bloque solo se aplica en pantallas de máximo 480px. */
 @media (max-width: 30rem) {
-    .shell { padding-inline: .9rem; }
+    .shell { padding-inline: 1.2rem; }
     .site-main { padding-top: 1.1rem; padding-bottom: 2.5rem; }
     h1 { font-size: 1.55rem; }
 
@@ -1564,8 +1564,9 @@ summary { color: var(--link); cursor: pointer; }
 
 /* El resumen del menú de administración solo existe en móvil. */
 .admin-nav-toggle,
-.admin-nav-summary { display: none; }
-.profile-tab-short { display: none; }
+.admin-nav-summary,
+.account-nav-toggle,
+.account-nav-summary { display: none; }
 
 @media (max-width: 30rem) {
     /* Botón Publicar centrado correctamente */
@@ -1590,29 +1591,24 @@ summary { color: var(--link); cursor: pointer; }
     .home-filters-summary:hover { color: var(--ink); border-color: var(--control-border); }
     .home-filters-chevron { border-color: currentColor; }
 
-    /* Pestañas de perfil compactas en una sola línea */
-    .profile-tabs:not(.admin-nav):has(a + a) {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(0, 1fr);
+    /* Pestañas de perfil compactas en una sola línea, con el estilo original */
+    .profile-tabs:not(.admin-nav) {
         flex-wrap: nowrap;
-        gap: .3rem;
+        gap: .15rem;
     }
     .profile-tabs:not(.admin-nav) a {
+        flex: 0 1 auto;
         min-width: 0;
-        justify-content: center;
-        gap: .25rem;
-        padding: .5rem .25rem;
-        font-size: clamp(.72rem, 3.35vw, .82rem);
+        padding: .5rem .42rem;
+        font-size: clamp(.74rem, 3.45vw, .86rem);
         white-space: nowrap;
     }
     .profile-tabs:not(.admin-nav) span {
-        min-width: 1.15rem;
+        min-width: 1.1rem;
+        margin-inline-start: .15rem;
         padding-inline: .3rem;
         font-size: .72em;
     }
-    .profile-tab-long { display: none; }
-    .profile-tab-short { display: inline; }
 
     /* Menú de moderación colapsable */
     .admin-nav-summary {
@@ -1672,10 +1668,73 @@ summary { color: var(--link); cursor: pointer; }
     }
     .admin-nav.profile-tabs .admin-nav-count { margin-inline-start: auto; }
 
+    /* Menú de opciones de cuenta */
+    .account-nav-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        min-height: 3rem;
+        padding: .65rem .85rem;
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: .92rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .account-nav-chevron {
+        position: relative;
+        flex: 0 0 auto;
+        width: .62rem;
+        height: .62rem;
+        margin-inline-end: .2rem;
+        border-inline-end: 2px solid currentColor;
+        border-block-end: 2px solid currentColor;
+        transform: rotate(45deg) translateY(-2px);
+        transition: transform .18s ease;
+    }
+    .account-nav-toggle:checked + .account-nav-summary .account-nav-chevron {
+        transform: rotate(225deg) translateY(-2px);
+    }
+    .account-nav-shell .account-nav {
+        display: none;
+        margin-top: .55rem;
+        padding: .6rem;
+        border: 1px solid var(--divider);
+        border-radius: 12px;
+        background: var(--surface);
+    }
+    .account-nav-toggle:checked ~ .account-nav { display: block; }
+    .account-nav .sidebar-label { margin: .55rem .4rem .3rem; }
+    .account-nav ul { display: grid; gap: .22rem; margin: 0; padding: 0; list-style: none; }
+    .account-nav a {
+        min-height: 2.75rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .55rem .7rem;
+        border-radius: 9px;
+    }
+    .account-nav a[aria-current="page"] {
+        background: color-mix(in srgb, var(--action) 8%, var(--surface));
+        color: var(--action);
+        font-weight: 700;
+    }
+    .account-nav .notification-badge { margin-inline-start: auto; }
+    .account-nav .account-nav-danger { margin-top: .35rem; }
+
     /* Pie binario proporcionado en teléfono */
     .site-footer { overflow: hidden; }
     .footer-binary-stage {
         width: min(72vw, 22rem);
         padding-top: 1.5rem;
     }
+
+    .home-filter-clear { justify-content: stretch; }
+    .filter-clear-button { width: 100%; min-height: 2.5rem; }
 }
+
+.home-filter-clear { display: flex; justify-content: flex-start; }
+.filter-clear-button { min-height: 2.25rem; padding-inline: .85rem; font-size: .82rem; }

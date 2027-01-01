@@ -37,7 +37,7 @@
                             <h2 id="post-types-heading">Tipo de publicación</h2>
                             <nav class="home-category-badges home-type-badges" aria-label="Tipo de publicación">
                                 @foreach([\App\Models\Post::QUESTION => 'Preguntas', \App\Models\Post::CONTRIBUTION => 'Aportes'] as $typeKey => $typeLabel)
-                                    <button type="button" @class([
+                                    <button type="button" wire:key="type-{{ $typeKey }}" @class([
                                         'category-badge',
                                         'type-badge-question' => $typeKey === \App\Models\Post::QUESTION,
                                         'type-badge-contribution' => $typeKey === \App\Models\Post::CONTRIBUTION,
@@ -54,7 +54,7 @@
                             <h2 id="categories-heading">Categorías</h2>
                             <nav class="home-category-badges" aria-label="Categorías del foro">
                                 @foreach($categories as $categoryOption)
-                                    <button type="button" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
+                                    <button type="button" wire:key="category-{{ $categoryOption->id }}" @class(['category-badge', 'is-active' => in_array($categoryOption->slug, $selectedCategories, true)])
                                         style="--category-hue: {{ $categoryHues[$categoryOption->slug] ?? (($loop->index * 37) % 360) }};"
                                         wire:click="toggleCategory('{{ $categoryOption->slug }}')">
                                         <span class="category-badge-dot" aria-hidden="true"><x-ui-icon name="{{ $categoryIcons[$categoryOption->slug] ?? 'tag' }}" /></span>
@@ -69,7 +69,7 @@
                         <h2 id="home-sort-heading">Explorar publicaciones</h2>
                         <nav class="home-sort-options" aria-label="Explorar publicaciones">
                             @foreach($filters as $filterKey => $filterLabel)
-                                <button type="button" @class(['home-sort-option', 'is-active' => $filter === $filterKey])
+                                <button type="button" wire:key="filter-{{ $filterKey }}" @class(['home-sort-option', 'is-active' => $filter === $filterKey])
                                     wire:click="$set('filter', '{{ $filterKey }}')">
                                     <x-ui-icon name="{{ $filterIcons[$filterKey] ?? 'tag' }}" />
                                     <span>{{ $filterLabel }}</span>
@@ -98,6 +98,13 @@
                     </span>
                     <span class="search-status muted" wire:loading role="status">Actualizando…</span>
                 </div>
+                @if($criteria !== [] || $filter !== 'all')
+                    <div class="home-filter-clear">
+                        <button type="button" class="button filter-clear-button" wire:click="clearFilters">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                @endif
             </div>
             <div class="home-post-list-state">
                 <div class="post-list-skeleton" wire:loading.flex aria-hidden="true">

@@ -3,7 +3,13 @@
         <h1>Mi cuenta</h1>
     </header>
     <div class="account-layout">
-        <nav class="account-nav" aria-label="Configuración de la cuenta">
+        <div class="account-nav-shell">
+            <input class="account-nav-toggle" type="checkbox" id="account-nav-toggle" aria-label="Mostrar u ocultar las opciones de cuenta">
+            <label class="account-nav-summary" for="account-nav-toggle">
+                <span>Opciones de cuenta</span>
+                <span class="account-nav-chevron" aria-hidden="true"></span>
+            </label>
+            <nav class="account-nav" aria-label="Configuración de la cuenta">
             <p class="sidebar-label">Configuración</p>
             <ul>
                 @foreach([
@@ -53,7 +59,8 @@
                     </a>
                 </li>
             </ul>
-        </nav>
+            </nav>
+        </div>
         <div class="reading min-w-0">
             @if($user->suspended_until?->isFuture())
                 <p class="notice">Tu participación está suspendida hasta {{ $user->suspended_until->format('d/m/Y H:i') }} UTC.</p>
