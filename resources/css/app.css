@@ -1279,7 +1279,7 @@ summary { color: var(--link); cursor: pointer; }
     .email-verification-banner a { flex: 1 0 100%; margin-inline-start: 0; }
 
     /* Portada y jerarquía inicial */
-    .home-intro { padding-block: 1.35rem 1.05rem; }
+    .home-intro { padding-block: 3.25rem 1.5rem; }
     .home-intro .logo { width: min(9.5rem, 50vw); }
     .home-intro h1 { margin-top: .55rem; font-size: 1.7rem; }
     .home-intro p { font-size: .95rem; }
