@@ -7,6 +7,7 @@ env:
   APP_ENV: "production"
   APP_DEBUG: "false"
   APP_URL: "https://red404.wasmer.app"
+  INITIAL_ADMIN_USERNAME: "joseprieto"
   APP_LOCALE: "es"
   APP_FALLBACK_LOCALE: "es"
   DB_CONNECTION: "mysql"
