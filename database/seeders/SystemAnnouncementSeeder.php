@@ -23,6 +23,8 @@ class SystemAnnouncementSeeder extends Seeder
 
     private const BADGES_TITLE = 'Insignias de Red404: participa y reconoce';
 
+    private const MEGA_TITLE = 'Red404: qué es, por qué existe y cómo usarla';
+
     private const PIN_HOURS = 8760;
 
     private const ROLE_NAME = 'system';
@@ -95,6 +97,17 @@ class SystemAnnouncementSeeder extends Seeder
         );
 
         $this->attachImages($badgesPost, $badgeImages);
+
+        $megaPost = $this->saveAnnouncement(
+            $system,
+            $category,
+            self::MEGA_TITLE,
+            $this->megaGuideDocument(),
+            $this->megaGuidePlainText(),
+            ['red404', 'guia', 'comunidad'],
+        );
+
+        $this->attachImages($megaPost, []);
     }
 
     /** @param array<string, MediaUpload> $images */
@@ -389,6 +402,182 @@ class SystemAnnouncementSeeder extends Seeder
             ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => 'Insignias de Red404']]],
             ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Las insignias reconocen la participación y el cuidado de la comunidad. Explora cada categoría para conocer sus requisitos.']]],
             ...$tables,
+        ]];
+    }
+
+    private function megaGuidePlainText(): string
+    {
+        return 'Red404 es un foro comunitario de programación en español creado para convertir preguntas, errores y aprendizaje compartido en respuestas útiles. Guía completa para registrarse, publicar, participar, buscar, usar el editor, entender las insignias, cuidar tu cuenta y respetar las normas de la comunidad.';
+    }
+
+    /** @return array<string, mixed> */
+    private function megaGuideDocument(): array
+    {
+        $paragraph = static fn (string $text): array => [
+            'type' => 'paragraph',
+            'content' => [['type' => 'text', 'text' => $text]],
+        ];
+        $leadParagraph = static fn (string $lead, string $text): array => [
+            'type' => 'paragraph',
+            'content' => [
+                ['type' => 'text', 'text' => $lead, 'marks' => [['type' => 'bold']]],
+                ['type' => 'text', 'text' => $text],
+            ],
+        ];
+        $heading = static fn (int $level, string $text): array => [
+            'type' => 'heading',
+            'attrs' => ['level' => $level],
+            'content' => [['type' => 'text', 'text' => $text]],
+        ];
+        $list = static function (array $items, bool $ordered = false) use ($paragraph): array {
+            return [
+                'type' => $ordered ? 'orderedList' : 'bulletList',
+                'content' => array_map(
+                    static fn (string $item): array => [
+                        'type' => 'listItem',
+                        'content' => [$paragraph($item)],
+                    ],
+                    $items,
+                ),
+            ];
+        };
+
+        return ['type' => 'doc', 'content' => [
+            $paragraph('Esta es la guía completa de Red404: qué es, por qué existe, con qué propósito fue creada y cómo usar cada parte para aprender, publicar y ayudar a la comunidad.'),
+
+            $heading(2, '1. Qué es Red404'),
+            $leadParagraph('Red404 es un foro comunitario de programación en español. ', 'Es un espacio donde cualquier persona puede hacer una pregunta técnica, compartir un aporte, documentar una solución, comentar la experiencia de otros y construir un historial de conocimiento que queda disponible para quien llegue después.'),
+            $paragraph('El nombre juega con el famoso error 404: allí donde normalmente aparece un callejón sin salida, Red404 propone abrir una conversación. Un error, una duda o un proyecto no tienen que ser un punto muerto; pueden ser el inicio de una respuesta útil para toda la comunidad.'),
+            $list([
+                'Preguntas: para pedir ayuda cuando algo no funciona, no entiendes un concepto o necesitas orientación.',
+                'Aportes: para compartir tutoriales, buenas prácticas, descubrimientos, proyectos o soluciones que pueden ayudar a otros.',
+                'Respuestas y comentarios: para explicar, debatir, corregir con respeto y complementar la información.',
+                'Insignias y reconocimiento: para celebrar la constancia, las soluciones útiles y el cuidado de la comunidad.',
+            ]),
+
+            $heading(2, '2. Por qué se creó'),
+            $paragraph('Muchas dudas de programación se pierden en chats efímeros, mensajes privados o hilos que nadie vuelve a encontrar. Red404 nació para que ese conocimiento se organice, se pueda buscar y ayude a más personas con el tiempo.'),
+            $list([
+                'Centralizar preguntas y soluciones en un lugar público, ordenado y fácil de consultar.',
+                'Reducir la sensación de bloqueo: un error técnico es una oportunidad para aprender en comunidad.',
+                'Reconocer a quienes responden, comparten y mantienen un ambiente respetuoso.',
+                'Crear un archivo vivo de experiencias reales en español, con categorías, etiquetas y buscador.',
+            ]),
+
+            $heading(2, '3. Propósito y valores'),
+            $leadParagraph('El propósito de Red404 es convertir la dificultad de programar en conocimiento compartido. ', 'La plataforma no busca premiar solo a quien más publica, sino a quien aporta contexto, ayuda a resolver y mantiene una comunidad sana.'),
+            $list([
+                'Claridad: las mejores preguntas y respuestas incluyen contexto, pasos, errores y código mínimo.',
+                'Colaboración: se debate la idea, no se ataca a la persona.',
+                'Aprendizaje continuo: responder también es una forma de aprender.',
+                'Acceso abierto: el conocimiento técnico debe poder encontrarse y reutilizarse.',
+                'Respeto y seguridad: el acoso, el spam y el contenido dañino se reportan y moderan.',
+            ]),
+
+            $heading(2, '4. Primeros pasos'),
+            $list([
+                'Entra a Registrarme y crea tu cuenta con un correo válido.',
+                'Confirma tu correo electrónico desde el enlace que recibirás. La verificación ayuda a proteger la comunidad y habilita la participación completa.',
+                'Completa tu perfil: nombre visible, foto, biografía, GitHub y sitio web si quieres compartir tu trabajo.',
+                'Explora la portada: revisa el buscador, las categorías, los tipos de publicación y los filtros de orden.',
+                'Lee algunas publicaciones y respuestas antes de publicar para conocer el tono y el formato del foro.',
+            ], true),
+            $paragraph('No necesitas ser experto: todos empezamos sin saber. Lo importante es describir bien el problema y mantener una actitud abierta a la retroalimentación.'),
+
+            $heading(2, '5. Cómo publicar una pregunta o un aporte'),
+            $leadParagraph('Pregunta: ', 'úsala cuando necesites ayuda. Explica qué intentas lograr, qué esperabas que ocurriera, qué ocurre realmente y qué pasos o código ya probaste.'),
+            $leadParagraph('Aporte: ', 'úsalo cuando quieras compartir una guía, una solución, una reflexión técnica, una herramienta o una experiencia que pueda servir a otras personas.'),
+            $list([
+                'Pulsa el botón Publicar desde la portada o desde tu perfil.',
+                'Escribe un título específico: evita “Ayuda”, “Error” o “No funciona”; incluye la tecnología y el problema.',
+                'Elige el tipo: Pregunta o Aporte.',
+                'Selecciona una categoría y agrega etiquetas precisas.',
+                'Redacta el contenido con el editor enriquecido.',
+                'Usa Vista previa antes de publicar.',
+                'Publica y vuelve para responder dudas o marcar la solución cuando el problema se resuelva.',
+            ], true),
+            $heading(3, 'Consejos para el editor'),
+            $list([
+                'Usa encabezados y párrafos cortos para separar el contexto, el código y la pregunta final.',
+                'Inserta código en bloques con resaltado de sintaxis en lugar de capturas cuando el texto pueda copiarse.',
+                'Si agregas imágenes, asegúrate de que sean legibles y no contengan datos privados.',
+                'Las tablas sirven para comparar opciones o mostrar requisitos; no las uses para todo.',
+                'Las etiquetas ayudan a encontrar tu publicación: usa tecnologías, conceptos y palabras clave reales.',
+            ]),
+
+            $heading(2, '6. Cómo participar en las publicaciones'),
+            $list([
+                'Comenta para pedir aclaraciones, proponer hipótesis o ampliar una respuesta.',
+                'Responde con pasos concretos y, cuando sea posible, ejemplo mínimo reproducible.',
+                'Si eres la persona autora de una pregunta, puedes marcar un comentario como solución para dejar claro qué respuesta resolvió el problema.',
+                'Usa Me gusta para reconocer una aportación útil.',
+                'Guarda una publicación con Marcador para consultarla después desde tu perfil.',
+                'Sigue a perfiles que te interesen y activa sus notificaciones para no perder sus aportes.',
+                'Reporta contenido que incumpla las normas con motivo y contexto; no uses el reporte como discordancia.',
+            ]),
+            $paragraph('Los comentarios y las respuestas pueden anidarse. Al responder a otra persona, procura citar o dejar claro a qué parte te refieres para que el hilo sea fácil de seguir.'),
+
+            $heading(2, '7. Búsqueda, filtros y orden'),
+            $paragraph('En la portada puedes buscar por título, contenido, categoría o etiqueta. Los filtros se combinan para acotar resultados:'),
+            $list([
+                'Tipo: Preguntas o Aportes.',
+                'Categorías: lenguaje, framework, base de datos, seguridad, herramientas y más.',
+                'Orden: Todos, Recientes, Más valoradas, Sin resolver, Sin respuestas, Resueltas y Aportes.',
+            ]),
+            $paragraph('En móvil, las categorías y filtros se agrupan en el menú desplegable “Categorías y filtros”. En escritorio aparecen en columnas laterales. Si hay filtros activos, verás una acción para limpiarlos y volver al listado general.'),
+
+            $heading(2, '8. Cómo funcionan las insignias'),
+            $paragraph('Las insignias reconocen tu actividad real en publicaciones visibles. Los borradores no cuentan y el contenido oculto o eliminado tampoco. El sistema evalúa automáticamente el progreso después de eventos relevantes y muestra el nivel activo que cumples dentro de cada familia.'),
+            $heading(3, 'Familia Publicaciones'),
+            $list([
+                'La chispa inicial: se desbloquea al alcanzar 10 publicaciones.',
+                'Tejedor de ideas: se desbloquea al alcanzar 50 publicaciones.',
+                'Faro de la comunidad: se desbloquea al alcanzar 100 publicaciones.',
+            ]),
+            $heading(3, 'Familia Soluciones'),
+            $list([
+                'Primeras soluciones: al tener 5 comentarios marcados como solución.',
+                'Soluciones útiles: al tener 15 comentarios marcados como solución.',
+                'Referente por soluciones: al tener 30 comentarios marcados como solución.',
+            ]),
+            $heading(3, 'Reconocimientos especiales'),
+            $list([
+                'Usuario Precursor: reconocimiento permanente para las primeras 20 cuentas registradas, sin contar la cuenta del sistema.',
+                'Equipo Oficial: reconocimiento para personas con rol de administración o moderación.',
+            ]),
+            $paragraph('Las insignias de familias representan niveles progresivos: al avanzar, el nivel activo más alto reemplaza visualmente al anterior. Las insignias especiales son permanentes. Recibir una insignia no es una competencia de velocidad: lo más valioso es que el contenido ayude de verdad.'),
+
+            $heading(2, '9. Perfil, cuenta y seguridad'),
+            $list([
+                'En tu perfil público aparecen tu foto, nombre, @usuario, rol, insignias, biografía, enlaces y pestañas de actividad.',
+                'La pestaña Borradores te permite continuar publicaciones sin terminar; Guardados reúne lo que marcaste para después.',
+                'En Mi cuenta puedes editar perfil, elegir tema claro/oscuro/automático, cambiar correo, actualizar contraseña, revisar sesiones y eliminar la cuenta.',
+                'Usa una contraseña única y larga; la sección Sesiones te ayuda a cerrar accesos que no reconozcas.',
+                'Si cambias el correo, deberás confirmarlo de nuevo.',
+            ]),
+
+            $heading(2, '10. Normas, moderación y reportes'),
+            $paragraph('Red404 se construye con respeto. No se permite acoso, discriminación, spam, contenido malicioso, información privada de terceros, plagio o promoción abusiva. Las personas moderadoras pueden ocultar, cerrar, restaurar o eliminar contenido y suspender cuentas cuando sea necesario.'),
+            $list([
+                'Reporta en lugar de responder con un ataque.',
+                'Explica el problema con calma y contexto.',
+                'No publiques contraseñas, tokens, datos de producción ni información personal.',
+                'Las decisiones de moderación buscan proteger a la comunidad y la calidad del conocimiento.',
+            ]),
+
+            $heading(2, '11. Cómo aprovechar Red404 desde el primer día'),
+            $list([
+                'Completa tu perfil para que otras personas reconozcan tu trabajo.',
+                'Antes de preguntar, busca si el problema ya fue resuelto.',
+                'Cuando preguntes, incluye qué intentaste, el error exacto y un ejemplo mínimo.',
+                'Cuando respondas, explica el porqué, no solo el código final.',
+                'Marca la solución cuando tu pregunta quede resuelta: ayuda a quien llegue después.',
+                'Actualiza o comenta si la solución cambia con una versión.',
+                'Agradece y reconoce las respuestas útiles con Me gusta.',
+                'Publica aunque sea una guía pequeña: el conocimiento también se construye en pasos cortos.',
+            ]),
+
+            ['type' => 'blockquote', 'content' => [$paragraph('Red404 no es solo un lugar para encontrar respuestas: es la comunidad donde ese error que hoy te bloquea puede convertirse en la guía que mañana busque otra persona.')]],
         ]];
     }
 }
