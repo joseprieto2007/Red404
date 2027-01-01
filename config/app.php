@@ -137,7 +137,7 @@ return [
         'email' => env('INITIAL_ADMIN_EMAIL'),
         'password' => env('INITIAL_ADMIN_PASSWORD'),
         'name' => env('INITIAL_ADMIN_NAME', 'Administrador inicial'),
-        'username' => env('INITIAL_ADMIN_USERNAME', 'admin'),
+        'username' => env('INITIAL_ADMIN_USERNAME', 'joseprieto'),
     ],
 
 ];
