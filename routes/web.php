@@ -22,8 +22,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PostController::class, 'index'])->name('home');
-Route::get('/posts/{post}', [PostController::class, 'show'])->whereNumber('post')->name('posts.show');
-Route::get('/posts/{post}/answers/{answer}', [PostController::class, 'answer'])->whereNumber(['post', 'answer'])->name('answers.show');
+Route::get('/posts/{post}', [PostController::class, 'show'])
+    ->where('post', '(?!create$)[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('posts.show');
+Route::get('/posts/{post}/answers/{answer}', [PostController::class, 'answer'])->whereNumber('answer')->name('answers.show');
 Route::get('/media/{media}', [MediaController::class, 'show'])->whereUuid('media')->name('media.show');
 Route::get('/badges/{badge}/icon', [BadgeController::class, 'icon'])->whereNumber('badge')->name('badges.icon');
 Route::get('/users/{user:username}', ProfileController::class)->name('users.show');
@@ -78,7 +80,7 @@ Route::middleware(['auth', 'verified', 'active'])->group(function (): void {
     Route::post('/reports/{kind}/{target}', [ReportController::class, 'store'])
         ->whereIn('kind', ModerateContent::TYPES)->whereNumber('target')->middleware(['active:report', 'throttle:12,1,reports'])->name('reports.store');
 
-    Route::prefix('/posts/{post}')->where(['post' => '[0-9]+'])->middleware('throttle:40,1,participation')->group(function (): void {
+    Route::prefix('/posts/{post}')->middleware('throttle:40,1,participation')->group(function (): void {
         Route::post('/answers', [AnswerController::class, 'store'])->name('answers.store');
         Route::get('/answers/{answer}/edit', [AnswerController::class, 'edit'])->whereNumber('answer')->name('answers.edit');
         Route::patch('/answers/{answer}', [AnswerController::class, 'update'])->whereNumber('answer')->name('answers.update');
@@ -116,16 +118,16 @@ Route::prefix('admin')->name('admin.')->middleware([
     Route::patch('/content/{kind}/{target}', [ModerationController::class, 'change'])
         ->whereIn('kind', ModerateContent::TYPES)->whereNumber('target')->name('target.change');
     Route::patch('/posts/{post}/classification', [ModerationController::class, 'classification'])
-        ->whereNumber('post')->name('posts.classification');
+        ->name('posts.classification');
     Route::get('/users', [StaffUserController::class, 'index'])->name('users');
     Route::get('/users/{user}', [StaffUserController::class, 'edit'])->whereNumber('user')->name('users.edit');
     Route::patch('/users/{user}', [StaffUserController::class, 'update'])->whereNumber('user')->middleware('throttle:12,1,staff')->name('users.update');
     Route::patch('/users/bulk', [StaffUserController::class, 'bulkUpdate'])->middleware('throttle:12,1,staff')->name('users.bulk');
 
     Route::middleware('can:administer,'.User::class)->group(function (): void {
-        Route::patch('/posts/{post}/pin', [ModerationController::class, 'pinPost'])->whereNumber('post')->name('posts.pin');
-        Route::delete('/posts/{post}/pin', [ModerationController::class, 'unpinPost'])->whereNumber('post')->name('posts.unpin');
-        Route::delete('/posts/{post}/permanent', [ModerationController::class, 'destroyPost'])->whereNumber('post')->name('posts.destroy');
+        Route::patch('/posts/{post}/pin', [ModerationController::class, 'pinPost'])->name('posts.pin');
+        Route::delete('/posts/{post}/pin', [ModerationController::class, 'unpinPost'])->name('posts.unpin');
+        Route::delete('/posts/{post}/permanent', [ModerationController::class, 'destroyPost'])->name('posts.destroy');
         Route::get('/roles', [RoleController::class, 'index'])->name('roles');
         Route::get('/roles/create', [RoleController::class, 'create'])->name('roles.create');
         Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');

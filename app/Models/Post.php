@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -45,6 +46,45 @@ class Post extends Model
     protected function casts(): array
     {
         return ['document' => 'array', 'edited_at' => 'datetime', 'published_at' => 'datetime', 'pinned_until' => 'datetime', 'pin_duration_hours' => 'integer', 'hidden_at' => 'datetime', 'closed_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Post $post): void {
+            if (blank($post->slug)) {
+                $post->slug = static::uniqueSlug((string) $post->title, $post->exists ? $post->getKey() : null);
+            }
+        });
+    }
+
+    public static function uniqueSlug(string $title, int|string|null $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'publicacion';
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::withTrashed()
+            ->where('slug', $slug)
+            ->when($ignoreId !== null, fn (Builder $query) => $query->whereKeyNot($ignoreId))
+            ->exists()) {
+            $slug = $base.'-'.$suffix;
+            $suffix++;
+        }
+
+        return $slug;
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        return $this->newQuery()
+            ->where('slug', $value)
+            ->when(is_numeric($value), fn (Builder $query) => $query->orWhere('id', $value))
+            ->firstOrFail();
     }
 
     /** @return BelongsTo<User, $this> */
@@ -118,7 +158,7 @@ class Post extends Model
     protected function forListing(Builder $query, ?User $author = null): void
     {
         $query->select([
-            'id', 'author_id', 'category_id', 'type', 'title', 'body_text', 'published_at', 'pinned_until', 'pin_duration_hours', 'closed_at', 'created_at',
+            'id', 'author_id', 'category_id', 'type', 'title', 'slug', 'body_text', 'published_at', 'pinned_until', 'pin_duration_hours', 'closed_at', 'created_at',
         ])->with([
             'category' => fn ($category) => $category->select(['id', 'name', 'slug']),
             'tags' => fn ($tags) => $tags->select(['tags.id', 'tags.name', 'tags.key']),
