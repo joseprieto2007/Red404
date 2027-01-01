@@ -12,10 +12,12 @@
         ])>
             <div class="post-stats" aria-label="Actividad de la publicación">
                 <div @class(['post-stat', 'is-resolved' => ($post->answers_count ?? 0) > 0])>
+                    <x-ui-icon class="post-stat-icon" name="check" />
                     <strong>{{ $post->answers_count ?? 0 }}</strong>
                     <span>{{ ($post->answers_count ?? 0) === 1 ? 'solución' : 'soluciones' }}</span>
                 </div>
                 <div class="post-stat">
+                    <x-ui-icon class="post-stat-icon" name="heart" />
                     <strong>{{ $post->likes_count ?? 0 }}</strong>
                     <span>Me gusta</span>
                 </div>
