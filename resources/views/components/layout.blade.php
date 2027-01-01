@@ -17,15 +17,15 @@
     <meta property="og:title" content="{{ $title }} · Red404">
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('red404-social.png') }}">
-    <meta property="og:image:type" content="image/png">
+    <meta property="og:image" content="{{ asset('banner.webp') }}">
+    <meta property="og:image:type" content="image/webp">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Red404: aprende, comparte y resuelve preguntas de programación">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title }} · Red404">
     <meta name="twitter:description" content="{{ $description }}">
-    <meta name="twitter:image" content="{{ asset('red404-social.png') }}">
+    <meta name="twitter:image" content="{{ asset('banner.webp') }}">
     <link rel="icon" href="{{ asset('red404-favicon.ico') }}" sizes="any">
     @php($roleColors = \App\Models\Role::query()->whereIn('name', ['user', 'moderator', 'administrator'])->pluck('color', 'name')->all())
     <style>
