@@ -133,7 +133,10 @@
             </div>
             <nav class="profile-tabs" aria-label="Actividad del perfil">
                 @foreach(['posts' => 'Publicaciones'] as $key => $label)
-                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" data-list-loading @if($tab === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
+                    <a href="{{ route('users.show', ['user' => $user->username, 'tab' => $key]) }}" data-list-loading @if($tab === $key) aria-current="page" @endif>
+                        <span class="profile-tab-long">{{ $label }}</span><span class="profile-tab-short">Posts</span>
+                        <span>{{ $counts[$key] }}</span>
+                    </a>
                 @endforeach
                 @if($isOwnProfile)
                     <a href="{{ route('users.show', ['user' => $user->username, 'tab' => 'drafts']) }}" data-list-loading @if($tab === 'drafts') aria-current="page" @endif>Borradores <span>{{ $counts['drafts'] }}</span></a>

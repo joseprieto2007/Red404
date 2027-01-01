@@ -1561,3 +1561,121 @@ summary { color: var(--link); cursor: pointer; }
     /* Navegación de cuenta: solo área táctil, sin cambiar el lenguaje visual */
     .account-nav a { min-height: 2.5rem; display: inline-flex; align-items: center; }
 }
+
+/* El resumen del menú de administración solo existe en móvil. */
+.admin-nav-toggle,
+.admin-nav-summary { display: none; }
+.profile-tab-short { display: none; }
+
+@media (max-width: 30rem) {
+    /* Botón Publicar centrado correctamente */
+    .feed-heading .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Desplegable de filtros más discreto */
+    .home-filters-summary {
+        min-height: 2.75rem;
+        padding: .55rem .8rem;
+        border-color: var(--divider);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--muted);
+        font-size: .9rem;
+        font-weight: 600;
+    }
+    .home-filters-summary:hover { color: var(--ink); border-color: var(--control-border); }
+    .home-filters-chevron { border-color: currentColor; }
+
+    /* Pestañas de perfil compactas en una sola línea */
+    .profile-tabs:not(.admin-nav):has(a + a) {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        flex-wrap: nowrap;
+        gap: .3rem;
+    }
+    .profile-tabs:not(.admin-nav) a {
+        min-width: 0;
+        justify-content: center;
+        gap: .25rem;
+        padding: .5rem .25rem;
+        font-size: clamp(.72rem, 3.35vw, .82rem);
+        white-space: nowrap;
+    }
+    .profile-tabs:not(.admin-nav) span {
+        min-width: 1.15rem;
+        padding-inline: .3rem;
+        font-size: .72em;
+    }
+    .profile-tab-long { display: none; }
+    .profile-tab-short { display: inline; }
+
+    /* Menú de moderación colapsable */
+    .admin-nav-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        min-height: 3rem;
+        padding: .65rem .85rem;
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: .92rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .admin-nav-chevron {
+        position: relative;
+        flex: 0 0 auto;
+        width: .62rem;
+        height: .62rem;
+        margin-inline-end: .2rem;
+        border-inline-end: 2px solid currentColor;
+        border-block-end: 2px solid currentColor;
+        transform: rotate(45deg) translateY(-2px);
+        transition: transform .18s ease;
+    }
+    .admin-nav-toggle:checked + .admin-nav-summary .admin-nav-chevron {
+        transform: rotate(225deg) translateY(-2px);
+    }
+    .admin-nav-shell .admin-nav {
+        display: none;
+        margin-top: .55rem;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .45rem;
+    }
+    .admin-nav-toggle:checked ~ .admin-nav { display: flex; }
+    .admin-nav.profile-tabs a {
+        width: 100%;
+        min-height: 2.85rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .62rem .85rem;
+        border: 1px solid var(--divider);
+        border-bottom: 1px solid var(--divider);
+        border-radius: 10px;
+        background: var(--surface);
+        font-size: .88rem;
+    }
+    .admin-nav.profile-tabs a[aria-current="page"] {
+        border-color: color-mix(in srgb, var(--action) 45%, var(--divider));
+        background: color-mix(in srgb, var(--action) 8%, var(--surface));
+        color: var(--action);
+    }
+    .admin-nav.profile-tabs .admin-nav-count { margin-inline-start: auto; }
+
+    /* Pie binario proporcionado en teléfono */
+    .site-footer { overflow: hidden; }
+    .footer-binary-stage {
+        width: min(72vw, 22rem);
+        padding-top: 1.5rem;
+    }
+}
