@@ -42,7 +42,7 @@ class PostController extends Controller
         return view('welcome');
     }
 
-    public function show(Post $post, RichDocument $documents): View
+    public function show(Post $post, RichDocument $documents): View|RedirectResponse
     {
         $requestedPostSegment = collect(explode('/', request()->path()))->last();
         if ($requestedPostSegment !== $post->slug) {
