@@ -18,8 +18,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StaffUserController;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/', [PostController::class, 'index'])->name('home');
 Route::get('/posts/{post}', [PostController::class, 'show'])
@@ -167,6 +169,34 @@ Route::prefix('admin')->name('admin.')->middleware([
             Route::delete('/{item}', [CatalogController::class, 'destroy'])->whereNumber('item')->name('catalog.destroy');
         });
     });
+});
+
+Route::get('/__diag/{secret}', function (string $secret) {
+    abort_unless(hash_equals((string) config('services.cron.secret'), $secret), 404);
+
+    try {
+        $posts = Post::withTrashed()->get(['id', 'slug', 'title', 'deleted_at']);
+        $columns = Schema::getColumnListing('posts');
+        $view = app(PostController::class)->index();
+        $html = $view->render();
+
+        return response()->json([
+            'ok' => true,
+            'posts' => $posts,
+            'has_slug_column' => in_array('slug', $columns, true),
+            'home_html_length' => strlen($html->getContent()),
+        ]);
+    } catch (Throwable $e) {
+        return response()->json([
+            'ok' => false,
+            'error' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+            'posts' => Post::withTrashed()->get(['id', 'slug', 'title', 'deleted_at']),
+            'columns' => Schema::getColumnListing('posts'),
+            'trace' => collect($e->getTrace())->take(10)->map(fn (array $frame): string => ($frame['file'] ?? '[internal]').':'.($frame['line'] ?? '?').' '.($frame['class'] ?? '').($frame['type'] ?? '').($frame['function'] ?? ''))->all(),
+        ], 500);
+    }
 });
 
 Route::fallback(fn () => abort(404));
