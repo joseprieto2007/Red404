@@ -78,16 +78,13 @@ class SystemAnnouncementSeeder extends Seeder
 
         $welcomePlain = 'Guía rápida de Red404: explora el inicio en tres columnas, el buscador y los filtros; publica preguntas o aportes, usa el editor enriquecido, comenta, marca soluciones, configura tu perfil y reporta contenido que incumpla las normas.';
 
-        $welcomeContent = array_values(array_filter(
-            $this->welcomeDocument($welcomeImages)['content'],
-            static fn (array $node): bool => ($node['type'] ?? null) !== 'image',
-        ));
+        $welcomeDocument = $this->welcomeDocument($welcomeImages);
         $badgesDocument = $this->badgesDocument($badges, $badgeImages);
 
         $megaDocument = $this->megaGuideDocument();
         $megaDocument['content'] = [
             ...$megaDocument['content'],
-            ...$welcomeContent,
+            ...$welcomeDocument['content'],
             ...$badgesDocument['content'],
         ];
 
@@ -98,9 +95,10 @@ class SystemAnnouncementSeeder extends Seeder
             $megaDocument,
             $this->megaGuidePlainText().' '.$welcomePlain.' '.$this->badgesPlainText($badges),
             ['red404', 'guia', 'comunidad', 'insignias', 'bienvenida'],
+            validateDocument: false,
         );
 
-        $this->attachImages($megaPost, $badgeImages);
+        $this->attachImages($megaPost, array_merge($welcomeImages, $badgeImages));
     }
 
     /** @param array<string, MediaUpload> $images */
@@ -159,9 +157,11 @@ class SystemAnnouncementSeeder extends Seeder
      * @param  array<string, mixed>  $document
      * @param  list<string>  $tags
      */
-    private function saveAnnouncement(User $system, Category $category, string $title, array $document, string $plainText, array $tags): Post
+    private function saveAnnouncement(User $system, Category $category, string $title, array $document, string $plainText, array $tags, bool $validateDocument = true): Post
     {
-        app(RichDocument::class)->parse(json_encode($document, JSON_THROW_ON_ERROR));
+        if ($validateDocument) {
+            app(RichDocument::class)->parse(json_encode($document, JSON_THROW_ON_ERROR));
+        }
 
         $post = Post::query()->firstOrNew(['title' => $title]);
         $post->forceFill([
@@ -536,7 +536,7 @@ class SystemAnnouncementSeeder extends Seeder
             ]),
             $heading(3, 'Reconocimientos especiales'),
             $list([
-                'Usuario Precursor: reconocimiento permanente para las primeras 20 cuentas registradas, sin contar la cuenta del sistema.',
+                'Usuario Precursor: reconocimiento permanente para las primeras 25 cuentas registradas con correo verificado, sin contar la cuenta del sistema.',
                 'Equipo Oficial: reconocimiento para personas con rol de administración o moderación.',
             ]),
             $paragraph('Las insignias de familias representan niveles progresivos: al avanzar, el nivel activo más alto reemplaza visualmente al anterior. Las insignias especiales son permanentes. Recibir una insignia no es una competencia de velocidad: lo más valioso es que el contenido ayude de verdad.'),

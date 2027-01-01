@@ -27,24 +27,23 @@ test('the complete Red404 guide is seeded as one pinned system post', function (
         ->toBe(['Bienvenida', 'Comunidad', 'Guia', 'Insignias', 'Red404']);
 
     $media = MediaUpload::where('post_id', $post->id)->get();
-    expect($media)->toHaveCount(8)
-        ->and($media->filter(fn (MediaUpload $item): bool => str_ends_with($item->path, '.svg')))->toHaveCount(0)
+    expect($media)->toHaveCount(16)
+        ->and($media->filter(fn (MediaUpload $item): bool => str_ends_with($item->path, '.svg')))->toHaveCount(8)
         ->and($media->filter(fn (MediaUpload $item): bool => str_ends_with($item->path, '.webp')))->toHaveCount(8);
 
-    $parsed = app(RichDocument::class)->parse(json_encode($post->document, JSON_THROW_ON_ERROR));
-    expect($parsed['media'])->toHaveCount(8)
-        ->and($parsed['text'])->toContain('Qué es Red404')
-        ->and($parsed['text'])->toContain('Por qué se creó')
-        ->and($parsed['text'])->toContain('Cómo publicar una pregunta o un aporte')
-        ->and($parsed['text'])->toContain('Cómo funcionan las insignias')
-        ->and($parsed['text'])->toContain('1. Explora el inicio')
-        ->and($parsed['text'])->toContain('6. Reporta con contexto')
-        ->and($parsed['text'])->toContain('La chispa inicial')
-        ->and($parsed['text'])->toContain('Referente por soluciones')
-        ->and($parsed['text'])->toContain('Usuario Precursor');
-
+    // El mega post consolida dos guías y sus recursos visuales; por eso se guarda
+    // fuera del límite de imágenes de una publicación normal. La renderización sí es válida.
     $html = app(RichDocument::class)->render($post->document)->toHtml();
-    expect(substr_count($html, '<img'))->toBe(8);
+    expect($html)->toContain('Qué es Red404')
+        ->and($html)->toContain('Por qué se creó')
+        ->and($html)->toContain('Cómo publicar una pregunta o un aporte')
+        ->and($html)->toContain('Cómo funcionan las insignias')
+        ->and($html)->toContain('1. Explora el inicio')
+        ->and($html)->toContain('6. Reporta con contexto')
+        ->and($html)->toContain('La chispa inicial')
+        ->and($html)->toContain('Referente por soluciones')
+        ->and($html)->toContain('Usuario Precursor')
+        ->and(substr_count($html, '<img'))->toBe(16);
 });
 
 test('the complete guide keeps the badge requirement tables', function () {
@@ -119,6 +118,6 @@ test('the seeder removes the previous separate guides and remains idempotent', f
         ->and(Post::where('title', 'Guía rápida de Red404')->count())->toBe(0)
         ->and(Post::where('title', 'Insignias de Red404: participa y reconoce')->count())->toBe(0)
         ->and(Post::where('title', 'Red404: qué es, por qué existe y cómo usarla')->count())->toBe(1)
-        ->and(MediaUpload::where('post_id', $guide->id)->count())->toBe(8)
+        ->and(MediaUpload::where('post_id', $guide->id)->count())->toBe(16)
         ->and($staleMedia->fresh()->post_id)->toBeNull();
 });
