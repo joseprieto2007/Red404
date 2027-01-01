@@ -76,38 +76,31 @@ class SystemAnnouncementSeeder extends Seeder
         $welcomeImages = $this->storeWelcomeImages($system);
         $badgeImages = $this->storeBadgeImages($system, $badges);
 
-        $welcomePost = $this->saveAnnouncement(
-            $system,
-            $category,
-            self::WELCOME_TITLE,
-            $this->welcomeDocument($welcomeImages),
-            'Guía rápida de Red404: explora el inicio en tres columnas, el buscador y los filtros; publica preguntas o aportes, usa el editor enriquecido, comenta, marca soluciones, configura tu perfil y reporta contenido que incumpla las normas.',
-            ['guia', 'bienvenida', 'foro'],
-        );
+        $welcomePlain = 'Guía rápida de Red404: explora el inicio en tres columnas, el buscador y los filtros; publica preguntas o aportes, usa el editor enriquecido, comenta, marca soluciones, configura tu perfil y reporta contenido que incumpla las normas.';
 
-        $this->attachImages($welcomePost, $welcomeImages);
+        $welcomeContent = array_values(array_filter(
+            $this->welcomeDocument($welcomeImages)['content'],
+            static fn (array $node): bool => ($node['type'] ?? null) !== 'image',
+        ));
+        $badgesDocument = $this->badgesDocument($badges, $badgeImages);
 
-        $badgesPost = $this->saveAnnouncement(
-            $system,
-            $category,
-            self::BADGES_TITLE,
-            $this->badgesDocument($badges, $badgeImages),
-            $this->badgesPlainText($badges),
-            ['insignias', 'progreso', 'comunidad'],
-        );
-
-        $this->attachImages($badgesPost, $badgeImages);
+        $megaDocument = $this->megaGuideDocument();
+        $megaDocument['content'] = [
+            ...$megaDocument['content'],
+            ...$welcomeContent,
+            ...$badgesDocument['content'],
+        ];
 
         $megaPost = $this->saveAnnouncement(
             $system,
             $category,
             self::MEGA_TITLE,
-            $this->megaGuideDocument(),
-            $this->megaGuidePlainText(),
-            ['red404', 'guia', 'comunidad'],
+            $megaDocument,
+            $this->megaGuidePlainText().' '.$welcomePlain.' '.$this->badgesPlainText($badges),
+            ['red404', 'guia', 'comunidad', 'insignias', 'bienvenida'],
         );
 
-        $this->attachImages($megaPost, []);
+        $this->attachImages($megaPost, $badgeImages);
     }
 
     /** @param array<string, MediaUpload> $images */
@@ -129,6 +122,7 @@ class SystemAnnouncementSeeder extends Seeder
             '¡Bienvenido a Red404! Así funciona el foro',
             'Insignias de publicaciones: cómo desbloquearlas',
             'Insignias de Red404',
+            self::WELCOME_TITLE,
             self::BADGES_TITLE,
         ];
 

@@ -162,7 +162,7 @@ class AnswersSection extends Component
             }
             $badgeConditions->forUser($candidate, $conditionKeys);
         }
-        $this->redirectRoute('posts.show', ['post' => $this->postId]);
+        $this->redirectRoute('posts.show', ['post' => $post]);
         $this->dispatch('toast', message: 'Se eliminó la respuesta.');
     }
 

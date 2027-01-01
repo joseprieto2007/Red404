@@ -150,24 +150,24 @@ class ModerationController extends Controller
         return back()->with('status', count($input['selected']).' publicaciones actualizadas.');
     }
 
-    public function destroyPost(Request $request, int $post, ModerationLog $log): RedirectResponse
+    public function destroyPost(Request $request, Post $post, ModerationLog $log): RedirectResponse
     {
         Gate::forUser($request->user())->authorize('administer', User::class);
         $input = $request->validate(['reason' => ['required', 'string', 'max:1500']]);
-        Post::withTrashed()->findOrFail($post)->forceDelete();
-        $log->record($request->user(), 'post', $post, 'delete', $input['reason']);
+        $post->forceDelete();
+        $log->record($request->user(), 'post', $post->id, 'delete', $input['reason']);
 
         return redirect()->route('admin.posts')->with('status', 'La publicación fue eliminada definitivamente.');
     }
 
-    public function pinPost(Request $request, int $post): RedirectResponse
+    public function pinPost(Request $request, Post $post): RedirectResponse
     {
         $input = $request->validate([
             'duration' => ['required', Rule::in(['24', '72', '168', '720', 'custom'])],
             'custom_duration' => ['nullable', 'integer', 'min:1', 'max:8760', Rule::requiredIf($request->input('duration') === 'custom')],
         ]);
         $duration = $input['duration'] === 'custom' ? (int) $input['custom_duration'] : (int) $input['duration'];
-        $record = Post::visible()->findOrFail($post);
+        $record = Post::visible()->findOrFail($post->id);
         $record->forceFill([
             'pinned_until' => now()->addHours($duration),
             'pin_duration_hours' => $duration,
@@ -176,9 +176,9 @@ class ModerationController extends Controller
         return back()->with('status', 'La publicación quedó fijada durante '.$duration.' horas.');
     }
 
-    public function unpinPost(int $post): RedirectResponse
+    public function unpinPost(Post $post): RedirectResponse
     {
-        $record = Post::visible()->findOrFail($post);
+        $record = Post::visible()->findOrFail($post->id);
         $record->forceFill(['pinned_until' => null, 'pin_duration_hours' => null])->save();
 
         return back()->with('status', 'La publicación dejó de estar fijada.');
@@ -212,7 +212,7 @@ class ModerationController extends Controller
         return back()->with('status', 'Se aplicó y registró la acción de moderación.');
     }
 
-    public function classification(Request $request, int $post, ClassifyPost $classification): RedirectResponse
+    public function classification(Request $request, Post $post, ClassifyPost $classification): RedirectResponse
     {
         $input = $request->validate([
             'category_id' => ['required', 'integer'],
@@ -221,7 +221,7 @@ class ModerationController extends Controller
             'reason' => ['required', 'string', 'max:1500'],
         ]);
         $tagIds = $classification->tagsForPublication($input['tag_names']);
-        $classification->apply($request->user(), $post, $request->integer('category_id'), $tagIds, $input['reason']);
+        $classification->apply($request->user(), $post->id, $request->integer('category_id'), $tagIds, $input['reason']);
 
         return back()->with('status', 'Se actualizó la clasificación.');
     }
