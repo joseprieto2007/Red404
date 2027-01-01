@@ -44,6 +44,11 @@ class PostController extends Controller
 
     public function show(Post $post, RichDocument $documents): View
     {
+        $requestedPostSegment = collect(explode('/', request()->path()))->last();
+        if ($requestedPostSegment !== $post->slug) {
+            return redirect()->route('posts.show', $post);
+        }
+
         abort_unless($post->isVisible(), 404);
         if (request()->user() !== null) {
             $this->notifications->readForPost(request()->user(), $post);
