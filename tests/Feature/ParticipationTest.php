@@ -278,6 +278,15 @@ test('saved publications are a private tab on the owner profile', function () {
     $this->get($likes)->assertOk()->assertSee($likedPost->title)->assertDontSee('Solo tú puedes ver esta lista.');
 });
 
+test('guests see a follow profile button that leads to login', function () {
+    $author = User::factory()->create();
+
+    $this->get(route('users.show', $author->username))
+        ->assertOk()
+        ->assertSee('<a class="button primary icon-label" href="'.route('login').'">', false)
+        ->assertSeeText('Seguir perfil');
+});
+
 test('users can follow profiles and receive new publication notifications', function () {
     $author = User::factory()->create();
     $follower = User::factory()->create();
