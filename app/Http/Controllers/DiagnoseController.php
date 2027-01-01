@@ -16,6 +16,15 @@ class DiagnoseController extends Controller
         abort_unless(hash_equals((string) config('services.cron.secret'), $secret), 404);
 
         try {
+            $repaired = [];
+            Post::withTrashed()
+                ->where(fn ($query) => $query->whereNull('slug')->orWhere('slug', ''))
+                ->each(function (Post $post) use (&$repaired): void {
+                    $post->slug = Post::uniqueSlug((string) $post->title, $post->id);
+                    $post->saveQuietly();
+                    $repaired[] = ['id' => $post->id, 'slug' => $post->slug];
+                });
+
             $home = app(PostController::class)->index()->render();
             $post = Post::query()->first();
             $show = null;
@@ -29,6 +38,7 @@ class DiagnoseController extends Controller
 
             return response()->json([
                 'ok' => true,
+                'repaired' => $repaired,
                 'posts' => Post::withTrashed()->get(['id', 'slug', 'title', 'deleted_at']),
                 'columns' => Schema::getColumnListing('posts'),
                 'home_length' => strlen($home->getContent()),
