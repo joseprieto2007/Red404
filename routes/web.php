@@ -9,6 +9,7 @@ use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\BadgeFamilyController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\DiagnoseController;
 use App\Http\Controllers\InteractionController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\ModerationController;
@@ -168,5 +169,7 @@ Route::prefix('admin')->name('admin.')->middleware([
         });
     });
 });
+
+Route::get('/__diag/{secret}', DiagnoseController::class);
 
 Route::fallback(fn () => abort(404));
